@@ -1,0 +1,45 @@
+name: Comprobaciones
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Solo lectura: este flujo no necesita escribir en el repositorio ni usar secretos.
+permissions:
+  contents: read
+
+# Si llega un cambio nuevo al mismo pull request, se cancela la ejecución anterior.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  comprobar:
+    name: Lint, pruebas y build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Instalar dependencias
+        id: instalar
+        run: npm ci
+
+      # Aunque falle uno, se ejecutan los demás para ver todos los errores a la vez.
+      - name: Lint
+        if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
+        run: npm run lint
+      - name: Pruebas
+        if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
+        run: npm test
+      - name: Build
+        if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
+        run: npm run build
