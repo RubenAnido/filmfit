@@ -53,3 +53,8 @@ export const REGLAS_POR_DEFECTO: Reglas = {
     { nombre: "cena", desde: 20 * 60 + 30, hasta: 23 * 60, minimo: 45 },
   ],
 };
+
+export type Marca = "imprescindible" | "me-apetece";
+
+/** Qué optimiza cada alternativa, a igualdad de películas marcadas. */
+export type Criterio = "mas-compacto" | "acaba-antes" | "cines-favoritos";

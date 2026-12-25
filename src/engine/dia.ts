@@ -45,7 +45,7 @@ export function comprobarDia(
 }
 
 /** `ordenados` debe venir por hora de inicio. */
-function respetaPausa(ordenados: Pase[], huecosDelDia: Hueco[], pausa: Pausa): boolean {
+export function respetaPausa(ordenados: Pase[], huecosDelDia: Hueco[], pausa: Pausa): boolean {
   const primero = ordenados[0];
   const ultimo = ordenados.at(-1);
   const hueco = huecosDelDia[0];
