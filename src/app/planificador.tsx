@@ -1,26 +1,21 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import type { Marca } from "@/engine/tipos";
-import { MAXIMO_HUECOS, MAXIMO_MARCADAS, type HuecoSolicitado, type Respuesta } from "@/planes/tipos";
+import type { PeliculaVista } from "@/planes/cartelera-vista";
+import { MAXIMO_HUECOS, type HuecoSolicitado, type Respuesta } from "@/planes/tipos";
 import { pedirPlanes } from "./acciones";
+import { BOTON } from "./estilos";
+import { ListaDePeliculas } from "./lista-de-peliculas";
 import { ListaDePlanes } from "./lista-de-planes";
 import { useMarcas } from "./use-marcas";
 
 interface Props {
-  peliculas: { id: string; titulo: string; director: string }[];
+  peliculas: PeliculaVista[];
   primeraFecha: string;
   ultimaFecha: string;
 }
 
-const OPCIONES: { valor: Marca | null; texto: string }[] = [
-  { valor: null, texto: "No" },
-  { valor: "me-apetece", texto: "Me apetece" },
-  { valor: "imprescindible", texto: "Imprescindible" },
-];
-
 const CAMPO = "rounded border border-current/30 bg-background px-2 py-1";
-const BOTON = "rounded border border-current/30 px-3 py-1 hover:bg-current/10 disabled:opacity-50";
 
 export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
   const [huecos, setHuecos] = useState<(HuecoSolicitado & { clave: number })[]>([
@@ -30,7 +25,6 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
   const { marcas, marcar, quitarTodas } = useMarcas(peliculas);
   const [recibida, setRecibida] = useState<{ respuesta: Respuesta; marcas: string } | null>(null);
   const [calculando, iniciar] = useTransition();
-  const marcadas = Object.keys(marcas).length;
 
   // Los planes solo se muestran si corresponden a las marcas actuales, que también pueden
   // cambiar desde otra pestaña. Al cambiar un hueco se quitan directamente.
@@ -135,49 +129,7 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
             )}
           </section>
 
-          <section className="mt-8">
-            <h2 className="text-xl font-semibold">Películas</h2>
-            <p className="mt-1 text-sm opacity-70">
-              {marcadas} de {MAXIMO_MARCADAS} marcadas como máximo. Las que no marques no entran en los planes.
-              Las marcas se guardan en este navegador.
-            </p>
-            {marcadas > 0 && (
-              <button
-                type="button"
-                className={`${BOTON} mt-2`}
-                onClick={() => {
-                  if (confirm("¿Quitar todas las marcas?")) quitarTodas();
-                }}
-              >
-                Quitar todas las marcas
-              </button>
-            )}
-            <ul className="mt-3 divide-y divide-current/15">
-              {peliculas.map((pelicula) => (
-                <li key={pelicula.id}>
-                  <fieldset className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-2">
-                    <legend className="float-left contents">
-                      <span className="min-w-60 flex-1">
-                        {pelicula.titulo} <span className="text-sm opacity-70">{pelicula.director}</span>
-                      </span>
-                    </legend>
-                    {OPCIONES.map(({ valor, texto }) => (
-                      <label key={texto} className="flex items-center gap-1.5">
-                        <input
-                          type="radio"
-                          name={`marca-${pelicula.id}`}
-                          checked={(marcas[pelicula.id] ?? null) === valor}
-                          disabled={valor !== null && !marcas[pelicula.id] && marcadas >= MAXIMO_MARCADAS}
-                          onChange={() => marcar(pelicula.id, valor)}
-                        />
-                        {texto}
-                      </label>
-                    ))}
-                  </fieldset>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <ListaDePeliculas peliculas={peliculas} marcas={marcas} marcar={marcar} quitarTodas={quitarTodas} />
 
           <button
             type="submit"

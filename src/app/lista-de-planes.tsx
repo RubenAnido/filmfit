@@ -1,6 +1,7 @@
 import type { Criterio } from "@/engine/tipos";
 import { calcularEje } from "@/planes/linea-de-tiempo";
 import type { PlanVista } from "@/planes/tipos";
+import { fechaLarga } from "./estilos";
 import { LineaDeTiempo } from "./linea-de-tiempo";
 
 const NOMBRE_CRITERIO: Record<Criterio, string> = {
@@ -8,13 +9,6 @@ const NOMBRE_CRITERIO: Record<Criterio, string> = {
   "acaba-antes": "Acaba antes",
   "cines-favoritos": "Cines favoritos",
 };
-
-const FORMATO_FECHA = new Intl.DateTimeFormat("es-ES", {
-  weekday: "long",
-  day: "numeric",
-  month: "long",
-  timeZone: "UTC",
-});
 
 export function ListaDePlanes({ planes }: { planes: PlanVista[] }) {
   // Un solo eje para todos: la misma hora queda siempre en la misma posición.
@@ -36,7 +30,7 @@ export function ListaDePlanes({ planes }: { planes: PlanVista[] }) {
             {plan.dias.map((dia) => (
               <div key={dia.fecha} className="mt-3">
                 <h4 className="text-sm font-medium first-letter:uppercase">
-                  {FORMATO_FECHA.format(new Date(`${dia.fecha}T00:00:00Z`))}
+                  {fechaLarga(dia.fecha)}
                 </h4>
                 <LineaDeTiempo dia={dia} eje={eje} />
               </div>

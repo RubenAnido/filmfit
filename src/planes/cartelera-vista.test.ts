@@ -1,0 +1,45 @@
+import { expect, test } from "vitest";
+import { leerHorarios } from "@/data/horarios";
+import { pasesDePelicula, resumirPeliculas } from "./cartelera-vista";
+
+const linea = (cine: string, fecha: string, hora: string, id: string, titulo: string, resto: string) =>
+  `${cine},2027-01-${fecha},${hora},${id},${titulo},Ana,,${resto}`;
+const lectura = leerHorarios(
+  [
+    "cine_id,fecha,hora,pelicula_id,titulo,director,fecha_estreno_es,duracion_min,version,formato",
+    linea("nassica", "09", "00:15", "F1", "Zorro", "150,VOSE,IMAX+3D"),
+    linea("nassica", "08", "20:00", "F1", "Zorro", "151,CASTELLANO,estandar"),
+    linea("manoteras", "08", "22:00", "F1", "Zorro", "150,VOSE,"),
+    linea("manoteras", "08", "18:00", "F1", "Zorro", "150,VOSE,estandar"),
+    linea("parquesur", "08", "18:00", "F2", "Ámbar", "90,CASTELLANO,estandar"),
+    linea("parquesur", "08", "18:00", "F3", "Barco", "90,CASTELLANO,estandar"),
+  ].join("\n"),
+);
+if (!lectura.ok) throw new Error(JSON.stringify(lectura.errores));
+const { cartelera } = lectura;
+
+test("resume cada película una vez, por orden alfabético y sin que influyan las tildes", () => {
+  const resumen = resumirPeliculas(cartelera);
+  expect(resumen.map((p) => p.titulo)).toEqual(["Ámbar", "Barco", "Zorro"]);
+  expect(resumen[2]).toEqual({
+    id: "F1", titulo: "Zorro", director: "Ana", duracionMin: 151, versiones: ["VOSE", "CASTELLANO"], cines: 2,
+  });
+});
+
+test("agrupa los pases por día y cine, por orden de hora", () => {
+  const dias = pasesDePelicula(cartelera, "F1");
+  const compacto = dias.map((d) => [d.fecha, ...d.cines.map((c) => `${c.nombre}: ${c.pases.map((p) => p.hora).join(" ")}`)]);
+  expect(compacto).toEqual([
+    ["2027-01-08", "Manoteras: 18:00 22:00", "Nassica: 20:00"],
+    ["2027-01-09", "Nassica: 00:15"],
+  ]);
+});
+
+test("muestra el formato solo si es especial", () => {
+  const formatos = pasesDePelicula(cartelera, "F1").flatMap((d) => d.cines.flatMap((c) => c.pases.map((p) => p.formato)));
+  expect(formatos).toEqual(["", "", "", "IMAX 3D"]);
+});
+
+test("una película desconocida no tiene pases", () => {
+  expect(pasesDePelicula(cartelera, "X")).toEqual([]);
+});
