@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { cargarDemo } from "@/data/demo";
+import { cargarCartelera } from "@/data/cartelera";
 import { leerHorarios } from "@/data/horarios";
 import { obtenerPlanes, sinDobladas } from "./obtener-planes";
 
@@ -89,7 +89,7 @@ describe("solicitudes que se rechazan", () => {
 });
 
 test("la demo da planes con todas sus películas marcadas en tres días", () => {
-  const demo = sinDobladas(cargarDemo());
+  const demo = sinDobladas(cargarCartelera().cartelera);
   const respuesta = obtenerPlanes(demo, {
     marcas: Object.fromEntries(demo.peliculas.map((p) => [p.id, "me-apetece"])),
     huecos: ["08", "09", "10"].map((d) => ({ fecha: `2027-01-${d}`, inicio: "16:00", fin: "01:00" })),
