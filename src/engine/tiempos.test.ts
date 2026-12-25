@@ -1,16 +1,7 @@
 import { describe, expect, test } from "vitest";
+import { hora, pase } from "./ayudas-prueba";
 import { finDePelicula, horaLibre, inicioMinimoSiguiente, sePuedeEncadenar } from "./tiempos";
-import type { Pase, Perfil } from "./tipos";
-
-/** "18:00" → minutos. Las horas a partir de 24 son del día siguiente: "24:30" son las 00:30. */
-function hora(texto: string): number {
-  const [h, m] = texto.split(":").map(Number);
-  return h! * 60 + m!;
-}
-
-function pase(inicio: string, cineId = "manoteras", duracion = 120): Pase {
-  return { id: `${cineId}-${inicio}`, peliculaId: `P-${inicio}`, cineId, inicio: hora(inicio), duracion };
-}
+import type { Perfil } from "./tipos";
 
 const PERFILES: Perfil[] = ["arriesgado", "relajado", "muy-relajado"];
 
