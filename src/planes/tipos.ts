@@ -23,8 +23,22 @@ export interface Solicitud {
 /** Plan listo para mostrar. */
 export interface PlanVista {
   criterios: Criterio[];
-  dias: { fecha: string; pases: PaseVista[] }[];
+  dias: DiaVista[];
   imprescindiblesFuera: { titulo: string; motivo: string }[];
+}
+
+/** Tramo en minutos desde las 00:00 del día; pasada la medianoche, sigue a partir de 1440. */
+export interface Tramo {
+  desde: number;
+  hasta: number;
+}
+
+export interface DiaVista {
+  /** AAAA-MM-DD */
+  fecha: string;
+  /** Huecos del usuario ese día. */
+  huecos: Tramo[];
+  pases: PaseVista[];
 }
 
 export interface PaseVista {
@@ -34,8 +48,7 @@ export interface PaseVista {
   version: Version;
   inicio: string;
   fin: string;
-  /** Empieza pasada la medianoche del día en que se muestra. */
-  deMadrugada: boolean;
+  tramo: Tramo;
 }
 
 export type Respuesta = { ok: true; planes: PlanVista[] } | { ok: false; mensaje: string };

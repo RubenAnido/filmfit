@@ -27,9 +27,10 @@ test("prepara el plan para mostrarlo, con la madrugada en el día del hueco", ()
         dias: [
           {
             fecha: "2027-01-08",
+            huecos: [{ desde: 17 * 60, hasta: 27 * 60 }],
             pases: [
-              expect.objectContaining({ titulo: "El faro", cine: "Cinesa Manoteras", version: "VOSE", inicio: "18:00", fin: "20:13", deMadrugada: false }),
-              expect.objectContaining({ titulo: "El tren", cine: "Cinesa Nassica", inicio: "00:30", fin: "02:13", deMadrugada: true }),
+              expect.objectContaining({ titulo: "El faro", cine: "Manoteras", version: "VOSE", inicio: "18:00", fin: "20:13", tramo: { desde: 1080, hasta: 1213 } }),
+              expect.objectContaining({ titulo: "El tren", cine: "Nassica", inicio: "00:30", fin: "02:13", tramo: { desde: 1470, hasta: 1573 } }),
             ],
           },
         ],

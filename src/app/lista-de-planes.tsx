@@ -1,5 +1,7 @@
 import type { Criterio } from "@/engine/tipos";
+import { calcularEje } from "@/planes/linea-de-tiempo";
 import type { PlanVista } from "@/planes/tipos";
+import { LineaDeTiempo } from "./linea-de-tiempo";
 
 const NOMBRE_CRITERIO: Record<Criterio, string> = {
   "mas-compacto": "Más compacto",
@@ -15,12 +17,19 @@ const FORMATO_FECHA = new Intl.DateTimeFormat("es-ES", {
 });
 
 export function ListaDePlanes({ planes }: { planes: PlanVista[] }) {
+  // Un solo eje para todos: la misma hora queda siempre en la misma posición.
+  const eje = calcularEje(planes.flatMap((plan) => plan.dias));
+
   return (
     <section className="mt-10">
       <h2 className="text-xl font-semibold">
         {planes.length === 1 ? "Un plan" : `${planes.length} planes`}
       </h2>
-      <ol className="mt-3 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <p className="mt-1 text-sm opacity-70">
+        Cada bloque va desde la hora anunciada, con 20 minutos de anuncios, hasta los créditos. El fondo gris
+        son tus huecos.
+      </p>
+      <ol className="mt-3 space-y-4">
         {planes.map((plan) => (
           <li key={plan.criterios.join()} className="rounded border border-current/30 p-4">
             <h3 className="font-semibold">{plan.criterios.map((c) => NOMBRE_CRITERIO[c]).join(" · ")}</h3>
@@ -29,20 +38,7 @@ export function ListaDePlanes({ planes }: { planes: PlanVista[] }) {
                 <h4 className="text-sm font-medium first-letter:uppercase">
                   {FORMATO_FECHA.format(new Date(`${dia.fecha}T00:00:00Z`))}
                 </h4>
-                <ul className="mt-1 space-y-2">
-                  {dia.pases.map((pase) => (
-                    <li key={pase.id}>
-                      <span className="tabular-nums">
-                        {pase.inicio}–{pase.fin}
-                      </span>{" "}
-                      {pase.titulo}
-                      <span className="block text-sm opacity-70">
-                        {pase.cine} · {pase.version}
-                        {pase.deMadrugada && " · de madrugada"}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <LineaDeTiempo dia={dia} eje={eje} />
               </div>
             ))}
             {plan.imprescindiblesFuera.length > 0 && (

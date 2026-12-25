@@ -3,10 +3,10 @@ export interface Cine {
   nombre: string;
 }
 
-/** Cines de la primera versión. El `id` es el que usa el fichero de horarios. */
+/** Cines de la primera versión, todos de Cinesa. El `id` es el que usa el fichero de horarios. */
 export const CINES: Cine[] = [
-  { id: "manoteras", nombre: "Cinesa Manoteras" },
-  { id: "mendez-alvaro", nombre: "Cinesa Méndez Álvaro" },
-  { id: "nassica", nombre: "Cinesa Nassica" },
-  { id: "parquesur", nombre: "Cinesa Parquesur" },
+  { id: "manoteras", nombre: "Manoteras" },
+  { id: "mendez-alvaro", nombre: "Méndez Álvaro" },
+  { id: "nassica", nombre: "Nassica" },
+  { id: "parquesur", nombre: "Parquesur" },
 ];

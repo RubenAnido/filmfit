@@ -4,9 +4,9 @@ import type { Cartelera, PaseDeCartelera } from "@/data/horarios";
 import { agruparHuecosPorDia, cabeEnHueco, diaDeHueco, MINUTOS_POR_DIA } from "@/engine/huecos";
 import { planificar, type Plan } from "@/engine/planificar";
 import { finDePelicula } from "@/engine/tiempos";
-import { REGLAS_POR_DEFECTO, type Hueco, type Marca } from "@/engine/tipos";
+import { REGLAS_POR_DEFECTO, type Hueco, type Marca, type Minutos } from "@/engine/tipos";
 import { TEXTO_FUERA, TEXTO_SIN_PLANES } from "./textos";
-import { MAXIMO_DIAS, MAXIMO_HUECOS, MAXIMO_MARCADAS, type PlanVista, type Respuesta } from "./tipos";
+import { MAXIMO_DIAS, MAXIMO_HUECOS, MAXIMO_MARCADAS, type PlanVista, type Respuesta, type Tramo } from "./tipos";
 
 /** Quita los pases doblados y las películas que se quedan sin pases. Provisional hasta la HU05. */
 export function sinDobladas({ peliculas, pases }: Cartelera): Cartelera {
@@ -83,10 +83,17 @@ function aVista(plan: Plan, cartelera: Cartelera, huecos: Hueco[]): PlanVista {
     porDia.set(dia, [...(porDia.get(dia) ?? []), pase]);
   }
 
+  const huecosPorDia = agruparHuecosPorDia(huecos);
+  const tramo = (dia: number, desde: Minutos, hasta: Minutos): Tramo => ({
+    desde: desde - dia * MINUTOS_POR_DIA,
+    hasta: hasta - dia * MINUTOS_POR_DIA,
+  });
+
   return {
     criterios: plan.criterios,
     dias: [...porDia].map(([dia, pasesDelDia]) => ({
       fecha: deMinutos(dia * MINUTOS_POR_DIA).fecha,
+      huecos: huecosPorDia.get(dia)!.map((hueco) => tramo(dia, hueco.inicio, hueco.fin)),
       pases: pasesDelDia.map((pase) => ({
         id: pase.id,
         titulo: titulos.get(pase.peliculaId)!,
@@ -94,7 +101,7 @@ function aVista(plan: Plan, cartelera: Cartelera, huecos: Hueco[]): PlanVista {
         version: pase.version,
         inicio: deMinutos(pase.inicio).hora,
         fin: deMinutos(finDePelicula(pase)).hora,
-        deMadrugada: pase.inicio >= (dia + 1) * MINUTOS_POR_DIA,
+        tramo: tramo(dia, pase.inicio, finDePelicula(pase)),
       })),
     })),
     imprescindiblesFuera: plan.imprescindiblesFuera.map(({ peliculaId, motivos }) => ({
