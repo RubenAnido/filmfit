@@ -20,30 +20,38 @@ export function sinDobladas({ peliculas, pases }: Cartelera): Cartelera {
  * La solicitud llega del navegador, así que no se da por buena.
  */
 export function obtenerPlanes(cartelera: Cartelera, solicitud: unknown): Respuesta {
-  const leida = leerSolicitud(solicitud, new Set(cartelera.peliculas.map((p) => p.id)));
+  const leida = leerSolicitud(solicitud, cartelera);
   if (typeof leida === "string") return { ok: false, mensaje: leida };
 
-  const { marcas, huecos } = leida;
+  const { marcas, huecos, fijados, quitados } = leida;
   const resultado = planificar({
     pases: cartelera.pases,
     marcas,
     huecos,
     cinesPreferidos: CINES.map((cine) => cine.id),
     reglas: REGLAS_POR_DEFECTO,
+    fijados,
+    quitados,
   });
   if (resultado.sinPlanes) return { ok: false, mensaje: TEXTO_SIN_PLANES[resultado.sinPlanes] };
   return { ok: true, planes: resultado.planes.map((plan) => aVista(plan, cartelera, huecos)) };
 }
 
-function leerSolicitud(
-  solicitud: unknown,
-  peliculas: Set<string>,
-): { marcas: Map<string, Marca>; huecos: Hueco[] } | string {
+interface SolicitudLeida {
+  marcas: Map<string, Marca>;
+  huecos: Hueco[];
+  fijados: Set<string>;
+  quitados: Set<string>;
+}
+
+/** Devuelve la solicitud validada o, si no es correcta, el mensaje para el usuario. */
+function leerSolicitud(solicitud: unknown, cartelera: Cartelera): SolicitudLeida | string {
   const incorrecta = "La solicitud no es correcta. Recarga la página y prueba de nuevo.";
   if (!esObjeto(solicitud) || !esObjeto(solicitud.marcas) || !Array.isArray(solicitud.huecos)) {
     return incorrecta;
   }
 
+  const peliculas = new Set(cartelera.peliculas.map((pelicula) => pelicula.id));
   const marcas = new Map<string, Marca>();
   for (const [id, marca] of Object.entries(solicitud.marcas)) {
     if (!peliculas.has(id) || (marca !== "imprescindible" && marca !== "me-apetece")) return incorrecta;
@@ -63,7 +71,19 @@ function leerSolicitud(
   if (agruparHuecosPorDia(huecos).size > MAXIMO_DIAS) {
     return `Los huecos pueden repartirse en ${MAXIMO_DIAS} días como máximo.`;
   }
-  return { marcas, huecos };
+
+  const pases = new Set(cartelera.pases.map((pase) => pase.id));
+  const fijados = leerPases(solicitud.fijados, pases);
+  const quitados = leerPases(solicitud.quitados, pases);
+  if (!fijados || !quitados) return incorrecta;
+  return { marcas, huecos, fijados, quitados };
+}
+
+/** Lista opcional de pases; null si no es una lista o alguno no está en la cartelera. */
+function leerPases(lista: unknown, pases: Set<string>): Set<string> | null {
+  if (lista === undefined) return new Set();
+  if (!Array.isArray(lista) || !lista.every((id) => pases.has(id))) return null;
+  return new Set(lista);
 }
 
 function esObjeto(valor: unknown): valor is Record<string, unknown> {

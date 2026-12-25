@@ -18,6 +18,10 @@ export interface HuecoSolicitado {
 export interface Solicitud {
   marcas: Record<string, Marca>;
   huecos: HuecoSolicitado[];
+  /** Identificadores de pases que deben estar en todos los planes. */
+  fijados?: string[];
+  /** Identificadores de pases que no se deben proponer. */
+  quitados?: string[];
 }
 
 /** Plan listo para mostrar. */
