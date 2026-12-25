@@ -3,6 +3,7 @@ import { calcularEje } from "@/planes/linea-de-tiempo";
 import type { PlanVista } from "@/planes/tipos";
 import { fechaLarga } from "./estilos";
 import { LineaDeTiempo } from "./linea-de-tiempo";
+import { PaseDePlan, type ControlDeAjustes } from "./pase-de-plan";
 
 const NOMBRE_CRITERIO: Record<Criterio, string> = {
   "mas-compacto": "Más compacto",
@@ -10,7 +11,7 @@ const NOMBRE_CRITERIO: Record<Criterio, string> = {
   "cines-favoritos": "Cines favoritos",
 };
 
-export function ListaDePlanes({ planes }: { planes: PlanVista[] }) {
+export function ListaDePlanes({ planes, control }: { planes: PlanVista[]; control: ControlDeAjustes }) {
   // Un solo eje para todos: la misma hora queda siempre en la misma posición.
   const eje = calcularEje(planes.flatMap((plan) => plan.dias));
 
@@ -33,6 +34,11 @@ export function ListaDePlanes({ planes }: { planes: PlanVista[] }) {
                   {fechaLarga(dia.fecha)}
                 </h4>
                 <LineaDeTiempo dia={dia} eje={eje} />
+                <ul className="mt-1 space-y-1 text-sm">
+                  {dia.pases.map((pase) => (
+                    <PaseDePlan key={pase.id} pase={pase} control={control} />
+                  ))}
+                </ul>
               </div>
             ))}
             {plan.imprescindiblesFuera.length > 0 && (

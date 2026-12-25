@@ -5,6 +5,7 @@ import { agruparHuecosPorDia, cabeEnHueco, diaDeHueco, MINUTOS_POR_DIA } from "@
 import { planificar, type Plan } from "@/engine/planificar";
 import { finDePelicula } from "@/engine/tiempos";
 import { REGLAS_POR_DEFECTO, type Hueco, type Marca, type Minutos } from "@/engine/tipos";
+import { pasesDePelicula, type DiaDePases } from "./cartelera-vista";
 import { TEXTO_FUERA, TEXTO_SIN_PLANES } from "./textos";
 import { MAXIMO_DIAS, MAXIMO_HUECOS, MAXIMO_MARCADAS, type PlanVista, type Respuesta, type Tramo } from "./tipos";
 
@@ -37,6 +38,16 @@ export function obtenerPlanes(cartelera: Cartelera, solicitud: unknown): Respues
   return { ok: true, planes: resultado.planes.map((plan) => aVista(plan, cartelera, huecos)) };
 }
 
+/** Pases de una película que caben en los huecos, para cambiar uno por otro. */
+export function obtenerAlternativas(cartelera: Cartelera, peliculaId: string, solicitados: unknown): DiaDePases[] {
+  const huecos = leerHuecos(solicitados);
+  if (typeof huecos === "string") return [];
+  const pases = cartelera.pases.filter((pase) => huecos.some((hueco) => cabeEnHueco(pase, hueco)));
+  return pasesDePelicula({ ...cartelera, pases }, peliculaId);
+}
+
+const INCORRECTA = "La solicitud no es correcta. Recarga la página y prueba de nuevo.";
+
 interface SolicitudLeida {
   marcas: Map<string, Marca>;
   huecos: Hueco[];
@@ -46,23 +57,34 @@ interface SolicitudLeida {
 
 /** Devuelve la solicitud validada o, si no es correcta, el mensaje para el usuario. */
 function leerSolicitud(solicitud: unknown, cartelera: Cartelera): SolicitudLeida | string {
-  const incorrecta = "La solicitud no es correcta. Recarga la página y prueba de nuevo.";
-  if (!esObjeto(solicitud) || !esObjeto(solicitud.marcas) || !Array.isArray(solicitud.huecos)) {
-    return incorrecta;
-  }
+  if (!esObjeto(solicitud) || !esObjeto(solicitud.marcas)) return INCORRECTA;
 
   const peliculas = new Set(cartelera.peliculas.map((pelicula) => pelicula.id));
   const marcas = new Map<string, Marca>();
   for (const [id, marca] of Object.entries(solicitud.marcas)) {
-    if (!peliculas.has(id) || (marca !== "imprescindible" && marca !== "me-apetece")) return incorrecta;
+    if (!peliculas.has(id) || (marca !== "imprescindible" && marca !== "me-apetece")) return INCORRECTA;
     marcas.set(id, marca);
   }
   if (marcas.size > MAXIMO_MARCADAS) return `Puedes marcar ${MAXIMO_MARCADAS} películas como máximo.`;
-  if (solicitud.huecos.length > MAXIMO_HUECOS) return `Puedes indicar ${MAXIMO_HUECOS} huecos como máximo.`;
+
+  const huecos = leerHuecos(solicitud.huecos);
+  if (typeof huecos === "string") return huecos;
+
+  const pases = new Set(cartelera.pases.map((pase) => pase.id));
+  const fijados = leerPases(solicitud.fijados, pases);
+  const quitados = leerPases(solicitud.quitados, pases);
+  if (!fijados || !quitados) return INCORRECTA;
+  return { marcas, huecos, fijados, quitados };
+}
+
+/** Huecos validados o, si no son correctos, el mensaje para el usuario. */
+function leerHuecos(solicitados: unknown): Hueco[] | string {
+  if (!Array.isArray(solicitados)) return INCORRECTA;
+  if (solicitados.length > MAXIMO_HUECOS) return `Puedes indicar ${MAXIMO_HUECOS} huecos como máximo.`;
 
   const huecos: Hueco[] = [];
-  for (const hueco of solicitud.huecos as unknown[]) {
-    if (!esObjeto(hueco)) return incorrecta;
+  for (const hueco of solicitados as unknown[]) {
+    if (!esObjeto(hueco)) return INCORRECTA;
     const inicio = aMinutos(String(hueco.fecha), String(hueco.inicio));
     const fin = aMinutos(String(hueco.fecha), String(hueco.fin));
     if (inicio === null || fin === null) return "Completa la fecha y las horas de todos los huecos.";
@@ -71,12 +93,7 @@ function leerSolicitud(solicitud: unknown, cartelera: Cartelera): SolicitudLeida
   if (agruparHuecosPorDia(huecos).size > MAXIMO_DIAS) {
     return `Los huecos pueden repartirse en ${MAXIMO_DIAS} días como máximo.`;
   }
-
-  const pases = new Set(cartelera.pases.map((pase) => pase.id));
-  const fijados = leerPases(solicitud.fijados, pases);
-  const quitados = leerPases(solicitud.quitados, pases);
-  if (!fijados || !quitados) return incorrecta;
-  return { marcas, huecos, fijados, quitados };
+  return huecos;
 }
 
 /** Lista opcional de pases; null si no es una lista o alguno no está en la cartelera. */
@@ -116,9 +133,11 @@ function aVista(plan: Plan, cartelera: Cartelera, huecos: Hueco[]): PlanVista {
       huecos: huecosPorDia.get(dia)!.map((hueco) => tramo(dia, hueco.inicio, hueco.fin)),
       pases: pasesDelDia.map((pase) => ({
         id: pase.id,
+        peliculaId: pase.peliculaId,
         titulo: titulos.get(pase.peliculaId)!,
         cine: cines.get(pase.cineId)!,
         version: pase.version,
+        fecha: deMinutos(pase.inicio).fecha,
         inicio: deMinutos(pase.inicio).hora,
         fin: deMinutos(finDePelicula(pase)).hora,
         tramo: tramo(dia, pase.inicio, finDePelicula(pase)),

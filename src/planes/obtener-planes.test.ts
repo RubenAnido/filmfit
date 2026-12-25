@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { cargarCartelera } from "@/data/cartelera";
 import { leerHorarios } from "@/data/horarios";
-import { obtenerPlanes, sinDobladas } from "./obtener-planes";
+import { obtenerAlternativas, obtenerPlanes, sinDobladas } from "./obtener-planes";
 
 function cartelera(...lineas: string[]) {
   const cabecera = "cine_id,fecha,hora,pelicula_id,titulo,director,fecha_estreno_es,duracion_min,version,formato";
@@ -69,6 +69,14 @@ describe("ajustes", () => {
     expect(horas({ fijados: [primero, segundo] })).toContain("dos pases de la misma película");
     expect(horas({ quitados: [primero, segundo] })).toContain("Has quitado todos los pases");
   });
+});
+
+test("las alternativas son los pases de la película que caben en los huecos", () => {
+  const datos = cartelera(FARO, FARO.replace("18:00", "12:00"), FARO.replace("manoteras", "nassica"), TREN);
+  const compacto = (huecos: unknown) =>
+    obtenerAlternativas(datos, "F1", huecos).map((d) => [d.fecha, ...d.cines.map((c) => `${c.nombre} ${c.pases.map((p) => p.hora)}`)]);
+  expect(compacto([viernes])).toEqual([["2027-01-08", "Manoteras 18:00", "Nassica 18:00"]]);
+  expect(compacto("X")).toEqual([]);
 });
 
 test("descarta los pases doblados y las películas que solo están dobladas", () => {

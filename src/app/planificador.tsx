@@ -1,12 +1,14 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { deMarcadas, deshacer, fijar, idsDe, quitar, type Ajuste } from "@/planes/ajustes";
 import type { PeliculaVista } from "@/planes/cartelera-vista";
 import { MAXIMO_HUECOS, type HuecoSolicitado, type Respuesta } from "@/planes/tipos";
 import { pedirPlanes } from "./acciones";
 import { BOTON } from "./estilos";
 import { ListaDePeliculas } from "./lista-de-peliculas";
 import { ListaDePlanes } from "./lista-de-planes";
+import { TusAjustes } from "./tus-ajustes";
 import { useMarcas } from "./use-marcas";
 
 interface Props {
@@ -25,11 +27,20 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
   const { marcas, marcar, quitarTodas } = useMarcas(peliculas);
   const [recibida, setRecibida] = useState<{ respuesta: Respuesta; marcas: string } | null>(null);
   const [calculando, iniciar] = useTransition();
+  const [todosLosAjustes, setAjustes] = useState<Ajuste[]>([]);
+  const ajustes = deMarcadas(todosLosAjustes, marcas);
+  const resultado = useRef<HTMLDivElement>(null);
 
   // Los planes solo se muestran si corresponden a las marcas actuales, que también pueden
   // cambiar desde otra pestaña. Al cambiar un hueco se quitan directamente.
   const huellaDeMarcas = JSON.stringify(Object.entries(marcas).sort());
   const respuesta = recibida?.marcas === huellaDeMarcas ? recibida.respuesta : null;
+
+  // Al recalcular puede desaparecer el botón pulsado. Sin esto, quien usa el teclado volvería
+  // al principio de la página.
+  useEffect(() => {
+    if (recibida && document.activeElement === document.body) resultado.current?.focus({ preventScroll: true });
+  }, [recibida]);
 
   function cambiarHueco(clave: number, cambio: Partial<HuecoSolicitado>) {
     setHuecos(huecos.map((hueco) => (hueco.clave === clave ? { ...hueco, ...cambio } : hueco)));
@@ -51,12 +62,18 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
     setRecibida(null);
   }
 
-  function enviar(evento: React.FormEvent) {
-    evento.preventDefault();
+  const solicitados = huecos.map(({ fecha, inicio, fin }) => ({ fecha, inicio, fin }));
+
+  function calcular(conAjustes: Ajuste[]) {
     iniciar(async () => {
       try {
-        const solicitud = { marcas, huecos: huecos.map(({ fecha, inicio, fin }) => ({ fecha, inicio, fin })) };
-        setRecibida({ respuesta: await pedirPlanes(solicitud), marcas: huellaDeMarcas });
+        const respuesta = await pedirPlanes({
+          marcas,
+          huecos: solicitados,
+          fijados: idsDe(conAjustes, "fijado"),
+          quitados: idsDe(conAjustes, "quitado"),
+        });
+        setRecibida({ respuesta, marcas: huellaDeMarcas });
       } catch {
         const mensaje = "No se han podido calcular los planes. Inténtalo de nuevo.";
         setRecibida({ respuesta: { ok: false, mensaje }, marcas: huellaDeMarcas });
@@ -64,9 +81,21 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
     });
   }
 
+  function ajustar(nuevos: Ajuste[]) {
+    if (calculando) return;
+    setAjustes(nuevos);
+    // Sin planes a la vista, el ajuste se aplicará al pedirlos.
+    if (respuesta) calcular(nuevos);
+  }
+
   return (
     <>
-      <form onSubmit={enviar}>
+      <form
+        onSubmit={(evento) => {
+          evento.preventDefault();
+          calcular(ajustes);
+        }}
+      >
         <fieldset disabled={calculando}>
           <section className="mt-8">
             <h2 className="text-xl font-semibold">Tus huecos</h2>
@@ -129,7 +158,18 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
             )}
           </section>
 
-          <ListaDePeliculas peliculas={peliculas} marcas={marcas} marcar={marcar} quitarTodas={quitarTodas} />
+          <ListaDePeliculas
+            peliculas={peliculas}
+            marcas={marcas}
+            marcar={(id, marca) => {
+              marcar(id, marca);
+              if (!marca) setAjustes(ajustes.filter(({ pase }) => pase.peliculaId !== id));
+            }}
+            quitarTodas={() => {
+              quitarTodas();
+              setAjustes([]);
+            }}
+          />
 
           <button
             type="submit"
@@ -143,11 +183,31 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
         </fieldset>
       </form>
 
-      <div aria-live="polite">
-        {respuesta?.ok === false && (
-          <p className="mt-8 rounded border border-current/30 p-4">{respuesta.mensaje}</p>
+      <div ref={resultado} tabIndex={-1} aria-busy={calculando} className={calculando ? "opacity-50" : ""}>
+        <TusAjustes
+          ajustes={ajustes}
+          deshacer={(paseId) => ajustar(deshacer(ajustes, paseId))}
+          deshacerTodos={() => ajustar([])}
+        />
+        {/* Solo se anuncia un resumen: leer los planes enteros en cada ajuste sería excesivo. */}
+        <div aria-live="polite">
+          {respuesta?.ok === false && (
+            <p className="mt-8 rounded border border-current/30 p-4">{respuesta.mensaje}</p>
+          )}
+          {respuesta?.ok && <p className="sr-only">Planes calculados: {respuesta.planes.length}</p>}
+        </div>
+        {respuesta?.ok && (
+          <ListaDePlanes
+            planes={respuesta.planes}
+            control={{
+              fijados: new Set(idsDe(ajustes, "fijado")),
+              huecos: solicitados,
+              fijar: (pase) => ajustar(fijar(ajustes, pase)),
+              quitar: (pase) => ajustar(quitar(ajustes, pase)),
+              soltar: (paseId) => ajustar(deshacer(ajustes, paseId)),
+            }}
+          />
         )}
-        {respuesta?.ok && <ListaDePlanes planes={respuesta.planes} />}
       </div>
     </>
   );
