@@ -1,0 +1,145 @@
+# FilmFit: definición funcional y requisitos
+Versión 1.0 · 25 de diciembre de 2026 · *(S)* = supuesto o propuesta del analista, pendiente de validar
+
+## 1. Visión y usuarios
+
+FilmFit convierte una lista de películas y unos huecos libres en planes de cine viables. Invierte el flujo de la cartelera: partes de tu tiempo, no de una sesión.
+
+- **Objetivo principal:** aprender desarrollo con IA y agentes en Azure y crear un portfolio público.
+- **Usuario de la fase A:** tú (viernes a domingo, películas extranjeras solo en VOSE).
+- **Fase B:** cinéfilos de Madrid, sin registro.
+- **Éxito:** planificar el fin de semana en menos de 5 minutos en vez de más de 30 *(S)*.
+- **Monetización:** fuera. Solo se valorará con autorización de las cadenas para acceder a sus horarios.
+
+## 2. Alcance
+
+**Primera versión**
+- Cinesa Nassica, Manoteras, Méndez Álvaro y Parquesur.
+- Cartelera de esos cines y lista *imprescindible* / *me apetece*.
+- Filtros de idioma (VOSE, doblada, español original), cine y fecha.
+- Varios huecos, hasta tres planes, fijar, quitar, cambiar pase y recalcular.
+- Preferencia de cines y perfiles de margen.
+- Integración con TMDB para el idioma original y las fichas.
+- Extracción en local que genera un fichero para cargar; datos reales solo para ti y demo pública ficticia.
+
+**Fuera**
+- Otras cadenas, registro de usuarios y monetización.
+- Cálculo de desplazamientos.
+- Filtros de formato (IMAX), género y cine español.
+- Extracción en la nube, botón remoto y programación (el diseño debe permitirlos).
+- Recomendador, edición con arrastrar y soltar y adaptación específica al móvil.
+
+**Hito del 6 de enero (20-40 h):** en local, motor con datos ficticios y formulario de huecos; aparte, extractor de un cine que genere el fichero. Justo después, despliegue en DEV y luego en PRO.
+
+## 3. Requisitos
+
+### Funcionales
+| ID | Requisito |
+|---|---|
+| RF01 | Mostrar las películas y pases de los cines seleccionados |
+| RF02 | Marcar películas como *imprescindible* o *me apetece*; las no marcadas nunca entran |
+| RF03 | Definir uno o varios huecos (día, inicio, fin) |
+| RF04 | Filtrar por idioma, cine y fecha |
+| RF05 | Ordenar los cines por preferencia |
+| RF06 | Proponer hasta tres planes: más compacto (menos días de cine), acaba antes y cines favoritos |
+| RF07 | Explicar por qué no entra una imprescindible *(S)* |
+| RF08 | Fijar, quitar o cambiar un pase y recalcular |
+| RF09 | Cargar el fichero de horarios, solo el propietario, mostrando resultado y fecha de los datos |
+| RF10 | Iniciar sesión como propietario; los visitantes ven la demo |
+| RF11 | Emparejar cada película con TMDB y permitir corregir a mano las coincidencias dudosas *(S)* |
+| RF12 | Configurar el máximo de películas por día y las pausas de comida y cena, que se pueden desactivar |
+| RF13 | Mostrar cada plan como una línea de tiempo por día, con bloques proporcionales a la duración, huecos visibles y cine, hora y versión de cada pase |
+
+### Reglas del motor
+- **Fin de película:** hora anunciada + 20 (anuncios) + duración − 7 (créditos).
+- **Libre:** fin + 5 (descanso).
+- **Siguiente pase en el mismo cine** (hora anunciada):
+
+| Perfil | Mínimo | Ejemplo: 18:00, 120 min |
+|---|---|---|
+| Arriesgado | Libre − 5 | 20:13 |
+| Relajado, por defecto | Libre | 20:18 |
+| Muy relajado | Libre + 20 | 20:38 |
+
+- **Cambio de cine:** 120 minutos desde el fin de la película, con cualquier perfil.
+- **Hueco:** el primer pase se anuncia dentro del hueco y la última película termina antes de que acabe.
+- **Prioridad:** más imprescindibles, después más "me apetece" y después mejores cines. Cada alternativa desempata con su criterio. *Más compacto* usa el menor número de días y, en caso de empate, el menor tiempo muerto *(S)*.
+- Una película aparece como máximo una vez por plan *(S)*.
+- **Máximo diario:** 3 películas *(S)*.
+- **Comida:** 45 minutos libres entre las 13:30 y las 16:00. **Cena:** 45 minutos libres entre las 20:30 y las 23:00 *(S)*.
+- Cada pausa se aplica si el hueco cubre toda su franja y puede coincidir con el cambio de cine *(S)*.
+- Las pausas activas son obligatorias, aunque dejen fuera una imprescindible; el plan avisa de cuál queda fuera.
+
+### No funcionales
+- **Coste:** menos de 15 € al mes en Azure; alerta de presupuesto a 5 € *(S)*.
+- **Repositorios:** web y motor en público; extractor en privado. Sin secretos ni datos reales en el público.
+- **Entornos:** local para desarrollar; DEV y PRO en Azure. El pipeline despliega en DEV y promociona a PRO con aprobación. Local y DEV usan datos ficticios.
+- **Seguridad:** los datos reales y la carga se protegen en el servidor. No se despliegan datos reales sin inicio de sesión.
+- **Privacidad:** sin cuentas de visitantes ni analítica con cookies *(S)*. Revisar el RGPD antes de la fase B.
+- **Uso:** diseño para escritorio primero; la adaptación al móvil, después.
+- **Rendimiento:** planes en menos de 5 s con la aplicación activa *(S)*; se admite arranque en frío.
+- **Fiabilidad:** si la extracción o la carga fallan, se conservan los datos anteriores y se avisa.
+- **Mantenibilidad:** motor probado y separado del origen de datos; extractor independiente, programable en el futuro; configuración por entorno y migraciones de base de datos.
+
+## 4. Historias de usuario
+
+| Prioridad | ID | Historia: como propietario quiero… | Para… |
+|---|---|---|---|
+| 1 | HU01 | indicar huecos y obtener planes | decidir el fin de semana |
+| 2 | HU02 | ver la cartelera y marcar películas | planificar solo lo que me interesa |
+| 3 | HU03 | cargar los horarios reales | no copiarlos a un Excel |
+| 4 | HU04 | entrar con mi cuenta, separado de la demo | proteger los datos reales |
+| 5 | HU05 | filtrar por idioma, cine y fecha | evitar pases que no quiero |
+| 6 | HU06 | fijar, quitar o cambiar pases | ajustar el plan |
+| 7 | HU07 | ordenar mis cines | priorizar mis salas |
+| 8 | HU08 | elegir el perfil de margen | asumir el riesgo que quiera |
+
+### Criterios de aceptación
+
+**HU01. Obtener planes**
+- Dada una película de 120 min a las 18:00 y perfil relajado, un pase del mismo cine a las 20:18 es válido y a las 20:17 no.
+- En otro cine, el pase solo es válido desde las 22:13.
+- Ningún plan contiene películas sin marcar, repetidas o fuera de los huecos.
+- Un plan con más imprescindibles gana a otro con más "me apetece".
+- Si hay menos de tres planes distintos, no se muestran duplicados. Si no hay ninguno, se explica el motivo.
+
+**HU02. Marcar películas**
+- Cada película aparece una sola vez, aunque tenga varios pases o cines.
+- Puedo marcarla, cambiar la marca o quitarla.
+- La lista se conserva al cerrar y volver a abrir.
+
+**HU03. Cargar horarios**
+- El extractor local genera un fichero con película, cine, fecha, hora, duración e idioma.
+- Al cargarlo se valida el formato; si no es válido, se muestra el error y no cambia nada.
+- Cargar dos veces el mismo fichero no duplica pases.
+- Si falta un cine, se avisa y se conservan sus datos anteriores.
+- Un visitante no puede cargar ficheros.
+
+## 5. Datos
+
+- **Horarios:** fichero CSV generado por un proceso externo, fuera de este repositorio. El repositorio solo incluye datos ficticios.
+- **[TMDB](https://developer.themoviedb.org/docs/faq):** fichas e idioma original, con atribución.
+
+### Contrato de datos (CSV, una línea por pase)
+UTF-8, separado por comas, con comillas en los textos que las contengan.
+
+```csv
+cine_id,fecha,hora,pelicula_id,titulo,director,fecha_estreno_es,duracion_min,version,formato
+manoteras,2027-01-08,18:00,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+```
+
+- `version`: VOSE, DOBLADA o CASTELLANO (sin distinguir; se resuelve con TMDB).
+- `pelicula_id`: identificador de la fuente, si existe; si no, uno estable generado por el extractor.
+- Fechas y horas reales, en horario de Madrid. Un hueco puede terminar pasada la medianoche.
+
+**Emparejamiento con TMDB:** buscar por título en español, confirmar con director y usar la fecha de estreno como apoyo (en reestrenos puede no ser la original). Se guarda la correspondencia; los casos dudosos se corrigen a mano.
+
+## 6. Cambios recomendados en el stack
+
+Se mantienen Next.js, TypeScript, Tailwind, Prisma, Azure SQL, Container Apps, Bicep y GitHub Actions.
+
+- **Imágenes:** GitHub Container Registry en lugar de Azure Container Registry, por coste.
+- **Infraestructura:** Bicep mínimo, el mismo para DEV y PRO con distintos parámetros.
+- **Motor:** módulo TypeScript puro con pruebas unitarias, sin dependencias de interfaz ni base de datos.
+- **Autenticación:** un único proveedor (GitHub o Microsoft) con lista de un usuario autorizado.
+- **IA y agentes:** usarlos para desarrollar, probar y revisar. El producto no necesita un modelo de IA en esta versión.
