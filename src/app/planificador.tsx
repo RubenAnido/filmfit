@@ -5,6 +5,7 @@ import type { Marca } from "@/engine/tipos";
 import { MAXIMO_HUECOS, MAXIMO_MARCADAS, type HuecoSolicitado, type Respuesta } from "@/planes/tipos";
 import { pedirPlanes } from "./acciones";
 import { ListaDePlanes } from "./lista-de-planes";
+import { useMarcas } from "./use-marcas";
 
 interface Props {
   peliculas: { id: string; titulo: string; director: string }[];
@@ -26,15 +27,19 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
     { clave: 0, fecha: primeraFecha, inicio: "18:00", fin: "01:00" },
   ]);
   const siguienteClave = useRef(1);
-  const [marcas, setMarcas] = useState<Record<string, Marca>>({});
-  const [respuesta, setRespuesta] = useState<Respuesta | null>(null);
+  const { marcas, marcar, quitarTodas } = useMarcas(peliculas);
+  const [recibida, setRecibida] = useState<{ respuesta: Respuesta; marcas: string } | null>(null);
   const [calculando, iniciar] = useTransition();
   const marcadas = Object.keys(marcas).length;
 
-  // Al cambiar cualquier dato se quitan los planes: ya no corresponden al formulario.
+  // Los planes solo se muestran si corresponden a las marcas actuales, que también pueden
+  // cambiar desde otra pestaña. Al cambiar un hueco se quitan directamente.
+  const huellaDeMarcas = JSON.stringify(Object.entries(marcas).sort());
+  const respuesta = recibida?.marcas === huellaDeMarcas ? recibida.respuesta : null;
+
   function cambiarHueco(clave: number, cambio: Partial<HuecoSolicitado>) {
     setHuecos(huecos.map((hueco) => (hueco.clave === clave ? { ...hueco, ...cambio } : hueco)));
-    setRespuesta(null);
+    setRecibida(null);
   }
 
   function anadirHueco() {
@@ -49,15 +54,7 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
         fin: ultimo?.fin ?? "01:00",
       },
     ]);
-    setRespuesta(null);
-  }
-
-  function marcar(id: string, marca: Marca | null) {
-    const nuevas = { ...marcas };
-    if (marca) nuevas[id] = marca;
-    else delete nuevas[id];
-    setMarcas(nuevas);
-    setRespuesta(null);
+    setRecibida(null);
   }
 
   function enviar(evento: React.FormEvent) {
@@ -65,9 +62,10 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
     iniciar(async () => {
       try {
         const solicitud = { marcas, huecos: huecos.map(({ fecha, inicio, fin }) => ({ fecha, inicio, fin })) };
-        setRespuesta(await pedirPlanes(solicitud));
+        setRecibida({ respuesta: await pedirPlanes(solicitud), marcas: huellaDeMarcas });
       } catch {
-        setRespuesta({ ok: false, mensaje: "No se han podido calcular los planes. Inténtalo de nuevo." });
+        const mensaje = "No se han podido calcular los planes. Inténtalo de nuevo.";
+        setRecibida({ respuesta: { ok: false, mensaje }, marcas: huellaDeMarcas });
       }
     });
   }
@@ -121,7 +119,7 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
                       aria-label={`Quitar el hueco ${i + 1}`}
                       onClick={() => {
                         setHuecos(huecos.filter(({ clave }) => clave !== hueco.clave));
-                        setRespuesta(null);
+                        setRecibida(null);
                       }}
                     >
                       Quitar
@@ -141,7 +139,19 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
             <h2 className="text-xl font-semibold">Películas</h2>
             <p className="mt-1 text-sm opacity-70">
               {marcadas} de {MAXIMO_MARCADAS} marcadas como máximo. Las que no marques no entran en los planes.
+              Las marcas se guardan en este navegador.
             </p>
+            {marcadas > 0 && (
+              <button
+                type="button"
+                className={`${BOTON} mt-2`}
+                onClick={() => {
+                  if (confirm("¿Quitar todas las marcas?")) quitarTodas();
+                }}
+              >
+                Quitar todas las marcas
+              </button>
+            )}
             <ul className="mt-3 divide-y divide-current/15">
               {peliculas.map((pelicula) => (
                 <li key={pelicula.id}>
