@@ -33,6 +33,9 @@ const ORDEN: Record<Criterio, (keyof Medidas)[]> = {
 /** Una imprescindible pesa más que todas las "me apetece" juntas. */
 const PESO_IMPRESCINDIBLE = 10_000;
 
+/** Una película con un pase fijado pesa más que todas las demás juntas. */
+const PESO_FIJADA = 10_000_000;
+
 /**
  * Coste para un criterio: primero el valor de las películas en negativo y después las
  * medidas en el orden del criterio. Se compara posición a posición; menos es mejor.
@@ -84,18 +87,22 @@ export function posicionDeCine(cineId: string, cinesPreferidos: string[]): numbe
  *
  * Primero resuelve cada día por separado y se queda con lo mejor para cada grupo de
  * películas; después une los días. Así evita probar todos los fines de semana posibles.
+ *
+ * Las películas de `fijadas` pasan por delante de cualquier marca. Quien llama debe dejar solo
+ * su pase fijado entre los candidatos y comprobar que se pueden ver juntas.
  */
 export function buscarMejores(
   dias: DiaCandidato[],
   marcas: ReadonlyMap<string, Marca>,
   cinesPreferidos: string[],
   reglas: Reglas,
+  fijadas: ReadonlySet<string> = new Set(),
 ): Record<Criterio, Pase[]> | null {
   // Del último día al primero: así el fin del plan queda decidido desde el principio
   // y descartar planes parciales nunca elimina el mejor.
   const porDia = [...dias]
     .sort((a, b) => b.huecos[0]!.inicio - a.huecos[0]!.inicio)
-    .map((dia) => resolverDia(dia, marcas, cinesPreferidos, reglas));
+    .map((dia) => resolverDia(dia, marcas, cinesPreferidos, reglas, fijadas));
   if (porDia.every((dia) => dia["mas-compacto"].final.length === 1)) return null;
 
   const mejor = (criterio: Criterio) => unirDias(porDia.map((dia) => dia[criterio]));
@@ -119,7 +126,12 @@ function resolverDia(
   marcas: ReadonlyMap<string, Marca>,
   cinesPreferidos: string[],
   reglas: Reglas,
+  fijadas: ReadonlySet<string>,
 ): Record<Criterio, DiaResuelto> {
+  const valorDe = (peliculaId: string) => {
+    if (fijadas.has(peliculaId)) return PESO_FIJADA;
+    return marcas.get(peliculaId) === "imprescindible" ? PESO_IMPRESCINDIBLE : 1;
+  };
   const posicion = (pase: Pase) => posicionDeCine(pase.cineId, cinesPreferidos);
   const pases = [...dia.pases].sort(
     (a, b) => a.inicio - b.inicio || posicion(a) - posicion(b) || (a.id < b.id ? -1 : 1),
@@ -142,8 +154,7 @@ function resolverDia(
 
       const elegidos = [...actuales, pase];
       const nuevas = peliculas | bit;
-      const nuevoValor =
-        valor + (marcas.get(pase.peliculaId) === "imprescindible" ? PESO_IMPRESCINDIBLE : 1);
+      const nuevoValor = valor + valorDe(pase.peliculaId);
       const nuevasMedidas: Medidas = {
         dias: 1,
         tiempoMuerto: medidas.tiempoMuerto + (anterior ? pase.inicio - finDePelicula(anterior) : 0),

@@ -11,6 +11,10 @@ export interface Peticion {
   /** Cines de más a menos preferido. */
   cinesPreferidos: string[];
   reglas: Reglas;
+  /** Identificadores de pases que deben estar en todos los planes. Se ignoran los de películas sin marcar. */
+  fijados?: ReadonlySet<string>;
+  /** Identificadores de pases que no se pueden proponer. */
+  quitados?: ReadonlySet<string>;
 }
 
 /** Imprescindible que no entra en un plan y qué lo impide. */
@@ -19,8 +23,9 @@ export interface ImprescindibleFuera {
   /**
    * Reglas que se incumplirían al añadirla a este plan, en el pase que menos incumple.
    * "sin-pases": no se proyecta. "fuera-de-hueco": ningún pase cabe en los huecos.
+   * "quitados": el usuario ha quitado todos los que cabían.
    */
-  motivos: ("sin-pases" | Incumplimiento)[];
+  motivos: ("sin-pases" | "quitados" | Incumplimiento)[];
 }
 
 export interface Plan {
@@ -37,7 +42,9 @@ export type MotivoSinPlanes =
   | "sin-marcadas"
   | "marcadas-sin-pases"
   | "ningun-pase-en-huecos"
-  | "maximo-diario";
+  | "maximo-diario"
+  | "quitados"
+  | `fijados-${Incumplimiento}`;
 
 export type Resultado =
   | { planes: Plan[]; sinPlanes: null }
@@ -45,7 +52,7 @@ export type Resultado =
 
 /** Propone hasta tres planes, uno por criterio; si varios coinciden, se unen en uno. */
 export function planificar(peticion: Peticion): Resultado {
-  const { marcas, huecos, cinesPreferidos, reglas } = peticion;
+  const { marcas, huecos, cinesPreferidos, reglas, fijados = new Set(), quitados = new Set() } = peticion;
   const sinPlanes = (motivo: MotivoSinPlanes): Resultado => ({ planes: [], sinPlanes: motivo });
 
   const errorDeHuecos = comprobarHuecos(huecos);
@@ -56,13 +63,26 @@ export function planificar(peticion: Peticion): Resultado {
   const marcados = peticion.pases.filter((pase) => marcas.has(pase.peliculaId));
   if (marcados.length === 0) return sinPlanes("marcadas-sin-pases");
 
+  const pasesFijados = marcados.filter((pase) => fijados.has(pase.id));
+  const conflicto = comprobarFijados(pasesFijados, huecos, reglas);
+  if (conflicto) return sinPlanes(`fijados-${conflicto}`);
+
+  const enHuecos = marcados.filter((pase) => huecos.some((hueco) => cabeEnHueco(pase, hueco)));
+  if (enHuecos.length === 0) return sinPlanes("ningun-pase-en-huecos");
+
+  // De una película fijada solo se puede elegir el pase fijado; de las demás, los no quitados.
+  const peliculasFijadas = new Set(pasesFijados.map((pase) => pase.peliculaId));
+  const elegibles = enHuecos.filter((pase) =>
+    peliculasFijadas.has(pase.peliculaId) ? fijados.has(pase.id) : !quitados.has(pase.id),
+  );
+  if (elegibles.length === 0) return sinPlanes("quitados");
+
   const dias = [...agruparHuecosPorDia(huecos).values()].map((huecosDelDia) => ({
     huecos: huecosDelDia,
-    pases: marcados.filter((pase) => huecosDelDia.some((hueco) => cabeEnHueco(pase, hueco))),
+    pases: elegibles.filter((pase) => huecosDelDia.some((hueco) => cabeEnHueco(pase, hueco))),
   }));
-  if (dias.every((dia) => dia.pases.length === 0)) return sinPlanes("ningun-pase-en-huecos");
 
-  const mejores = buscarMejores(dias, marcas, cinesPreferidos, reglas);
+  const mejores = buscarMejores(dias, marcas, cinesPreferidos, reglas, peliculasFijadas);
   // Con algún pase que cabe, un plan de una película siempre es válido, salvo máximo 0.
   if (!mejores) return sinPlanes("maximo-diario");
 
@@ -74,16 +94,34 @@ export function planificar(peticion: Peticion): Resultado {
     if (repetido) {
       repetido.criterios.push(criterio);
     } else {
-      const imprescindiblesFuera = explicarFuera(pases, marcados, marcas, dias, reglas);
+      const imprescindiblesFuera = explicarFuera(pases, marcados, enHuecos, marcas, dias, reglas);
       planes.set(clave, { criterios: [criterio], pases, imprescindiblesFuera });
     }
   }
   return { planes: [...planes.values()], sinPlanes: null };
 }
 
+/**
+ * Primera regla que incumplen los pases fijados, o null si se pueden ver juntos.
+ * Basta con mirarlos a ellos solos: añadir más películas nunca arregla un incumplimiento.
+ */
+function comprobarFijados(pasesFijados: Pase[], huecos: Hueco[], reglas: Reglas): Incumplimiento | null {
+  if (!pasesFijados.every((pase) => huecos.some((hueco) => cabeEnHueco(pase, hueco)))) return "fuera-de-hueco";
+  // Entre días distintos, `comprobarDia` no lo vería.
+  if (new Set(pasesFijados.map((pase) => pase.peliculaId)).size < pasesFijados.length) return "repetida";
+
+  for (const huecosDelDia of agruparHuecosPorDia(huecos).values()) {
+    const delDia = pasesFijados.filter((pase) => huecosDelDia.some((hueco) => cabeEnHueco(pase, hueco)));
+    const [incumplimiento] = comprobarDia(delDia, huecosDelDia, reglas);
+    if (incumplimiento) return incumplimiento;
+  }
+  return null;
+}
+
 function explicarFuera(
   plan: Pase[],
   marcados: Pase[],
+  enHuecos: Pase[],
   marcas: ReadonlyMap<string, Marca>,
   dias: { huecos: Hueco[]; pases: Pase[] }[],
   reglas: Reglas,
@@ -102,7 +140,10 @@ function explicarFuera(
         .filter((pase) => pase.peliculaId === peliculaId)
         .map((pase) => comprobarDia([...delDia, pase], dia.huecos, reglas));
     });
-    if (intentos.length === 0) return { peliculaId, motivos: ["fuera-de-hueco"] };
+    if (intentos.length === 0) {
+      const cabia = enHuecos.some((pase) => pase.peliculaId === peliculaId);
+      return { peliculaId, motivos: [cabia ? "quitados" : "fuera-de-hueco"] };
+    }
     return { peliculaId, motivos: intentos.reduce((a, b) => (b.length < a.length ? b : a)) };
   });
 }

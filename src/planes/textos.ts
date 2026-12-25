@@ -9,10 +9,18 @@ export const TEXTO_SIN_PLANES: Record<MotivoSinPlanes, string> = {
   "ningun-pase-en-huecos":
     "Ningún pase de las películas marcadas cabe en tus huecos. Prueba a ampliarlos o a marcar más películas.",
   "maximo-diario": "El máximo de películas por día es 0.",
+  quitados: "Has quitado todos los pases que cabían en tus huecos. Recupera alguno.",
+  "fijados-fuera-de-hueco": "Hay un pase fijado que no cabe en tus huecos. Suéltalo o amplía el hueco.",
+  "fijados-repetida": "Has fijado dos pases de la misma película. Suelta uno.",
+  "fijados-maximo-diario": "Has fijado más películas en un día de las permitidas. Suelta alguna.",
+  "fijados-sin-margen": "No da tiempo a ver juntos los pases que has fijado. Suelta alguno.",
+  "fijados-sin-comida": "Los pases que has fijado no dejan tiempo para comer. Suelta alguno.",
+  "fijados-sin-cena": "Los pases que has fijado no dejan tiempo para cenar. Suelta alguno.",
 };
 
 export const TEXTO_FUERA: Record<ImprescindibleFuera["motivos"][number], string> = {
   "sin-pases": "no tiene pases en esta cartelera",
+  quitados: "has quitado los pases que cabían en tus huecos",
   "fuera-de-hueco": "ningún pase cabe en tus huecos",
   "sin-margen": "no da tiempo a verla junto a las demás",
   "maximo-diario": "se superaría el máximo de películas por día",

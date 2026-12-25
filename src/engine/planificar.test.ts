@@ -117,6 +117,68 @@ describe("sin planes, se explica el motivo", () => {
   });
 });
 
+describe("pases fijados y quitados", () => {
+  const tarde = [hueco("17:00", "25:00")];
+  const ajustar = (pases: Pase[], marcas: Record<string, Marca>, ajustes: { fijados?: string[]; quitados?: string[] }, huecos = tarde) =>
+    planificar({
+      ...pedir(pases, marcas, huecos),
+      fijados: new Set(ajustes.fijados),
+      quitados: new Set(ajustes.quitados),
+    });
+  const ids = (r: ReturnType<typeof planificar>) => r.planes.map((p) => p.pases.map((x) => x.id));
+  const A1 = pelicula("A", "18:00", "manoteras");
+  const A2 = pelicula("A", "20:00", "manoteras");
+
+  test("el pase fijado está en todos los planes, aunque otro sea mejor", () => {
+    expect(ids(ajustar([A1, A2], { A: "me-apetece" }, {}))).toEqual([[A1.id]]);
+    expect(ids(ajustar([A1, A2], { A: "me-apetece" }, { fijados: [A2.id] }))).toEqual([[A2.id]]);
+  });
+
+  test("lo fijado gana a una imprescindible, y se avisa", () => {
+    const B = pelicula("B", "18:05", "manoteras");
+    const { planes } = ajustar([A1, B], { A: "me-apetece", B: "imprescindible" }, { fijados: [A1.id] });
+    expect(planes.map((p) => peliculas(p.pases))).toEqual([["A"]]);
+    expect(planes[0]!.imprescindiblesFuera).toEqual([{ peliculaId: "B", motivos: ["sin-margen"] }]);
+  });
+
+  test("al quitar un pase, la película entra en otro", () => {
+    expect(ids(ajustar([A1, A2], { A: "me-apetece" }, { quitados: [A1.id] }))).toEqual([[A2.id]]);
+  });
+
+  test("si se quitan todos los de una imprescindible, se explica", () => {
+    const B = pelicula("B", "20:18", "manoteras");
+    const { planes } = ajustar([A1, B], { A: "me-apetece", B: "imprescindible" }, { quitados: [B.id] });
+    expect(planes[0]!.imprescindiblesFuera).toEqual([{ peliculaId: "B", motivos: ["quitados"] }]);
+  });
+
+  test("si se quitan todos los pases, no hay planes", () => {
+    expect(ajustar([A1], { A: "me-apetece" }, { quitados: [A1.id] }).sinPlanes).toBe("quitados");
+  });
+
+  test("se ignora lo fijado de una película sin marcar", () => {
+    const B = pelicula("B", "18:05", "manoteras");
+    expect(ids(ajustar([A1, B], { A: "me-apetece" }, { fijados: [B.id] }))).toEqual([[A1.id]]);
+  });
+
+  const dosDias = [...tarde, hueco("41:00", "49:00")];
+  test.each<[string, Pase[], Hueco[]]>([
+    ["fijados-fuera-de-hueco", [pelicula("B", "12:00")], tarde],
+    ["fijados-repetida", [pelicula("A", "42:00")], dosDias],
+    ["fijados-sin-margen", [pelicula("B", "18:05")], tarde],
+    ["fijados-sin-cena", [pelicula("B", "21:00")], tarde],
+    ["fijados-sin-comida", [pelicula("B", "11:30"), pelicula("C", "14:00")], [hueco("11:00", "25:00")]],
+    [
+      "fijados-maximo-diario",
+      [pelicula("B", "09:00"), pelicula("C", "11:18"), pelicula("D", "22:00")],
+      [hueco("08:00", "26:00")],
+    ],
+  ])("%s", (motivo, otros, huecos) => {
+    const pases = [A1, ...otros];
+    const marcas: Record<string, Marca> = { A: "me-apetece", B: "me-apetece", C: "me-apetece", D: "me-apetece" };
+    expect(ajustar(pases, marcas, { fijados: pases.map((p) => p.id) }, huecos)).toEqual({ planes: [], sinPlanes: motivo });
+  });
+});
+
 /** Generador con semilla: los casos son variados, pero siempre los mismos. */
 function azar(semilla: number) {
   let s = semilla;
@@ -126,10 +188,15 @@ function azar(semilla: number) {
   };
 }
 
-test("coincide con una búsqueda exhaustiva en 300 casos pequeños", () => {
+test.each([
+  ["sin ajustes", false, 300],
+  // Con pases fijados hay menos donde elegir: hacen falta más casos para que sean variados.
+  ["con ajustes", true, 1000],
+] as const)("coincide con una búsqueda exhaustiva en casos pequeños, %s", (_, conAjustes, casos) => {
+  let fijadosImposibles = 0;
   let conVariosPlanes = 0;
   let variosDias = 0;
-  for (let semilla = 1; semilla <= 300; semilla++) {
+  for (let semilla = 1; semilla <= casos; semilla++) {
     const n = azar(semilla * 7919);
     const pases = Array.from({ length: 11 }, (_, i): Pase => ({
       id: `p${i}`,
@@ -149,9 +216,17 @@ test("coincide con una búsqueda exhaustiva en 300 casos pequeños", () => {
       pases, marcas, huecos, cinesPreferidos: CINES,
       reglas: { ...REGLAS_POR_DEFECTO, maximoPorDia: 1 + n(3) },
     };
+    if (conAjustes) {
+      // Se fijan uno o dos pases de los que caben, para que muchos casos tengan solución.
+      const fijables = pases.filter((p) => marcas.has(p.peliculaId) && huecos.some((h) => cabeEnHueco(p, h)));
+      const elegir = (lista: Pase[]) => lista[n(Math.max(1, lista.length))]?.id ?? "ninguno";
+      peticion.fijados = new Set(Array.from({ length: 1 + n(2) }, () => elegir(fijables)));
+      peticion.quitados = new Set([elegir(pases), elegir(pases)]);
+    }
 
     const esperado = exhaustiva(peticion);
-    const { planes } = planificar(peticion);
+    const { planes, sinPlanes } = planificar(peticion);
+    if (sinPlanes?.startsWith("fijados-")) fijadosImposibles++;
     if (planes.length > 1) conVariosPlanes++;
     if (planes.some((p) => medir(p.pases, peticion).dias > 1)) variosDias++;
     for (const criterio of CRITERIOS) {
@@ -163,6 +238,7 @@ test("coincide con una búsqueda exhaustiva en 300 casos pequeños", () => {
   // Los casos deben ser interesantes, no todos triviales.
   expect(conVariosPlanes).toBeGreaterThan(50);
   expect(variosDias).toBeGreaterThan(50);
+  if (conAjustes) expect(fijadosImposibles).toBeGreaterThan(20);
 });
 
 function medir(pases: Pase[], { marcas, huecos, cinesPreferidos }: Peticion) {
@@ -183,12 +259,15 @@ function medir(pases: Pase[], { marcas, huecos, cinesPreferidos }: Peticion) {
 
 /** Prueba todos los subconjuntos de pases. Lenta, pero fácil de comprobar a simple vista. */
 function exhaustiva(peticion: Peticion) {
-  const { pases, marcas, huecos, reglas } = peticion;
+  const { pases, marcas, huecos, reglas, fijados = new Set(), quitados = new Set() } = peticion;
+  const obligatorios = pases.filter((p) => fijados.has(p.id) && marcas.has(p.peliculaId));
   const dias = [...agruparHuecosPorDia(huecos).values()];
   const mejores: Partial<Record<string, ReturnType<typeof medir>>> = {};
   for (let mascara = 1; mascara < 2 ** pases.length; mascara++) {
     const elegidos = pases.filter((_, i) => mascara & (1 << i));
     if (elegidos.some((p) => !marcas.has(p.peliculaId))) continue;
+    if (!obligatorios.every((p) => elegidos.includes(p))) continue;
+    if (elegidos.some((p) => quitados.has(p.id) && !fijados.has(p.id))) continue;
     if (new Set(peliculas(elegidos)).size < elegidos.length) continue;
     if (elegidos.some((p) => !huecos.some((h) => cabeEnHueco(p, h)))) continue;
     const valido = dias.every(
@@ -231,9 +310,13 @@ function finDeSemana(marcadas: number, imprescindibles: number): Peticion {
   return { pases, marcas, huecos, cinesPreferidos: CINES, reglas: REGLAS_POR_DEFECTO };
 }
 
-test("un fin de semana de cuatro cines (1.200 pases, 12 marcadas) tarda menos de 5 s", () => {
+test.each([
+  ["sin ajustes", []],
+  ["con un pase fijado", ["1-nassica-11-1"]],
+])("un fin de semana de cuatro cines (1.200 pases, 12 marcadas) tarda menos de 5 s, %s", (_, fijados) => {
+  const peticion = { ...finDeSemana(12, 4), fijados: new Set(fijados) };
   const inicio = performance.now();
-  const { planes } = planificar(finDeSemana(12, 4));
+  const { planes } = planificar(peticion);
   expect(performance.now() - inicio).toBeLessThan(5000);
   expect(planes.length).toBeGreaterThan(0);
 }, 15_000);

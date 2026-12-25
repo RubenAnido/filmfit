@@ -71,6 +71,11 @@ FilmFit convierte una lista de películas y unos huecos libres en planes de cine
   - *Acaba antes:* último día más temprano y, en caso de empate, menor hora de fin de ese día.
   - *Cines favoritos:* menor suma de las posiciones de los cines en la lista de preferencia.
 - **Planes iguales:** si varios criterios eligen el mismo plan, se muestra una vez con todas sus etiquetas.
+- **Pase fijado:** está en todos los planes y pasa por delante de cualquier marca; si deja fuera una imprescindible, el plan avisa.
+- Si los pases fijados no se pueden ver juntos o no caben en los huecos, no hay planes y se explica el motivo.
+- **Pase quitado:** no se propone, pero la película puede entrar en otro pase. Para descartarla, se desmarca.
+- **Cambiar un pase** es fijar otro de la misma película.
+- Al desmarcar una película se pierden sus ajustes. Los ajustes no se conservan al cerrar.
 - Una película aparece como máximo una vez por plan *(S)*.
 - **Máximo diario:** 3 películas *(S)*.
 - **Comida:** 45 minutos libres entre las 13:30 y las 16:00. **Cena:** 45 minutos libres entre las 20:30 y las 23:00 *(S)*.
@@ -116,6 +121,13 @@ FilmFit convierte una lista de películas y unos huecos libres en planes de cine
 - Cada película aparece una sola vez, aunque tenga varios pases o cines.
 - Puedo marcarla, cambiar la marca o quitarla.
 - La lista se conserva al cerrar y volver a abrir.
+
+**HU06. Ajustar el plan**
+- Al fijar un pase, todos los planes lo incluyen.
+- Al quitar un pase, no se vuelve a proponer, pero la película puede entrar a otra hora.
+- Al cambiar un pase, elijo entre los que caben en mis huecos y el elegido queda fijado.
+- Tras cada ajuste los planes se recalculan, y puedo deshacerlo.
+- Si lo que he fijado es imposible, se explica el motivo y conservo mis ajustes.
 
 **HU03. Cargar horarios**
 - El extractor local genera un fichero con película, cine, fecha, hora, duración e idioma.

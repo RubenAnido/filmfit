@@ -50,6 +50,27 @@ test("explica qué imprescindible queda fuera", () => {
   ]);
 });
 
+describe("ajustes", () => {
+  const TARDE = FARO.replace("18:00", "20:00");
+  const datos = cartelera(FARO, TARDE);
+  const [primero, segundo] = datos.pases.map((pase) => pase.id);
+  const horas = (ajustes: object) => {
+    const respuesta = obtenerPlanes(datos, { marcas: { F1: "imprescindible" }, huecos: [viernes], ...ajustes });
+    return respuesta.ok ? respuesta.planes.map((p) => p.dias[0]!.pases.map((x) => x.inicio)) : respuesta.mensaje;
+  };
+
+  test("fijar y quitar llegan al motor", () => {
+    expect(horas({})).toEqual([["18:00"]]);
+    expect(horas({ fijados: [segundo] })).toEqual([["20:00"]]);
+    expect(horas({ quitados: [primero] })).toEqual([["20:00"]]);
+  });
+
+  test("explica por qué no hay planes", () => {
+    expect(horas({ fijados: [primero, segundo] })).toContain("dos pases de la misma película");
+    expect(horas({ quitados: [primero, segundo] })).toContain("Has quitado todos los pases");
+  });
+});
+
 test("descarta los pases doblados y las películas que solo están dobladas", () => {
   const { peliculas, pases } = sinDobladas(
     cartelera(FARO, FARO.replace("VOSE", "DOBLADA"), TREN.replace("CASTELLANO", "DOBLADA")),
@@ -64,6 +85,8 @@ describe("solicitudes que se rechazan", () => {
     ["vacía", null, "no es correcta"],
     ["película desconocida", { marcas: { X: "imprescindible" }, huecos: [viernes] }, "no es correcta"],
     ["marca desconocida", { marcas: { F1: "otra" }, huecos: [viernes] }, "no es correcta"],
+    ["pase fijado desconocido", { marcas, huecos: [viernes], fijados: ["X"] }, "no es correcta"],
+    ["pases quitados que no son una lista", { marcas, huecos: [viernes], quitados: "X" }, "no es correcta"],
     ["hueco nulo", { marcas, huecos: [null] }, "no es correcta"],
     ["hora sin rellenar", { marcas, huecos: [{ ...viernes, inicio: "" }] }, "Completa la fecha"],
     ["misma hora", { marcas, huecos: [{ ...viernes, fin: "17:00" }] }, "misma hora"],
