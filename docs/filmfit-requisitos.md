@@ -137,6 +137,8 @@ cine_id,fecha,hora,pelicula_id,titulo,director,fecha_estreno_es,duracion_min,ver
 manoteras,2027-01-08,18:00,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
 ```
 
+- `cine_id`: `manoteras`, `mendez-alvaro`, `nassica` o `parquesur`.
+- Pueden ir vacíos `director`, `fecha_estreno_es` y `formato`; el resto es obligatorio.
 - `version`: VOSE, DOBLADA o CASTELLANO (sin distinguir; se resuelve con TMDB).
 - `pelicula_id`: identificador de la fuente, si existe; si no, uno estable generado por el extractor.
 - Fechas y horas reales, en horario de Madrid. Un hueco puede terminar pasada la medianoche.

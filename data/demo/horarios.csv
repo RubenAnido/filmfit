@@ -1,0 +1,561 @@
+cine_id,fecha,hora,pelicula_id,titulo,director,fecha_estreno_es,duracion_min,version,formato
+manoteras,2027-01-08,16:05,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+manoteras,2027-01-08,16:10,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+manoteras,2027-01-08,16:30,F006,El último tranvía,Fermín Simulado,2026-12-11,112,CASTELLANO,estandar
+manoteras,2027-01-08,16:40,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+manoteras,2027-01-08,17:05,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+manoteras,2027-01-08,17:10,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+manoteras,2027-01-08,17:15,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+manoteras,2027-01-08,17:15,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+manoteras,2027-01-08,17:25,F005,Cuatro inviernos,Elena Imaginaria,2027-01-08,151,VOSE,estandar
+manoteras,2027-01-08,17:30,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+manoteras,2027-01-08,17:35,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+manoteras,2027-01-08,17:50,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+manoteras,2027-01-08,17:55,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+manoteras,2027-01-08,17:55,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+manoteras,2027-01-08,18:00,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+manoteras,2027-01-08,18:05,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+manoteras,2027-01-08,18:15,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+manoteras,2027-01-08,18:50,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+manoteras,2027-01-08,20:30,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+manoteras,2027-01-08,20:55,F006,El último tranvía,Fermín Simulado,2026-12-11,112,CASTELLANO,estandar
+manoteras,2027-01-08,21:20,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+manoteras,2027-01-08,21:30,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+manoteras,2027-01-08,21:35,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+manoteras,2027-01-08,21:35,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+manoteras,2027-01-08,21:40,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+manoteras,2027-01-08,21:45,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+manoteras,2027-01-08,21:55,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+manoteras,2027-01-08,22:00,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+manoteras,2027-01-08,22:10,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+manoteras,2027-01-08,22:20,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+manoteras,2027-01-08,22:30,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+manoteras,2027-01-08,22:35,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+manoteras,2027-01-08,22:40,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+manoteras,2027-01-08,22:45,F005,Cuatro inviernos,Elena Imaginaria,2027-01-08,151,VOSE,estandar
+manoteras,2027-01-08,22:45,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+manoteras,2027-01-09,12:00,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+manoteras,2027-01-09,12:00,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+manoteras,2027-01-09,12:05,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+manoteras,2027-01-09,12:05,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+manoteras,2027-01-09,12:15,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+manoteras,2027-01-09,12:20,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+manoteras,2027-01-09,12:50,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+manoteras,2027-01-09,12:55,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+manoteras,2027-01-09,13:10,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+manoteras,2027-01-09,13:15,F006,El último tranvía,Fermín Simulado,2026-12-11,112,CASTELLANO,estandar
+manoteras,2027-01-09,13:25,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+manoteras,2027-01-09,13:30,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+manoteras,2027-01-09,13:35,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+manoteras,2027-01-09,13:40,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+manoteras,2027-01-09,13:55,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+manoteras,2027-01-09,14:05,F005,Cuatro inviernos,Elena Imaginaria,2027-01-08,151,VOSE,estandar
+manoteras,2027-01-09,14:10,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+manoteras,2027-01-09,15:15,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+manoteras,2027-01-09,15:15,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+manoteras,2027-01-09,15:45,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+manoteras,2027-01-09,15:45,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+manoteras,2027-01-09,16:10,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+manoteras,2027-01-09,16:25,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+manoteras,2027-01-09,16:45,F006,El último tranvía,Fermín Simulado,2026-12-11,112,CASTELLANO,estandar
+manoteras,2027-01-09,16:45,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+manoteras,2027-01-09,16:55,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+manoteras,2027-01-09,17:05,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+manoteras,2027-01-09,17:10,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+manoteras,2027-01-09,17:35,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+manoteras,2027-01-09,17:35,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+manoteras,2027-01-09,18:00,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+manoteras,2027-01-09,18:15,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+manoteras,2027-01-09,18:30,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+manoteras,2027-01-09,18:35,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+manoteras,2027-01-09,19:00,F005,Cuatro inviernos,Elena Imaginaria,2027-01-08,151,VOSE,estandar
+manoteras,2027-01-09,19:05,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+manoteras,2027-01-09,19:55,F006,El último tranvía,Fermín Simulado,2026-12-11,112,CASTELLANO,estandar
+manoteras,2027-01-09,19:55,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+manoteras,2027-01-09,20:25,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+manoteras,2027-01-09,20:30,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+manoteras,2027-01-09,20:30,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+manoteras,2027-01-09,20:50,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+manoteras,2027-01-09,21:05,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+manoteras,2027-01-09,21:05,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+manoteras,2027-01-09,21:35,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+manoteras,2027-01-09,21:40,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+manoteras,2027-01-09,21:45,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+manoteras,2027-01-09,22:00,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+manoteras,2027-01-09,22:05,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+manoteras,2027-01-09,22:10,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+manoteras,2027-01-09,22:20,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+manoteras,2027-01-09,22:35,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+manoteras,2027-01-09,23:20,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+manoteras,2027-01-09,23:45,F006,El último tranvía,Fermín Simulado,2026-12-11,112,CASTELLANO,estandar
+manoteras,2027-01-09,23:50,F005,Cuatro inviernos,Elena Imaginaria,2027-01-08,151,VOSE,estandar
+manoteras,2027-01-10,00:05,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+manoteras,2027-01-10,12:00,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+manoteras,2027-01-10,12:15,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+manoteras,2027-01-10,12:15,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+manoteras,2027-01-10,12:20,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+manoteras,2027-01-10,12:20,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+manoteras,2027-01-10,12:35,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+manoteras,2027-01-10,12:55,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+manoteras,2027-01-10,13:05,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+manoteras,2027-01-10,13:10,F005,Cuatro inviernos,Elena Imaginaria,2027-01-08,151,VOSE,estandar
+manoteras,2027-01-10,13:10,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+manoteras,2027-01-10,13:20,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+manoteras,2027-01-10,13:30,F006,El último tranvía,Fermín Simulado,2026-12-11,112,CASTELLANO,estandar
+manoteras,2027-01-10,13:40,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+manoteras,2027-01-10,13:45,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+manoteras,2027-01-10,14:05,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+manoteras,2027-01-10,14:10,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+manoteras,2027-01-10,14:15,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+manoteras,2027-01-10,15:20,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+manoteras,2027-01-10,15:30,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+manoteras,2027-01-10,16:00,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+manoteras,2027-01-10,16:10,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+manoteras,2027-01-10,16:15,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+manoteras,2027-01-10,16:30,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+manoteras,2027-01-10,16:30,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+manoteras,2027-01-10,16:30,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+manoteras,2027-01-10,16:55,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+manoteras,2027-01-10,17:25,F005,Cuatro inviernos,Elena Imaginaria,2027-01-08,151,VOSE,estandar
+manoteras,2027-01-10,17:30,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+manoteras,2027-01-10,17:45,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+manoteras,2027-01-10,18:00,F006,El último tranvía,Fermín Simulado,2026-12-11,112,CASTELLANO,estandar
+manoteras,2027-01-10,18:05,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+manoteras,2027-01-10,18:20,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+manoteras,2027-01-10,18:50,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+manoteras,2027-01-10,19:05,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+manoteras,2027-01-10,19:05,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+manoteras,2027-01-10,19:05,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+manoteras,2027-01-10,19:30,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+manoteras,2027-01-10,20:00,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+manoteras,2027-01-10,20:05,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+manoteras,2027-01-10,20:10,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+manoteras,2027-01-10,20:30,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+manoteras,2027-01-10,20:40,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+manoteras,2027-01-10,21:10,F005,Cuatro inviernos,Elena Imaginaria,2027-01-08,151,VOSE,estandar
+manoteras,2027-01-10,21:30,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+manoteras,2027-01-10,21:35,F006,El último tranvía,Fermín Simulado,2026-12-11,112,CASTELLANO,estandar
+manoteras,2027-01-10,21:40,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+manoteras,2027-01-10,22:15,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+manoteras,2027-01-10,22:15,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+manoteras,2027-01-10,22:15,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+manoteras,2027-01-10,22:55,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+manoteras,2027-01-10,23:00,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+manoteras,2027-01-10,23:05,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+manoteras,2027-01-10,23:10,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+manoteras,2027-01-10,23:25,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+manoteras,2027-01-10,23:40,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+manoteras,2027-01-10,23:50,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+manoteras,2027-01-10,23:55,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+manoteras,2027-01-11,00:05,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+mendez-alvaro,2027-01-08,16:15,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+mendez-alvaro,2027-01-08,16:15,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+mendez-alvaro,2027-01-08,16:30,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+mendez-alvaro,2027-01-08,16:30,F013,Doble fondo,Marta Boceto,2027-01-01,116,CASTELLANO,estandar
+mendez-alvaro,2027-01-08,16:35,F014,Planeta Merienda,Nico Modelo,2026-12-04,82,DOBLADA,estandar
+mendez-alvaro,2027-01-08,16:40,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+mendez-alvaro,2027-01-08,16:55,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+mendez-alvaro,2027-01-08,17:05,F009,Robots en la azotea,Irene Demostración,2026-12-04,88,DOBLADA,estandar
+mendez-alvaro,2027-01-08,17:15,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+mendez-alvaro,2027-01-08,17:30,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+mendez-alvaro,2027-01-08,17:40,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+mendez-alvaro,2027-01-08,18:00,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+mendez-alvaro,2027-01-08,18:10,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+mendez-alvaro,2027-01-08,18:20,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+mendez-alvaro,2027-01-08,18:20,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+mendez-alvaro,2027-01-08,18:25,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+mendez-alvaro,2027-01-08,19:05,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+mendez-alvaro,2027-01-08,19:20,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+mendez-alvaro,2027-01-08,19:20,F014,Planeta Merienda,Nico Modelo,2026-12-04,82,DOBLADA,estandar
+mendez-alvaro,2027-01-08,19:50,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+mendez-alvaro,2027-01-08,20:00,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+mendez-alvaro,2027-01-08,20:20,F009,Robots en la azotea,Irene Demostración,2026-12-04,88,DOBLADA,estandar
+mendez-alvaro,2027-01-08,20:30,F013,Doble fondo,Marta Boceto,2027-01-01,116,CASTELLANO,estandar
+mendez-alvaro,2027-01-08,20:40,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+mendez-alvaro,2027-01-08,21:05,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+mendez-alvaro,2027-01-08,21:35,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+mendez-alvaro,2027-01-08,21:35,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+mendez-alvaro,2027-01-08,22:30,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+mendez-alvaro,2027-01-08,22:35,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+mendez-alvaro,2027-01-08,22:50,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+mendez-alvaro,2027-01-08,23:05,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+mendez-alvaro,2027-01-08,23:20,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+mendez-alvaro,2027-01-08,23:20,F014,Planeta Merienda,Nico Modelo,2026-12-04,82,DOBLADA,estandar
+mendez-alvaro,2027-01-08,23:30,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+mendez-alvaro,2027-01-08,23:30,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+mendez-alvaro,2027-01-08,23:45,F009,Robots en la azotea,Irene Demostración,2026-12-04,88,DOBLADA,estandar
+mendez-alvaro,2027-01-09,12:05,F009,Robots en la azotea,Irene Demostración,2026-12-04,88,DOBLADA,estandar
+mendez-alvaro,2027-01-09,12:05,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+mendez-alvaro,2027-01-09,12:10,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+mendez-alvaro,2027-01-09,12:40,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+mendez-alvaro,2027-01-09,12:45,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+mendez-alvaro,2027-01-09,12:50,F013,Doble fondo,Marta Boceto,2027-01-01,116,CASTELLANO,estandar
+mendez-alvaro,2027-01-09,12:55,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+mendez-alvaro,2027-01-09,13:15,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+mendez-alvaro,2027-01-09,13:15,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+mendez-alvaro,2027-01-09,13:40,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+mendez-alvaro,2027-01-09,13:40,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+mendez-alvaro,2027-01-09,13:45,F014,Planeta Merienda,Nico Modelo,2026-12-04,82,DOBLADA,estandar
+mendez-alvaro,2027-01-09,14:00,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+mendez-alvaro,2027-01-09,14:00,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+mendez-alvaro,2027-01-09,14:15,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+mendez-alvaro,2027-01-09,14:25,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+mendez-alvaro,2027-01-09,15:35,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+mendez-alvaro,2027-01-09,16:00,F013,Doble fondo,Marta Boceto,2027-01-01,116,CASTELLANO,estandar
+mendez-alvaro,2027-01-09,16:20,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+mendez-alvaro,2027-01-09,16:25,F009,Robots en la azotea,Irene Demostración,2026-12-04,88,DOBLADA,estandar
+mendez-alvaro,2027-01-09,16:25,F014,Planeta Merienda,Nico Modelo,2026-12-04,82,DOBLADA,estandar
+mendez-alvaro,2027-01-09,16:45,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+mendez-alvaro,2027-01-09,17:05,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+mendez-alvaro,2027-01-09,17:15,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+mendez-alvaro,2027-01-09,17:25,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+mendez-alvaro,2027-01-09,17:30,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+mendez-alvaro,2027-01-09,17:35,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+mendez-alvaro,2027-01-09,17:40,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+mendez-alvaro,2027-01-09,17:55,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+mendez-alvaro,2027-01-09,18:05,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+mendez-alvaro,2027-01-09,18:10,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+mendez-alvaro,2027-01-09,18:10,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+mendez-alvaro,2027-01-09,18:15,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+mendez-alvaro,2027-01-09,19:05,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+mendez-alvaro,2027-01-09,19:05,F009,Robots en la azotea,Irene Demostración,2026-12-04,88,DOBLADA,estandar
+mendez-alvaro,2027-01-09,19:25,F013,Doble fondo,Marta Boceto,2027-01-01,116,CASTELLANO,estandar
+mendez-alvaro,2027-01-09,19:50,F014,Planeta Merienda,Nico Modelo,2026-12-04,82,DOBLADA,estandar
+mendez-alvaro,2027-01-09,20:00,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+mendez-alvaro,2027-01-09,21:15,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+mendez-alvaro,2027-01-09,21:15,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+mendez-alvaro,2027-01-09,21:30,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+mendez-alvaro,2027-01-09,21:40,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+mendez-alvaro,2027-01-09,21:50,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+mendez-alvaro,2027-01-09,21:50,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+mendez-alvaro,2027-01-09,21:55,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+mendez-alvaro,2027-01-09,21:55,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+mendez-alvaro,2027-01-09,22:10,F009,Robots en la azotea,Irene Demostración,2026-12-04,88,DOBLADA,estandar
+mendez-alvaro,2027-01-09,22:25,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+mendez-alvaro,2027-01-09,22:30,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+mendez-alvaro,2027-01-09,22:45,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+mendez-alvaro,2027-01-09,22:55,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+mendez-alvaro,2027-01-09,23:40,F014,Planeta Merienda,Nico Modelo,2026-12-04,82,DOBLADA,estandar
+mendez-alvaro,2027-01-09,23:55,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+mendez-alvaro,2027-01-10,12:10,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+mendez-alvaro,2027-01-10,12:15,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+mendez-alvaro,2027-01-10,12:20,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+mendez-alvaro,2027-01-10,12:20,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+mendez-alvaro,2027-01-10,12:20,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+mendez-alvaro,2027-01-10,12:45,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+mendez-alvaro,2027-01-10,12:50,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+mendez-alvaro,2027-01-10,12:55,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+mendez-alvaro,2027-01-10,13:15,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+mendez-alvaro,2027-01-10,13:15,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+mendez-alvaro,2027-01-10,13:35,F009,Robots en la azotea,Irene Demostración,2026-12-04,88,DOBLADA,estandar
+mendez-alvaro,2027-01-10,13:50,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+mendez-alvaro,2027-01-10,14:00,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+mendez-alvaro,2027-01-10,14:10,F013,Doble fondo,Marta Boceto,2027-01-01,116,CASTELLANO,estandar
+mendez-alvaro,2027-01-10,14:15,F014,Planeta Merienda,Nico Modelo,2026-12-04,82,DOBLADA,estandar
+mendez-alvaro,2027-01-10,14:25,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+mendez-alvaro,2027-01-10,15:40,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+mendez-alvaro,2027-01-10,15:45,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+mendez-alvaro,2027-01-10,16:05,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+mendez-alvaro,2027-01-10,16:20,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+mendez-alvaro,2027-01-10,16:30,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+mendez-alvaro,2027-01-10,16:40,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+mendez-alvaro,2027-01-10,17:05,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+mendez-alvaro,2027-01-10,17:15,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+mendez-alvaro,2027-01-10,17:20,F014,Planeta Merienda,Nico Modelo,2026-12-04,82,DOBLADA,estandar
+mendez-alvaro,2027-01-10,17:35,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+mendez-alvaro,2027-01-10,17:40,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+mendez-alvaro,2027-01-10,17:45,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+mendez-alvaro,2027-01-10,17:50,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+mendez-alvaro,2027-01-10,18:00,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+mendez-alvaro,2027-01-10,18:05,F009,Robots en la azotea,Irene Demostración,2026-12-04,88,DOBLADA,estandar
+mendez-alvaro,2027-01-10,19:00,F013,Doble fondo,Marta Boceto,2027-01-01,116,CASTELLANO,estandar
+mendez-alvaro,2027-01-10,19:20,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+mendez-alvaro,2027-01-10,19:40,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+mendez-alvaro,2027-01-10,19:50,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+mendez-alvaro,2027-01-10,20:15,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+mendez-alvaro,2027-01-10,20:30,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+mendez-alvaro,2027-01-10,20:55,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+mendez-alvaro,2027-01-10,21:00,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+mendez-alvaro,2027-01-10,21:10,F009,Robots en la azotea,Irene Demostración,2026-12-04,88,DOBLADA,estandar
+mendez-alvaro,2027-01-10,21:15,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+mendez-alvaro,2027-01-10,21:20,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+mendez-alvaro,2027-01-10,21:25,F014,Planeta Merienda,Nico Modelo,2026-12-04,82,DOBLADA,estandar
+mendez-alvaro,2027-01-10,21:30,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+mendez-alvaro,2027-01-10,22:00,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+mendez-alvaro,2027-01-10,22:10,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+mendez-alvaro,2027-01-10,22:50,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+mendez-alvaro,2027-01-10,23:30,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+mendez-alvaro,2027-01-10,23:30,F013,Doble fondo,Marta Boceto,2027-01-01,116,CASTELLANO,estandar
+mendez-alvaro,2027-01-10,23:55,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+nassica,2027-01-08,16:00,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+nassica,2027-01-08,16:10,F011,Carta a nadie,Kira Plantilla,2027-01-08,107,VOSE,estandar
+nassica,2027-01-08,16:10,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+nassica,2027-01-08,16:15,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+nassica,2027-01-08,16:25,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+nassica,2027-01-08,16:45,F005,Cuatro inviernos,Elena Imaginaria,2027-01-08,151,VOSE,estandar
+nassica,2027-01-08,16:45,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+nassica,2027-01-08,17:00,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+nassica,2027-01-08,17:15,F006,El último tranvía,Fermín Simulado,2026-12-11,112,CASTELLANO,estandar
+nassica,2027-01-08,17:25,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+nassica,2027-01-08,17:35,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+nassica,2027-01-08,17:35,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+nassica,2027-01-08,17:45,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+nassica,2027-01-08,18:05,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+nassica,2027-01-08,18:05,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+nassica,2027-01-08,18:10,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+nassica,2027-01-08,19:10,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+nassica,2027-01-08,19:15,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+nassica,2027-01-08,19:35,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+nassica,2027-01-08,20:15,F006,El último tranvía,Fermín Simulado,2026-12-11,112,CASTELLANO,estandar
+nassica,2027-01-08,20:20,F011,Carta a nadie,Kira Plantilla,2027-01-08,107,VOSE,estandar
+nassica,2027-01-08,20:35,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+nassica,2027-01-08,20:40,F005,Cuatro inviernos,Elena Imaginaria,2027-01-08,151,VOSE,estandar
+nassica,2027-01-08,21:00,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+nassica,2027-01-08,21:00,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+nassica,2027-01-08,21:10,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+nassica,2027-01-08,21:25,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+nassica,2027-01-08,21:55,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+nassica,2027-01-08,22:10,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+nassica,2027-01-08,22:20,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+nassica,2027-01-08,22:30,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+nassica,2027-01-08,23:05,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+nassica,2027-01-08,23:35,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+nassica,2027-01-08,23:35,F006,El último tranvía,Fermín Simulado,2026-12-11,112,CASTELLANO,estandar
+nassica,2027-01-08,23:45,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+nassica,2027-01-09,00:15,F011,Carta a nadie,Kira Plantilla,2027-01-08,107,VOSE,estandar
+nassica,2027-01-09,12:00,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+nassica,2027-01-09,12:10,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+nassica,2027-01-09,12:25,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+nassica,2027-01-09,12:25,F006,El último tranvía,Fermín Simulado,2026-12-11,112,CASTELLANO,estandar
+nassica,2027-01-09,12:25,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+nassica,2027-01-09,12:35,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+nassica,2027-01-09,12:35,F011,Carta a nadie,Kira Plantilla,2027-01-08,107,VOSE,estandar
+nassica,2027-01-09,13:10,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+nassica,2027-01-09,13:10,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+nassica,2027-01-09,13:25,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+nassica,2027-01-09,13:25,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+nassica,2027-01-09,13:30,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+nassica,2027-01-09,13:55,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+nassica,2027-01-09,14:00,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+nassica,2027-01-09,14:05,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+nassica,2027-01-09,14:25,F005,Cuatro inviernos,Elena Imaginaria,2027-01-08,151,VOSE,estandar
+nassica,2027-01-09,15:10,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+nassica,2027-01-09,15:20,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+nassica,2027-01-09,15:35,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+nassica,2027-01-09,15:55,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+nassica,2027-01-09,16:35,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+nassica,2027-01-09,17:05,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+nassica,2027-01-09,17:05,F011,Carta a nadie,Kira Plantilla,2027-01-08,107,VOSE,estandar
+nassica,2027-01-09,17:10,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+nassica,2027-01-09,17:20,F006,El último tranvía,Fermín Simulado,2026-12-11,112,CASTELLANO,estandar
+nassica,2027-01-09,17:25,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+nassica,2027-01-09,17:35,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+nassica,2027-01-09,18:00,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+nassica,2027-01-09,18:10,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+nassica,2027-01-09,18:20,F005,Cuatro inviernos,Elena Imaginaria,2027-01-08,151,VOSE,estandar
+nassica,2027-01-09,18:20,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+nassica,2027-01-09,18:35,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+nassica,2027-01-09,18:45,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+nassica,2027-01-09,18:50,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+nassica,2027-01-09,19:15,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+nassica,2027-01-09,20:15,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+nassica,2027-01-09,20:35,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+nassica,2027-01-09,20:40,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+nassica,2027-01-09,21:00,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+nassica,2027-01-09,21:05,F006,El último tranvía,Fermín Simulado,2026-12-11,112,CASTELLANO,estandar
+nassica,2027-01-09,21:15,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+nassica,2027-01-09,21:20,F011,Carta a nadie,Kira Plantilla,2027-01-08,107,VOSE,estandar
+nassica,2027-01-09,21:55,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+nassica,2027-01-09,22:10,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+nassica,2027-01-09,22:20,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+nassica,2027-01-09,22:30,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+nassica,2027-01-09,22:45,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+nassica,2027-01-09,22:50,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+nassica,2027-01-09,22:55,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+nassica,2027-01-09,23:00,F005,Cuatro inviernos,Elena Imaginaria,2027-01-08,151,VOSE,estandar
+nassica,2027-01-09,23:40,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+nassica,2027-01-09,23:50,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+nassica,2027-01-10,12:05,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+nassica,2027-01-10,12:05,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+nassica,2027-01-10,12:30,F005,Cuatro inviernos,Elena Imaginaria,2027-01-08,151,VOSE,estandar
+nassica,2027-01-10,12:40,F011,Carta a nadie,Kira Plantilla,2027-01-08,107,VOSE,estandar
+nassica,2027-01-10,13:10,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+nassica,2027-01-10,13:20,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+nassica,2027-01-10,13:35,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+nassica,2027-01-10,13:40,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+nassica,2027-01-10,13:55,F006,El último tranvía,Fermín Simulado,2026-12-11,112,CASTELLANO,estandar
+nassica,2027-01-10,13:55,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+nassica,2027-01-10,13:55,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+nassica,2027-01-10,14:00,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+nassica,2027-01-10,14:05,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+nassica,2027-01-10,14:05,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+nassica,2027-01-10,14:10,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+nassica,2027-01-10,14:25,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+nassica,2027-01-10,15:25,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+nassica,2027-01-10,15:40,F011,Carta a nadie,Kira Plantilla,2027-01-08,107,VOSE,estandar
+nassica,2027-01-10,16:20,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+nassica,2027-01-10,16:20,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+nassica,2027-01-10,16:35,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+nassica,2027-01-10,16:40,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+nassica,2027-01-10,17:00,F005,Cuatro inviernos,Elena Imaginaria,2027-01-08,151,VOSE,estandar
+nassica,2027-01-10,17:20,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+nassica,2027-01-10,17:25,F006,El último tranvía,Fermín Simulado,2026-12-11,112,CASTELLANO,estandar
+nassica,2027-01-10,17:40,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+nassica,2027-01-10,18:00,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+nassica,2027-01-10,18:15,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+nassica,2027-01-10,18:35,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+nassica,2027-01-10,18:40,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+nassica,2027-01-10,18:40,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+nassica,2027-01-10,18:45,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+nassica,2027-01-10,18:55,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+nassica,2027-01-10,19:10,F011,Carta a nadie,Kira Plantilla,2027-01-08,107,VOSE,estandar
+nassica,2027-01-10,19:15,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+nassica,2027-01-10,20:00,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+nassica,2027-01-10,20:35,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+nassica,2027-01-10,20:45,F006,El último tranvía,Fermín Simulado,2026-12-11,112,CASTELLANO,estandar
+nassica,2027-01-10,21:05,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+nassica,2027-01-10,21:10,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,DOBLADA,estandar
+nassica,2027-01-10,21:20,F002,Las horas prestadas,Bruno Ficticio,2026-12-25,104,VOSE,estandar
+nassica,2027-01-10,21:25,F005,Cuatro inviernos,Elena Imaginaria,2027-01-08,151,VOSE,estandar
+nassica,2027-01-10,21:30,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+nassica,2027-01-10,21:50,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+nassica,2027-01-10,21:55,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+nassica,2027-01-10,22:10,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,DOBLADA,estandar
+nassica,2027-01-10,22:45,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+nassica,2027-01-10,22:55,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+nassica,2027-01-10,23:15,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+nassica,2027-01-10,23:30,F008,Ceniza y sal,Hugo Muestra,2026-12-25,128,VOSE,estandar
+nassica,2027-01-11,00:00,F011,Carta a nadie,Kira Plantilla,2027-01-08,107,VOSE,estandar
+nassica,2027-01-11,00:05,F006,El último tranvía,Fermín Simulado,2026-12-11,112,CASTELLANO,estandar
+parquesur,2027-01-08,16:00,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+parquesur,2027-01-08,16:25,F013,Doble fondo,Marta Boceto,2027-01-01,116,CASTELLANO,estandar
+parquesur,2027-01-08,16:40,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+parquesur,2027-01-08,16:40,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+parquesur,2027-01-08,16:40,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+parquesur,2027-01-08,16:50,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+parquesur,2027-01-08,16:55,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+parquesur,2027-01-08,17:00,F011,Carta a nadie,Kira Plantilla,2027-01-08,107,VOSE,estandar
+parquesur,2027-01-08,17:10,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+parquesur,2027-01-08,17:15,F009,Robots en la azotea,Irene Demostración,2026-12-04,88,DOBLADA,estandar
+parquesur,2027-01-08,17:15,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+parquesur,2027-01-08,17:15,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+parquesur,2027-01-08,17:40,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+parquesur,2027-01-08,17:50,F014,Planeta Merienda,Nico Modelo,2026-12-04,82,DOBLADA,estandar
+parquesur,2027-01-08,17:55,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+parquesur,2027-01-08,19:20,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+parquesur,2027-01-08,20:05,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+parquesur,2027-01-08,20:20,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+parquesur,2027-01-08,20:25,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+parquesur,2027-01-08,20:25,F009,Robots en la azotea,Irene Demostración,2026-12-04,88,DOBLADA,estandar
+parquesur,2027-01-08,20:40,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+parquesur,2027-01-08,20:55,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+parquesur,2027-01-08,21:00,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+parquesur,2027-01-08,21:00,F013,Doble fondo,Marta Boceto,2027-01-01,116,CASTELLANO,estandar
+parquesur,2027-01-08,21:05,F011,Carta a nadie,Kira Plantilla,2027-01-08,107,VOSE,estandar
+parquesur,2027-01-08,21:30,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+parquesur,2027-01-08,21:50,F014,Planeta Merienda,Nico Modelo,2026-12-04,82,DOBLADA,estandar
+parquesur,2027-01-08,22:20,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+parquesur,2027-01-08,22:25,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+parquesur,2027-01-08,23:05,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+parquesur,2027-01-08,23:25,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+parquesur,2027-01-09,00:05,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+parquesur,2027-01-09,00:10,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+parquesur,2027-01-09,12:05,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+parquesur,2027-01-09,12:05,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+parquesur,2027-01-09,12:15,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+parquesur,2027-01-09,12:15,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+parquesur,2027-01-09,12:20,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+parquesur,2027-01-09,12:25,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+parquesur,2027-01-09,12:40,F014,Planeta Merienda,Nico Modelo,2026-12-04,82,DOBLADA,estandar
+parquesur,2027-01-09,13:05,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+parquesur,2027-01-09,13:10,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+parquesur,2027-01-09,13:10,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+parquesur,2027-01-09,13:25,F013,Doble fondo,Marta Boceto,2027-01-01,116,CASTELLANO,estandar
+parquesur,2027-01-09,13:40,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+parquesur,2027-01-09,13:50,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+parquesur,2027-01-09,13:55,F009,Robots en la azotea,Irene Demostración,2026-12-04,88,DOBLADA,estandar
+parquesur,2027-01-09,14:00,F011,Carta a nadie,Kira Plantilla,2027-01-08,107,VOSE,estandar
+parquesur,2027-01-09,14:50,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+parquesur,2027-01-09,15:55,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+parquesur,2027-01-09,16:20,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+parquesur,2027-01-09,16:20,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+parquesur,2027-01-09,16:25,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+parquesur,2027-01-09,16:25,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+parquesur,2027-01-09,16:35,F014,Planeta Merienda,Nico Modelo,2026-12-04,82,DOBLADA,estandar
+parquesur,2027-01-09,16:50,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+parquesur,2027-01-09,17:15,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+parquesur,2027-01-09,17:15,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+parquesur,2027-01-09,17:20,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+parquesur,2027-01-09,17:55,F009,Robots en la azotea,Irene Demostración,2026-12-04,88,DOBLADA,estandar
+parquesur,2027-01-09,18:05,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+parquesur,2027-01-09,18:30,F013,Doble fondo,Marta Boceto,2027-01-01,116,CASTELLANO,estandar
+parquesur,2027-01-09,18:35,F011,Carta a nadie,Kira Plantilla,2027-01-08,107,VOSE,estandar
+parquesur,2027-01-09,18:55,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+parquesur,2027-01-09,19:00,F014,Planeta Merienda,Nico Modelo,2026-12-04,82,DOBLADA,estandar
+parquesur,2027-01-09,19:25,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+parquesur,2027-01-09,19:40,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+parquesur,2027-01-09,20:05,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+parquesur,2027-01-09,20:30,F009,Robots en la azotea,Irene Demostración,2026-12-04,88,DOBLADA,estandar
+parquesur,2027-01-09,20:30,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+parquesur,2027-01-09,21:00,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+parquesur,2027-01-09,21:05,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+parquesur,2027-01-09,21:25,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+parquesur,2027-01-09,21:30,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+parquesur,2027-01-09,21:35,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+parquesur,2027-01-09,22:05,F014,Planeta Merienda,Nico Modelo,2026-12-04,82,DOBLADA,estandar
+parquesur,2027-01-09,22:10,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+parquesur,2027-01-09,22:25,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+parquesur,2027-01-09,22:50,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+parquesur,2027-01-09,23:10,F013,Doble fondo,Marta Boceto,2027-01-01,116,CASTELLANO,estandar
+parquesur,2027-01-09,23:20,F011,Carta a nadie,Kira Plantilla,2027-01-08,107,VOSE,estandar
+parquesur,2027-01-09,23:25,F009,Robots en la azotea,Irene Demostración,2026-12-04,88,DOBLADA,estandar
+parquesur,2027-01-09,23:40,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+parquesur,2027-01-10,00:00,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+parquesur,2027-01-10,12:00,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+parquesur,2027-01-10,12:20,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+parquesur,2027-01-10,12:40,F011,Carta a nadie,Kira Plantilla,2027-01-08,107,VOSE,estandar
+parquesur,2027-01-10,12:55,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+parquesur,2027-01-10,12:55,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+parquesur,2027-01-10,13:00,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+parquesur,2027-01-10,13:15,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+parquesur,2027-01-10,13:15,F009,Robots en la azotea,Irene Demostración,2026-12-04,88,DOBLADA,estandar
+parquesur,2027-01-10,13:20,F014,Planeta Merienda,Nico Modelo,2026-12-04,82,DOBLADA,estandar
+parquesur,2027-01-10,13:25,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+parquesur,2027-01-10,13:55,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+parquesur,2027-01-10,14:20,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+parquesur,2027-01-10,14:20,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+parquesur,2027-01-10,14:20,F013,Doble fondo,Marta Boceto,2027-01-01,116,CASTELLANO,estandar
+parquesur,2027-01-10,14:25,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+parquesur,2027-01-10,15:35,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+parquesur,2027-01-10,16:05,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+parquesur,2027-01-10,16:15,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+parquesur,2027-01-10,16:25,F009,Robots en la azotea,Irene Demostración,2026-12-04,88,DOBLADA,estandar
+parquesur,2027-01-10,16:35,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+parquesur,2027-01-10,17:15,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+parquesur,2027-01-10,17:35,F011,Carta a nadie,Kira Plantilla,2027-01-08,107,VOSE,estandar
+parquesur,2027-01-10,17:35,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+parquesur,2027-01-10,17:40,F014,Planeta Merienda,Nico Modelo,2026-12-04,82,DOBLADA,estandar
+parquesur,2027-01-10,17:50,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+parquesur,2027-01-10,18:10,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+parquesur,2027-01-10,18:15,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+parquesur,2027-01-10,18:35,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+parquesur,2027-01-10,19:05,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+parquesur,2027-01-10,19:05,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+parquesur,2027-01-10,19:05,F009,Robots en la azotea,Irene Demostración,2026-12-04,88,DOBLADA,estandar
+parquesur,2027-01-10,19:10,F013,Doble fondo,Marta Boceto,2027-01-01,116,CASTELLANO,estandar
+parquesur,2027-01-10,19:20,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+parquesur,2027-01-10,20:15,F012,La isla menguante,Leo Maqueta,2026-11-27,93,VOSE,estandar
+parquesur,2027-01-10,20:40,F014,Planeta Merienda,Nico Modelo,2026-12-04,82,DOBLADA,estandar
+parquesur,2027-01-10,21:20,F012,La isla menguante,Leo Maqueta,2026-11-27,93,DOBLADA,estandar
+parquesur,2027-01-10,21:30,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,VOSE,estandar
+parquesur,2027-01-10,21:40,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,DOBLADA,estandar
+parquesur,2027-01-10,21:50,F003,"Norte, siempre norte",Clara Inventada,2026-12-18,137,VOSE,estandar
+parquesur,2027-01-10,21:50,F010,Los relojeros,Jaime Borrador,2026-12-18,143,DOBLADA,estandar
+parquesur,2027-01-10,21:50,F011,Carta a nadie,Kira Plantilla,2027-01-08,107,VOSE,estandar
+parquesur,2027-01-10,22:00,F004,"La noche del ""Aurora""",Darío Supuesto,2027-01-08,96,DOBLADA,estandar
+parquesur,2027-01-10,22:10,F010,Los relojeros,Jaime Borrador,2026-12-18,143,VOSE,estandar
+parquesur,2027-01-10,22:40,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
+parquesur,2027-01-10,22:50,F009,Robots en la azotea,Irene Demostración,2026-12-04,88,DOBLADA,estandar
+parquesur,2027-01-10,23:00,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,DOBLADA,estandar
+parquesur,2027-01-10,23:00,F007,Un verano sin mapas,Gala Prueba,2027-01-01,99,CASTELLANO,estandar
+parquesur,2027-01-11,00:10,F013,Doble fondo,Marta Boceto,2027-01-01,116,CASTELLANO,estandar
