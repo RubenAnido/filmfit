@@ -16,3 +16,9 @@ export function esFecha(texto: string): boolean {
   const fecha = new Date(`${texto}T00:00:00Z`);
   return !Number.isNaN(fecha.getTime()) && fecha.toISOString().startsWith(texto);
 }
+
+/** Operación inversa de `aMinutos`. */
+export function deMinutos(minutos: Minutos): { fecha: string; hora: string } {
+  const iso = new Date(minutos * 60_000).toISOString();
+  return { fecha: iso.slice(0, 10), hora: iso.slice(11, 16) };
+}
