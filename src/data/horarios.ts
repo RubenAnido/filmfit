@@ -1,0 +1,134 @@
+import type { Pase } from "@/engine/tipos";
+import { CINES } from "./cines";
+import { separarCsv } from "./csv";
+import { aMinutos, esFecha } from "./fechas";
+
+const COLUMNAS = [
+  "cine_id",
+  "fecha",
+  "hora",
+  "pelicula_id",
+  "titulo",
+  "director",
+  "fecha_estreno_es",
+  "duracion_min",
+  "version",
+  "formato",
+] as const;
+type Columna = (typeof COLUMNAS)[number];
+
+const VERSIONES = ["VOSE", "DOBLADA", "CASTELLANO"] as const;
+export type Version = (typeof VERSIONES)[number];
+
+export interface Pelicula {
+  id: string;
+  titulo: string;
+  /** Vacío si la fuente no lo indica. */
+  director: string;
+  /** AAAA-MM-DD, o vacío si la fuente no lo indica. */
+  fechaEstreno: string;
+}
+
+/** Pase del motor más los datos que solo necesita la pantalla. */
+export interface PaseDeCartelera extends Pase {
+  version: Version;
+  formato: string;
+}
+
+export interface Cartelera {
+  peliculas: Pelicula[];
+  pases: PaseDeCartelera[];
+}
+
+export interface ErrorDeHorarios {
+  linea: number;
+  mensaje: string;
+}
+
+export type LecturaDeHorarios =
+  | { ok: true; cartelera: Cartelera }
+  | { ok: false; errores: ErrorDeHorarios[] };
+
+/**
+ * Lee el fichero de horarios. Es todo o nada: con un solo error no se devuelve ningún
+ * pase, para no planificar con una cartelera incompleta sin saberlo.
+ */
+export function leerHorarios(texto: string): LecturaDeHorarios {
+  const csv = separarCsv(texto);
+  if ("lineaConError" in csv) {
+    return fallo(csv.lineaConError, "Hay unas comillas sin cerrar o mal colocadas.");
+  }
+  const [cabecera, ...filas] = csv.filas;
+  if (!cabecera) return fallo(1, "El fichero está vacío.");
+  const faltan = COLUMNAS.filter((columna) => !cabecera.campos.includes(columna));
+  if (faltan.length > 0) return fallo(cabecera.linea, `Faltan columnas: ${faltan.join(", ")}.`);
+  if (filas.length === 0) return fallo(cabecera.linea, "El fichero no contiene pases.");
+
+  const errores: ErrorDeHorarios[] = [];
+  const peliculas = new Map<string, Pelicula>();
+  const pases = new Map<string, PaseDeCartelera>();
+
+  for (const { linea, campos } of filas) {
+    if (campos.length !== cabecera.campos.length) {
+      const mensaje = `Tiene ${campos.length} campos y deberían ser ${cabecera.campos.length}.`;
+      errores.push({ linea, mensaje });
+      continue;
+    }
+    const valor = (columna: Columna) => campos[cabecera.campos.indexOf(columna)]!.trim();
+    const mensajes = comprobarFila(valor);
+    if (mensajes.length > 0) {
+      errores.push(...mensajes.map((mensaje) => ({ linea, mensaje })));
+      continue;
+    }
+
+    const peliculaId = valor("pelicula_id");
+    if (!peliculas.has(peliculaId)) {
+      peliculas.set(peliculaId, {
+        id: peliculaId,
+        titulo: valor("titulo"),
+        director: valor("director"),
+        fechaEstreno: valor("fecha_estreno_es"),
+      });
+    }
+    // El identificador sale de los datos: una línea repetida no crea otro pase.
+    const id = [valor("cine_id"), valor("fecha"), valor("hora"), peliculaId, valor("version"), valor("formato")].join("_");
+    pases.set(id, {
+      id,
+      peliculaId,
+      cineId: valor("cine_id"),
+      inicio: aMinutos(valor("fecha"), valor("hora"))!,
+      duracion: Number(valor("duracion_min")),
+      version: valor("version") as Version,
+      formato: valor("formato"),
+    });
+  }
+
+  if (errores.length > 0) return { ok: false, errores };
+  return { ok: true, cartelera: { peliculas: [...peliculas.values()], pases: [...pases.values()] } };
+}
+
+function fallo(linea: number, mensaje: string): LecturaDeHorarios {
+  return { ok: false, errores: [{ linea, mensaje }] };
+}
+
+function comprobarFila(valor: (columna: Columna) => string): string[] {
+  const mensajes: string[] = [];
+  const exigir = (correcto: boolean, columna: Columna, esperado: string) => {
+    if (!correcto) mensajes.push(`${columna}: "${valor(columna)}" no es válido; ${esperado}.`);
+  };
+  const cines = CINES.map((cine) => cine.id);
+
+  exigir(cines.includes(valor("cine_id")), "cine_id", `debe ser ${cines.join(", ")}`);
+  exigir(esFecha(valor("fecha")), "fecha", "debe ser una fecha AAAA-MM-DD");
+  exigir(aMinutos("2000-01-01", valor("hora")) !== null, "hora", "debe ser HH:MM, de 00:00 a 23:59");
+  exigir(valor("pelicula_id") !== "", "pelicula_id", "es obligatorio");
+  exigir(valor("titulo") !== "", "titulo", "es obligatorio");
+  exigir(
+    valor("fecha_estreno_es") === "" || esFecha(valor("fecha_estreno_es")),
+    "fecha_estreno_es",
+    "debe ser una fecha AAAA-MM-DD o ir vacía",
+  );
+  exigir(/^[1-9]\d{0,2}$/.test(valor("duracion_min")), "duracion_min", "debe ser un entero de 1 a 999");
+  exigir((VERSIONES as readonly string[]).includes(valor("version")), "version", `debe ser ${VERSIONES.join(", ")}`);
+  return mensajes;
+}

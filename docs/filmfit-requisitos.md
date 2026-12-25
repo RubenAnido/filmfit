@@ -1,5 +1,5 @@
 # FilmFit: definición funcional y requisitos
-Versión 1.0 · 25 de diciembre de 2026 · *(S)* = supuesto o propuesta del analista, pendiente de validar
+Versión 1.1 · 25 de diciembre de 2026 · *(S)* = supuesto o propuesta del analista, pendiente de validar
 
 ## 1. Visión y usuarios
 
@@ -29,7 +29,7 @@ FilmFit convierte una lista de películas y unos huecos libres en planes de cine
 - Extracción en la nube, botón remoto y programación (el diseño debe permitirlos).
 - Recomendador, edición con arrastrar y soltar y adaptación específica al móvil.
 
-**Hito del 6 de enero (20-40 h):** en local, motor con datos ficticios y formulario de huecos; aparte, extractor de un cine que genere el fichero. Justo después, despliegue en DEV y luego en PRO.
+**Hito del 6 de enero (20-40 h):** en local, motor con datos ficticios y formulario de huecos con un marcado mínimo de películas, sin guardarlo; aparte, extractor de un cine que genere el fichero. Justo después, despliegue en DEV y luego en PRO.
 
 ## 3. Requisitos
 
@@ -62,12 +62,21 @@ FilmFit convierte una lista de películas y unos huecos libres en planes de cine
 | Muy relajado | Libre + 20 | 20:38 |
 
 - **Cambio de cine:** 120 minutos desde el fin de la película, con cualquier perfil.
-- **Hueco:** el primer pase se anuncia dentro del hueco y la última película termina antes de que acabe.
-- **Prioridad:** más imprescindibles, después más "me apetece" y después mejores cines. Cada alternativa desempata con su criterio. *Más compacto* usa el menor número de días y, en caso de empate, el menor tiempo muerto *(S)*.
+- **Hueco:** el primer pase se anuncia dentro del hueco y la última película termina antes de que acabe o a la hora exacta. No se admiten huecos solapados.
+- **Varios huecos el mismo día:** los márgenes, el cambio de cine y el máximo diario también se aplican entre ellos.
+- **Día de un pase:** el día en que empieza su hueco, aunque el pase sea de madrugada.
+- **Prioridad:** más imprescindibles, después más "me apetece", después el criterio propio de cada alternativa y, por último, mejores cines.
+- **Criterios de las alternativas:**
+  - *Más compacto:* menor número de días y, en caso de empate, menor tiempo muerto (minutos entre el fin de una película y el siguiente pase del mismo día) *(S)*.
+  - *Acaba antes:* último día más temprano y, en caso de empate, menor hora de fin de ese día.
+  - *Cines favoritos:* menor suma de las posiciones de los cines en la lista de preferencia.
+- **Planes iguales:** si varios criterios eligen el mismo plan, se muestra una vez con todas sus etiquetas.
 - Una película aparece como máximo una vez por plan *(S)*.
 - **Máximo diario:** 3 películas *(S)*.
 - **Comida:** 45 minutos libres entre las 13:30 y las 16:00. **Cena:** 45 minutos libres entre las 20:30 y las 23:00 *(S)*.
-- Cada pausa se aplica si el hueco cubre toda su franja y puede coincidir con el cambio de cine *(S)*.
+- Cada pausa se exige solo si un hueco cubre toda su franja, una película empieza antes de la franja y otra distinta termina después de ella.
+- Los 45 minutos son seguidos, dentro de la franja, y se cuentan desde el fin de una película hasta la siguiente hora anunciada. Pueden coincidir con el cambio de cine *(S)*.
+- Ejemplo de cena, con películas de 120 min: 18:00 y 20:18 es válido (acaba a las 22:31); 18:00 y 21:00 no (solo deja 30 min); 18:00 y 21:15 sí.
 - Las pausas activas son obligatorias, aunque dejen fuera una imprescindible; el plan avisa de cuál queda fuera.
 
 ### No funcionales
@@ -101,7 +110,7 @@ FilmFit convierte una lista de películas y unos huecos libres en planes de cine
 - En otro cine, el pase solo es válido desde las 22:13.
 - Ningún plan contiene películas sin marcar, repetidas o fuera de los huecos.
 - Un plan con más imprescindibles gana a otro con más "me apetece".
-- Si hay menos de tres planes distintos, no se muestran duplicados. Si no hay ninguno, se explica el motivo.
+- Si varios criterios eligen el mismo plan, aparece una sola vez con todas sus etiquetas. Si no hay ninguno, se explica el motivo.
 
 **HU02. Marcar películas**
 - Cada película aparece una sola vez, aunque tenga varios pases o cines.
@@ -128,6 +137,8 @@ cine_id,fecha,hora,pelicula_id,titulo,director,fecha_estreno_es,duracion_min,ver
 manoteras,2027-01-08,18:00,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE,estandar
 ```
 
+- `cine_id`: `manoteras`, `mendez-alvaro`, `nassica` o `parquesur`.
+- Pueden ir vacíos `director`, `fecha_estreno_es` y `formato`; el resto es obligatorio.
 - `version`: VOSE, DOBLADA o CASTELLANO (sin distinguir; se resuelve con TMDB).
 - `pelicula_id`: identificador de la fuente, si existe; si no, uno estable generado por el extractor.
 - Fechas y horas reales, en horario de Madrid. Un hueco puede terminar pasada la medianoche.

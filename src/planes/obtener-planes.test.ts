@@ -1,0 +1,98 @@
+import { describe, expect, test } from "vitest";
+import { cargarDemo } from "@/data/demo";
+import { leerHorarios } from "@/data/horarios";
+import { obtenerPlanes, sinDobladas } from "./obtener-planes";
+
+function cartelera(...lineas: string[]) {
+  const cabecera = "cine_id,fecha,hora,pelicula_id,titulo,director,fecha_estreno_es,duracion_min,version,formato";
+  const lectura = leerHorarios([cabecera, ...lineas].join("\n"));
+  if (!lectura.ok) throw new Error(lectura.errores[0]!.mensaje);
+  return lectura.cartelera;
+}
+
+const FARO = "manoteras,2027-01-08,18:00,F1,El faro,,,120,VOSE,";
+const TREN = "nassica,2027-01-09,00:30,F2,El tren,,,90,CASTELLANO,";
+const viernes = { fecha: "2027-01-08", inicio: "17:00", fin: "03:00" };
+
+test("prepara el plan para mostrarlo, con la madrugada en el día del hueco", () => {
+  const respuesta = obtenerPlanes(cartelera(FARO, TREN), {
+    marcas: { F1: "imprescindible", F2: "me-apetece" },
+    huecos: [viernes],
+  });
+  expect(respuesta).toEqual({
+    ok: true,
+    planes: [
+      {
+        criterios: ["mas-compacto", "acaba-antes", "cines-favoritos"],
+        dias: [
+          {
+            fecha: "2027-01-08",
+            huecos: [{ desde: 17 * 60, hasta: 27 * 60 }],
+            pases: [
+              expect.objectContaining({ titulo: "El faro", cine: "Manoteras", version: "VOSE", inicio: "18:00", fin: "20:13", tramo: { desde: 1080, hasta: 1213 } }),
+              expect.objectContaining({ titulo: "El tren", cine: "Nassica", inicio: "00:30", fin: "02:13", tramo: { desde: 1470, hasta: 1573 } }),
+            ],
+          },
+        ],
+        imprescindiblesFuera: [],
+      },
+    ],
+  });
+});
+
+test("explica qué imprescindible queda fuera", () => {
+  const respuesta = obtenerPlanes(cartelera(FARO, TREN), {
+    marcas: { F1: "imprescindible", F2: "imprescindible" },
+    huecos: [{ ...viernes, fin: "23:00" }],
+  });
+  expect(respuesta.ok && respuesta.planes[0]!.imprescindiblesFuera).toEqual([
+    { titulo: "El tren", motivo: "ningún pase cabe en tus huecos" },
+  ]);
+});
+
+test("descarta los pases doblados y las películas que solo están dobladas", () => {
+  const { peliculas, pases } = sinDobladas(
+    cartelera(FARO, FARO.replace("VOSE", "DOBLADA"), TREN.replace("CASTELLANO", "DOBLADA")),
+  );
+  expect(peliculas.map((p) => p.id)).toEqual(["F1"]);
+  expect(pases.map((p) => p.version)).toEqual(["VOSE"]);
+});
+
+describe("solicitudes que se rechazan", () => {
+  const marcas = { F1: "imprescindible" };
+  test.each<[string, unknown, string]>([
+    ["vacía", null, "no es correcta"],
+    ["película desconocida", { marcas: { X: "imprescindible" }, huecos: [viernes] }, "no es correcta"],
+    ["marca desconocida", { marcas: { F1: "otra" }, huecos: [viernes] }, "no es correcta"],
+    ["hueco nulo", { marcas, huecos: [null] }, "no es correcta"],
+    ["hora sin rellenar", { marcas, huecos: [{ ...viernes, inicio: "" }] }, "Completa la fecha"],
+    ["misma hora", { marcas, huecos: [{ ...viernes, fin: "17:00" }] }, "misma hora"],
+    ["sin huecos", { marcas, huecos: [] }, "Añade al menos un hueco"],
+    ["sin marcas", { marcas: {}, huecos: [viernes] }, "Marca al menos una película"],
+    ["solapados", { marcas, huecos: [viernes, viernes] }, "se solapan"],
+    ["demasiados huecos", { marcas, huecos: Array(7).fill(viernes) }, "6 huecos como máximo"],
+    [
+      "demasiados días",
+      { marcas, huecos: ["08", "09", "10", "11"].map((d) => ({ ...viernes, fecha: `2027-01-${d}` })) },
+      "3 días como máximo",
+    ],
+  ])("%s", (_, solicitud, mensaje) => {
+    expect(obtenerPlanes(cartelera(FARO), solicitud)).toEqual({ ok: false, mensaje: expect.stringContaining(mensaje) });
+  });
+
+  test("demasiadas películas", () => {
+    const muchas = Array.from({ length: 16 }, (_, i) => FARO.replace("F1", `F${i}`));
+    const todas = Object.fromEntries(muchas.map((_, i) => [`F${i}`, "me-apetece"]));
+    const respuesta = obtenerPlanes(cartelera(...muchas), { marcas: todas, huecos: [viernes] });
+    expect(respuesta).toEqual({ ok: false, mensaje: expect.stringContaining("15 películas") });
+  });
+});
+
+test("la demo da planes con todas sus películas marcadas en tres días", () => {
+  const demo = sinDobladas(cargarDemo());
+  const respuesta = obtenerPlanes(demo, {
+    marcas: Object.fromEntries(demo.peliculas.map((p) => [p.id, "me-apetece"])),
+    huecos: ["08", "09", "10"].map((d) => ({ fecha: `2027-01-${d}`, inicio: "16:00", fin: "01:00" })),
+  });
+  expect(respuesta.ok).toBe(true);
+});
