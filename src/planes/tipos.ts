@@ -64,4 +64,4 @@ export interface PaseVista {
   tramo: Tramo;
 }
 
-export type Respuesta = { ok: true; planes: PlanVista[] } | { ok: false; mensaje: string };
+export type Respuesta = { ok: true; planes: PlanVista[] } | { ok: false; mensaje: string; sesionCaducada?: true };

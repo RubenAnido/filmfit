@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import type { Origen } from "@/acceso/cartelera-permitida";
 import { deMarcadas, deshacer, fijar, idsDe, quitar, type Ajuste } from "@/planes/ajustes";
 import type { PeliculaVista } from "@/planes/cartelera-vista";
 import { fechasDe, type Filtros } from "@/planes/filtros";
@@ -10,6 +11,7 @@ import { pedirPlanes } from "./acciones";
 import { BOTON, CAMPO } from "./estilos";
 import { ListaDePeliculas } from "./lista-de-peliculas";
 import { ListaDePlanes } from "./lista-de-planes";
+import { VolverAEntrar } from "./sesion";
 import { TusAjustes } from "./tus-ajustes";
 import { TusFiltros } from "./tus-filtros";
 import { TusPreferencias } from "./tus-preferencias";
@@ -18,12 +20,14 @@ import { useMarcas } from "./use-marcas";
 import { usePreferencias } from "./use-preferencias";
 
 interface Props {
+  /** Cartelera con la que se ha hecho la página: los planes deben usar la misma. */
+  origen: Origen;
   peliculas: PeliculaVista[];
   primeraFecha: string;
   ultimaFecha: string;
 }
 
-export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
+export function Planificador({ origen, peliculas, primeraFecha, ultimaFecha }: Props) {
   const [huecos, setHuecos] = useState<(HuecoSolicitado & { clave: number })[]>([
     { clave: 0, fecha: primeraFecha, inicio: "18:00", fin: "01:00" },
   ]);
@@ -80,7 +84,7 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
     setRecibida(respuesta && { respuesta, huella });
     iniciar(async () => {
       try {
-        const respuesta = await pedirPlanes({
+        const respuesta = await pedirPlanes(origen, {
           marcas,
           huecos: solicitados,
           fijados: idsDe(conAjustes, "fijado"),
@@ -196,6 +200,7 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
 
         <fieldset disabled={calculando}>
           <ListaDePeliculas
+            origen={origen}
             peliculas={peliculas}
             filtros={filtros}
             fecha={fecha}
@@ -232,7 +237,9 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
         {/* Solo se anuncia un resumen: leer los planes enteros en cada ajuste sería excesivo. */}
         <div aria-live="polite">
           {respuesta?.ok === false && (
-            <p className="mt-8 rounded border border-current/30 p-4">{respuesta.mensaje}</p>
+            <p className="mt-8 rounded border border-current/30 p-4">
+              {respuesta.mensaje} {respuesta.sesionCaducada && <VolverAEntrar />}
+            </p>
           )}
           {respuesta?.ok && <p className="sr-only">Planes calculados: {respuesta.planes.length}</p>}
         </div>
@@ -240,6 +247,7 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
           <ListaDePlanes
             planes={respuesta.planes}
             control={{
+              origen,
               fijados: new Set(idsDe(ajustes, "fijado")),
               huecos: solicitados,
               filtros,

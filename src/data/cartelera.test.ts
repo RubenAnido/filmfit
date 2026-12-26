@@ -43,9 +43,8 @@ test("si no se permiten, ignora los datos reales aunque existan", () => {
   expect(cargar(false)).toEqual({ titulo: "Ficticia", datosReales: null });
 });
 
-test("fuera de desarrollo no se permiten por defecto", () => {
+test("por defecto no se permiten", () => {
   escribir("real/horarios.csv", "Real", 2000);
-  expect(process.env.NODE_ENV).not.toBe("development");
   expect(cargarCartelera(carpeta).datosReales).toBeNull();
 });
 

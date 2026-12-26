@@ -1,4 +1,5 @@
 import { useId } from "react";
+import type { Origen } from "@/acceso/cartelera-permitida";
 import type { PaseAjustado } from "@/planes/ajustes";
 import { filtrarDias, type Filtros } from "@/planes/filtros";
 import type { HuecoSolicitado, PaseVista } from "@/planes/tipos";
@@ -8,6 +9,7 @@ import { usePasesAlAbrir } from "./use-pases-al-abrir";
 
 /** Lo que necesita cada pase de un plan para poder ajustarlo. */
 export interface ControlDeAjustes {
+  origen: Origen;
   fijados: ReadonlySet<string>;
   huecos: HuecoSolicitado[];
   filtros: Filtros;
@@ -20,7 +22,7 @@ const ACCION = "underline underline-offset-2";
 
 export function PaseDePlan({ pase, control }: { pase: PaseVista; control: ControlDeAjustes }) {
   const panel = useId();
-  const pases = usePasesAlAbrir(() => pedirAlternativas(pase.peliculaId, control.huecos));
+  const pases = usePasesAlAbrir(() => pedirAlternativas(control.origen, pase.peliculaId, control.huecos));
   const { id, peliculaId, titulo, cine, fecha, inicio } = pase;
   const ajustado: PaseAjustado = { id, peliculaId, titulo, cine, fecha, hora: inicio };
   const fijado = control.fijados.has(id);

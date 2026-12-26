@@ -1,22 +1,26 @@
 import { useState, useTransition } from "react";
 import type { DiaDePases } from "@/planes/cartelera-vista";
 
+export type ErrorDePases = "fallo" | "sesion-caducada";
+
 /** Desplegable de pases: se piden al servidor una sola vez, al abrirlo; si falla, se reintenta al reabrir. */
-export function usePasesAlAbrir(pedir: () => Promise<DiaDePases[]>) {
+export function usePasesAlAbrir(pedir: () => Promise<DiaDePases[] | null>) {
   const [abierto, setAbierto] = useState(false);
   const [dias, setDias] = useState<DiaDePases[] | null>(null);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<ErrorDePases | null>(null);
   const [cargando, iniciar] = useTransition();
 
   function alternar() {
     setAbierto(!abierto);
     if (abierto || dias || cargando) return;
-    setError(false);
+    setError(null);
     iniciar(async () => {
       try {
-        setDias(await pedir());
+        const pedidos = await pedir();
+        if (pedidos) setDias(pedidos);
+        else setError("sesion-caducada");
       } catch {
-        setError(true);
+        setError("fallo");
       }
     });
   }

@@ -36,19 +36,37 @@ const solicitud = {
   marcas: Object.fromEntries(ids.map((id, i) => [id, i < 4 ? "imprescindible" : "me-apetece"])),
   huecos: ["08", "09", "10"].map((dia) => ({ fecha: `2027-01-${dia}`, inicio: "12:00", fin: "01:00" })),
 };
+const pedir = (origen, cabeceras) =>
+  fetch(url, {
+    method: "POST",
+    headers: { "Next-Action": pedirPlanes, "Content-Type": "text/plain;charset=UTF-8", ...cabeceras },
+    body: JSON.stringify([origen, solicitud]),
+  });
+
 for (const vez of ["en frío", "de nuevo"]) {
   const antes = performance.now();
-  const planes = await fetch(url, {
-    method: "POST",
-    headers: { "Next-Action": pedirPlanes, "Content-Type": "text/plain;charset=UTF-8" },
-    body: JSON.stringify([solicitud]),
-  });
+  const planes = await pedir("demo");
   const texto = await planes.text();
   const ms = Math.round(performance.now() - antes);
   console.log(`Planes con ${ids.length} películas y tres días, ${vez}: ${ms} ms`);
   exigir(planes.ok && texto.includes('"ok":true'), `no se obtienen planes: ${planes.status} ${texto.slice(0, 300)}`);
   exigir(ms < LIMITE_MS, `los planes tardan más de ${LIMITE_MS} ms`);
 }
+
+// Los datos reales no se dan a un visitante, ni aunque escriba él mismo las cabeceras de Azure.
+const falsas = {
+  "X-MS-CLIENT-PRINCIPAL-ID": process.env.PROPIETARIO || "1",
+  "X-MS-CLIENT-PRINCIPAL-IDP": "github",
+  "X-MS-CLIENT-PRINCIPAL-NAME": "intruso",
+};
+for (const cabeceras of [{}, falsas]) {
+  const texto = await (await pedir("real", cabeceras)).text();
+  exigir(texto.includes('"sesionCaducada":true'), `se atienden los datos reales sin permiso: ${texto.slice(0, 300)}`);
+}
+const suplantada = await (await fetch(url, { headers: falsas })).text();
+exigir(suplantada.includes("Los datos son ficticios"), "la página no se muestra a quien falsifica su identidad");
+exigir(!suplantada.includes("intruso"), "la página acepta una identidad falsificada");
+console.log("Sin permiso no se atienden los datos reales");
 
 function exigir(condicion, mensaje) {
   if (condicion) return;
