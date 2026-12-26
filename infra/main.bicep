@@ -11,6 +11,20 @@ param imagen string
 @description('Región. Por defecto, la del grupo de recursos.')
 param ubicacion string = resourceGroup().location
 
+@description('Número de la cuenta de GitHub del propietario. Vacío: sin inicio de sesión.')
+param propietario string = ''
+
+@description('Identificador de la aplicación OAuth de GitHub. Vacío: sin inicio de sesión.')
+param githubClientId string = ''
+
+@secure()
+@description('Clave de la aplicación OAuth de GitHub. Vacía: sin inicio de sesión.')
+param githubClientSecret string = ''
+
+// Todo o nada: la aplicación solo debe fiarse de las cabeceras de identidad si Azure las controla.
+var conEntrada = !empty(propietario) && !empty(githubClientId) && !empty(githubClientSecret)
+var secretoDeGitHub = 'github-client-secret'
+
 // Sin red privada ni almacén de registros: son las partes que costarían dinero estando paradas.
 // Al no indicar destino, los registros solo se pueden ver en directo.
 resource entornoDeContenedores 'Microsoft.App/managedEnvironments@2025-07-01' = {
@@ -26,6 +40,7 @@ resource aplicacion 'Microsoft.App/containerApps@2025-07-01' = {
     environmentId: entornoDeContenedores.id
     configuration: {
       activeRevisionsMode: 'Single'
+      secrets: conEntrada ? [{ name: secretoDeGitHub, value: githubClientSecret }] : []
       ingress: {
         external: true
         targetPort: 3000
@@ -37,6 +52,7 @@ resource aplicacion 'Microsoft.App/containerApps@2025-07-01' = {
         {
           name: 'web'
           image: imagen
+          env: conEntrada ? [{ name: 'FILMFIT_PROPIETARIO', value: propietario }] : []
           // El tamaño más pequeño que ofrece el plan de consumo.
           resources: {
             cpu: json('0.25')
@@ -50,6 +66,35 @@ resource aplicacion 'Microsoft.App/containerApps@2025-07-01' = {
         maxReplicas: 1
       }
     }
+  }
+}
+
+// Azure gestiona la entrada con GitHub y la sesión. Los visitantes pasan sin entrar: quién puede
+// ver los datos reales lo decide la aplicación (src/acceso/).
+resource autenticacion 'Microsoft.App/containerApps/authConfigs@2025-07-01' = {
+  parent: aplicacion
+  name: 'current'
+  properties: {
+    platform: {
+      enabled: conEntrada
+    }
+    globalValidation: {
+      unauthenticatedClientAction: 'AllowAnonymous'
+    }
+    httpSettings: {
+      requireHttps: true
+    }
+    identityProviders: conEntrada
+      ? {
+          gitHub: {
+            enabled: true
+            registration: {
+              clientId: githubClientId
+              clientSecretSettingName: secretoDeGitHub
+            }
+          }
+        }
+      : {}
   }
 }
 
