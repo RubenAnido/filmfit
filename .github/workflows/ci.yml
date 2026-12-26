@@ -43,3 +43,59 @@ jobs:
       - name: Build
         if: ${{ !cancelled() && steps.instalar.outcome == 'success' }}
         run: npm run build
+
+  imagen:
+    name: Imagen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      # Señuelo: si llegara a la imagen, también llegarían los datos reales.
+      - name: Construir la imagen
+        run: |
+          mkdir -p data/real
+          echo "senuelo-datos-reales" > data/real/senuelo.csv
+          echo "senuelo-datos-reales" > .env
+          docker build --tag filmfit .
+          docker image ls filmfit
+      - name: Comprobar que no lleva datos reales ni secretos
+        run: |
+          docker run --rm filmfit sh -c '
+            test -f data/demo/horarios.csv || { echo "Faltan los datos ficticios"; exit 1; }
+            test "$(id -u)" != 0 || { echo "Se ejecuta como administrador"; exit 1; }
+            test ! -e data/real && test ! -e .env || { echo "Hay ficheros prohibidos"; exit 1; }
+            ! grep -rl "senuelo-datos-reales" /app
+          '
+      # Con los mismos límites que tendrá en Azure.
+      - name: Arrancarla y pedir planes
+        run: |
+          docker run --detach --name filmfit --cpus 0.25 --memory 512m --publish 3000:3000 filmfit
+          docker cp filmfit:/app/.next/server/server-reference-manifest.json manifiesto.json
+          node scripts/probar-imagen.mjs http://localhost:3000 manifiesto.json
+          docker stats --no-stream filmfit
+      - name: Mostrar los mensajes de la aplicación
+        if: ${{ failure() }}
+        run: docker logs filmfit || true
+
+  infraestructura:
+    name: Infraestructura
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # Solo revisa los ficheros: no se conecta a Azure.
+      - name: Validar Bicep
+        run: |
+          for fichero in infra/*.bicep; do
+            echo "$fichero"
+            avisos=$(az bicep build --file "$fichero" --outfile /tmp/salida.json 2>&1) || { echo "$avisos"; exit 1; }
+            if echo "$avisos" | grep -E "Warning|Error"; then exit 1; fi
+          done
