@@ -20,6 +20,8 @@ test.each([
   ["Ana Ejemplo", ["Ana Ejemplo"], true],
   ["ana éjemplo", ["Ejemplo Ana"], true],
   ["Otra Persona, Ana Ejemplo", ["Ana Ejemplo", "Tercera"], true],
+  ["Anabel EJ", ["Ej Ana-bel"], true],
+  ["Ana Bel Ej", ["Ana-Bel Ej"], true],
   ["Ana Ejemplo", ["Ana Ejemplar"], false],
   ["", [""], false],
 ])("director %s frente a %j: %s", (deCartelera, deTmdb, esperado) => {
