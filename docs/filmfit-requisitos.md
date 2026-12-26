@@ -73,6 +73,9 @@ FilmFit convierte una lista de películas y unos huecos libres en planes de cine
 - El orden de los cines no excluye ninguno; excluir cines es un filtro (HU05).
 - El orden de los cines y el perfil se conservan en el navegador.
 - **Filtros:** idioma y cine se aplican a la lista y a los planes; la fecha, solo a la lista, porque los días de los planes los marcan los huecos. Siempre queda activo al menos un idioma y un cine.
+- **Pases empezados:** un pase deja de ofrecerse a su hora anunciada, en hora de Madrid. Se decide en el servidor en cada petición. Un hueco no puede empezar antes de ahora.
+- Los idiomas y cines sin pases por venir no se ofrecen en los filtros ni en el orden de cines. Lo elegido se conserva para cuando vuelvan a tenerlos.
+- **Demo:** sus horarios se mueven por semanas enteras para ser siempre los del próximo fin de semana.
 - **Planes iguales:** si varios criterios eligen el mismo plan, se muestra una vez con todas sus etiquetas.
 - **Pase fijado:** está en todos los planes y pasa por delante de cualquier marca; si deja fuera una imprescindible, el plan avisa.
 - Si los pases fijados no se pueden ver juntos o no caben en los huecos, no hay planes y se explica el motivo.

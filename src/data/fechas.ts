@@ -22,3 +22,16 @@ export function deMinutos(minutos: Minutos): { fecha: string; hora: string } {
   const iso = new Date(minutos * 60_000).toISOString();
   return { fecha: iso.slice(0, 10), hora: iso.slice(11, 16) };
 }
+
+const RELOJ_DE_MADRID = new Intl.DateTimeFormat("sv-SE", {
+  dateStyle: "short",
+  timeStyle: "short",
+  timeZone: "Europe/Madrid",
+});
+
+/** La hora actual como la marca un reloj en Madrid, que es como se anuncian los pases. */
+export function ahoraEnMadrid(instante = new Date()): Minutos {
+  // El formato sueco es "2027-01-08 18:00".
+  const [fecha, hora] = RELOJ_DE_MADRID.format(instante).split(" ");
+  return aMinutos(fecha!, hora!)!;
+}

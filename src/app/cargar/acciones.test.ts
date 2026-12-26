@@ -28,12 +28,17 @@ function entrarComo(id: string) {
 const guardado = () => readFileSync(join(almacen, "cartelera.json"), "utf8");
 
 beforeEach(() => {
+  // Antes de los pases de las pruebas.
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-07T12:00:00Z") });
   almacen = mkdtempSync(join(tmpdir(), "filmfit-"));
   vi.stubEnv("FILMFIT_ALMACEN", almacen);
   vi.stubEnv("FILMFIT_PROPIETARIO", "123");
   entrarComo("123");
 });
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+});
 
 test("al cargar, el propietario pasa de la demo a sus horarios", async () => {
   expect(await carteleraDeLaPagina()).toMatchObject({ origen: "demo", puedeCargar: true });

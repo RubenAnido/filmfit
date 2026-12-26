@@ -50,13 +50,17 @@ export function validarPreferencias(valor: unknown): Preferencias | null {
   return { cines: cines as string[], perfil: valor.perfil };
 }
 
-/** Sube (-1) o baja (1) un cine un puesto. En los extremos no cambia nada. */
-export function moverCine(cines: string[], id: string, paso: -1 | 1): string[] {
-  const desde = cines.indexOf(id);
-  const hasta = desde + paso;
-  if (desde === -1 || hasta < 0 || hasta >= cines.length) return cines;
+/**
+ * Sube (-1) o baja (1) un cine un puesto entre los que se ven; los ocultos conservan su lugar en
+ * la lista. En los extremos no cambia nada.
+ */
+export function moverCine(cines: string[], id: string, paso: -1 | 1, visibles: string[] = cines): string[] {
+  const vistos = cines.filter((cine) => visibles.includes(cine));
+  const desde = vistos.indexOf(id);
+  const vecino = vistos[desde + paso];
+  if (desde === -1 || vecino === undefined) return cines;
   const nuevos = cines.filter((otro) => otro !== id);
-  nuevos.splice(hasta, 0, id);
+  nuevos.splice(cines.indexOf(vecino), 0, id);
   return nuevos;
 }
 

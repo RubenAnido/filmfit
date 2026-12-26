@@ -1,7 +1,15 @@
 import { describe, expect, test } from "vitest";
 import { cargarCartelera } from "@/data/cartelera";
+import { aMinutos } from "@/data/fechas";
 import { leerHorarios } from "@/data/horarios";
-import { obtenerAlternativas, obtenerPlanes } from "./obtener-planes";
+import * as planes from "./obtener-planes";
+
+type Cartelera = ReturnType<typeof cartelera>;
+/** Antes de todos los pases de las pruebas. */
+const ANTES = aMinutos("2027-01-08", "10:00")!;
+const obtenerPlanes = (datos: Cartelera, solicitud: unknown, ahora = ANTES) => planes.obtenerPlanes(datos, solicitud, ahora);
+const obtenerAlternativas = (datos: Cartelera, id: string, huecos: unknown, ahora = ANTES) =>
+  planes.obtenerAlternativas(datos, id, huecos, ahora);
 
 function cartelera(...lineas: string[]) {
   const cabecera = "cine_id,fecha,hora,pelicula_id,titulo,director,fecha_estreno_es,duracion_min,version,formato";
@@ -129,12 +137,12 @@ describe("filtros", () => {
   test("una imprescindible sin pases por los filtros queda fuera, con el motivo", () => {
     const respuesta = pedir({ filtros: { versiones: ["VOSE"], cines } });
     expect(respuesta.ok && respuesta.planes[0]!.imprescindiblesFuera).toEqual([
-      { titulo: "El tren", motivo: "no tiene pases con tus filtros" },
+      { titulo: "El tren", motivo: "no le quedan pases con tus filtros" },
     ]);
   });
 
   test("si no queda ningún pase, se explica", () => {
-    expect(pases({ filtros: { versiones: ["DOBLADA"], cines: ["parquesur"] } })).toContain("no tienen pases con tus filtros");
+    expect(pases({ filtros: { versiones: ["DOBLADA"], cines: ["parquesur"] } })).toContain("no les quedan pases con tus filtros");
   });
 
   test("un pase fijado que los filtros excluyen no se ignora: se explica", () => {
@@ -185,4 +193,38 @@ test("la demo da planes con todas sus películas marcadas en tres días", () => 
     huecos: ["08", "09", "10"].map((d) => ({ fecha: `2027-01-${d}`, inicio: "16:00", fin: "01:00" })),
   });
   expect(respuesta.ok).toBe(true);
+});
+
+describe("al pasar el tiempo", () => {
+  const TARDE = FARO.replace("18:00", "20:00");
+  const datos = cartelera(FARO, TARDE);
+  const [primero, segundo] = datos.pases.map((pase) => pase.id);
+  const a = (hora: string, dia = "08") => aMinutos(`2027-01-${dia}`, hora)!;
+  const planificar = (ahora: number, ajustes: object = {}) => {
+    const respuesta = obtenerPlanes(datos, { marcas: { F1: "imprescindible" }, huecos: [viernes], ...ajustes }, ahora);
+    return respuesta.ok ? respuesta.planes.map((p) => p.dias[0]!.pases[0]!.inicio) : respuesta.mensaje;
+  };
+
+  test("no se proponen pases empezados, aunque el hueco empezara antes", () => {
+    expect(planificar(a("17:59"), { quitados: [segundo] })).toEqual(["18:00"]);
+    expect(planificar(a("18:00"))).toEqual(["20:00"]);
+    expect(planificar(a("20:00"))).toMatch(/no les quedan pases/);
+  });
+
+  test("un pase fijado que ya ha empezado se explica; uno quitado no estorba", () => {
+    expect(planificar(a("18:00"), { fijados: [primero] })).toMatch(/fijado que ya ha empezado/);
+    expect(planificar(a("18:00"), { quitados: [primero] })).toEqual(["20:00"]);
+  });
+
+  test("un hueco terminado se avisa; el de anoche vale mientras dure", () => {
+    expect(planificar(a("02:59", "09"))).toMatch(/no les quedan pases/);
+    expect(planificar(a("03:00", "09"))).toMatch(/hueco que ya ha terminado/);
+  });
+
+  test("para cambiar un pase solo se ofrecen los que quedan", () => {
+    const horas = (ahora: number) =>
+      obtenerAlternativas(datos, "F1", [viernes], ahora).flatMap((d) => d.cines.flatMap((c) => c.pases.map((p) => p.hora)));
+    expect(horas(a("17:59"))).toEqual(["18:00", "20:00"]);
+    expect(horas(a("18:00"))).toEqual(["20:00"]);
+  });
 });

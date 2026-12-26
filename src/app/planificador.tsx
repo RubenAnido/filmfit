@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { Origen } from "@/acceso/cartelera-permitida";
 import { deMarcadas, deshacer, fijar, idsDe, quitar, type Ajuste } from "@/planes/ajustes";
 import type { PeliculaVista } from "@/planes/cartelera-vista";
-import { fechasDe, type Filtros } from "@/planes/filtros";
+import { fechasDe, opcionesDisponibles, type Filtros } from "@/planes/filtros";
 import type { Preferencias } from "@/planes/preferencias";
 import { MAXIMO_HUECOS, type HuecoSolicitado, type Respuesta } from "@/planes/tipos";
 import { pedirPlanes } from "./acciones";
@@ -25,11 +25,13 @@ interface Props {
   peliculas: PeliculaVista[];
   primeraFecha: string;
   ultimaFecha: string;
+  /** Fecha y hora de Madrid al abrir la página: no se puede pedir nada anterior. */
+  ahora: { fecha: string; hora: string };
 }
 
-export function Planificador({ origen, peliculas, primeraFecha, ultimaFecha }: Props) {
+export function Planificador({ origen, peliculas, primeraFecha, ultimaFecha, ahora }: Props) {
   const [huecos, setHuecos] = useState<(HuecoSolicitado & { clave: number })[]>([
-    { clave: 0, fecha: primeraFecha, inicio: "18:00", fin: "01:00" },
+    { clave: 0, fecha: primeraFecha, inicio: masTarde("18:00", horaMinima(primeraFecha, ahora)), fin: "01:00" },
   ]);
   const siguienteClave = useRef(1);
   const { marcas, marcar, quitarTodas } = useMarcas(peliculas);
@@ -38,6 +40,7 @@ export function Planificador({ origen, peliculas, primeraFecha, ultimaFecha }: P
   // Solo cambia lo que se ve en la lista. No se guarda: en unos días no valdría.
   const [fecha, setFecha] = useState<string | null>(null);
   const fechas = useMemo(() => fechasDe(peliculas), [peliculas]);
+  const disponibles = useMemo(() => opcionesDisponibles(peliculas), [peliculas]);
   const [recibida, setRecibida] = useState<{ respuesta: Respuesta; huella: string } | null>(null);
   const [calculando, iniciar] = useTransition();
   const [todosLosAjustes, setAjustes] = useState<Ajuste[]>([]);
@@ -147,6 +150,7 @@ export function Planificador({ origen, peliculas, primeraFecha, ultimaFecha }: P
                       type="time"
                       required
                       className={CAMPO}
+                      min={horaMinima(hueco.fecha, ahora)}
                       value={hueco.inicio}
                       onChange={(e) => cambiarHueco(hueco.clave, { inicio: e.target.value })}
                     />
@@ -161,6 +165,11 @@ export function Planificador({ origen, peliculas, primeraFecha, ultimaFecha }: P
                       onChange={(e) => cambiarHueco(hueco.clave, { fin: e.target.value })}
                     />
                   </label>
+                  {hueco.inicio !== "" && hueco.inicio < (horaMinima(hueco.fecha, ahora) ?? "") && (
+                    <span className="text-sm font-medium" role="status">
+                      Esa hora ya ha pasado: pon las {ahora.hora} o más tarde.
+                    </span>
+                  )}
                   {hueco.fin !== "" && hueco.fin < hueco.inicio && (
                     <span className="text-sm opacity-70">del día siguiente</span>
                   )}
@@ -192,6 +201,7 @@ export function Planificador({ origen, peliculas, primeraFecha, ultimaFecha }: P
         {/* Fuera de los grupos: desactivarlos al recalcular haría perder el foco del teclado. */}
         <TusFiltros
           filtros={filtros}
+          disponibles={disponibles}
           cambiar={cambiarFiltros}
           fechas={fechas}
           fecha={fecha}
@@ -216,7 +226,11 @@ export function Planificador({ origen, peliculas, primeraFecha, ultimaFecha }: P
           />
         </fieldset>
 
-        <TusPreferencias preferencias={preferencias} cambiar={cambiarPreferencias} />
+        <TusPreferencias
+          preferencias={preferencias}
+          disponibles={disponibles.cines}
+          cambiar={cambiarPreferencias}
+        />
 
         <button
           type="submit"
@@ -260,6 +274,15 @@ export function Planificador({ origen, peliculas, primeraFecha, ultimaFecha }: P
       </div>
     </>
   );
+}
+
+/** Primera hora que se puede pedir ese día, si es hoy. */
+function horaMinima(fecha: string, ahora: Props["ahora"]): string | undefined {
+  return fecha === ahora.fecha ? ahora.hora : undefined;
+}
+
+function masTarde(hora: string, minima: string | undefined): string {
+  return minima && minima > hora ? minima : hora;
 }
 
 function diaSiguiente(fecha: string): string {

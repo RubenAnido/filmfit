@@ -7,25 +7,30 @@ import { finDePelicula } from "@/engine/tiempos";
 import { REGLAS_POR_DEFECTO, type Hueco, type Marca, type Minutos } from "@/engine/tipos";
 import { pasesDePelicula, type DiaDePases } from "./cartelera-vista";
 import { cumpleFiltros, FILTROS_POR_DEFECTO, validarFiltros, type Filtros } from "./filtros";
+import { estaPendiente, soloPendientes } from "./pendientes";
 import { PREFERENCIAS_POR_DEFECTO, validarPreferencias, type Preferencias } from "./preferencias";
-import { TEXTO_FIJADO_FILTRADO, TEXTO_FUERA, TEXTO_SIN_PLANES } from "./textos";
+import { TEXTO_FIJADO_EMPEZADO, TEXTO_FIJADO_FILTRADO, TEXTO_FUERA, TEXTO_HUECO_PASADO, TEXTO_SIN_PLANES } from "./textos";
 import { MAXIMO_DIAS, MAXIMO_HUECOS, MAXIMO_MARCADAS, type PlanVista, type Respuesta, type Tramo } from "./tipos";
 
 /**
  * Une la pantalla con el motor: valida la solicitud, planifica y prepara el resultado.
  * La solicitud llega del navegador, así que no se da por buena.
+ *
+ * Recibe la cartelera entera: la página puede llevar horas abierta y referirse a pases ya empezados.
  */
-export function obtenerPlanes(cartelera: Cartelera, solicitud: unknown): Respuesta {
+export function obtenerPlanes(cartelera: Cartelera, solicitud: unknown, ahora: Minutos): Respuesta {
   const leida = leerSolicitud(solicitud, cartelera);
   if (typeof leida === "string") return { ok: false, mensaje: leida };
 
   const { marcas, huecos, fijados, quitados, preferencias, filtros } = leida;
-  // El motor no conoce los filtros: recibe solo los pases que los cumplen.
-  const pases = cartelera.pases.filter((pase) => cumpleFiltros(pase, filtros));
-  const fijadoFiltrado = cartelera.pases.some(
-    (pase) => fijados.has(pase.id) && marcas.has(pase.peliculaId) && !cumpleFiltros(pase, filtros),
-  );
-  if (fijadoFiltrado) return { ok: false, mensaje: TEXTO_FIJADO_FILTRADO };
+  if (huecos.some(({ inicio, fin }) => fin > inicio && fin <= ahora)) return { ok: false, mensaje: TEXTO_HUECO_PASADO };
+
+  const pasesFijados = cartelera.pases.filter((pase) => fijados.has(pase.id) && marcas.has(pase.peliculaId));
+  if (pasesFijados.some((pase) => !estaPendiente(pase, ahora))) return { ok: false, mensaje: TEXTO_FIJADO_EMPEZADO };
+  if (pasesFijados.some((pase) => !cumpleFiltros(pase, filtros))) return { ok: false, mensaje: TEXTO_FIJADO_FILTRADO };
+
+  // El motor no conoce ni la hora ni los filtros: recibe solo los pases que valen.
+  const pases = cartelera.pases.filter((pase) => estaPendiente(pase, ahora) && cumpleFiltros(pase, filtros));
 
   const resultado = planificar({
     pases,
@@ -41,11 +46,17 @@ export function obtenerPlanes(cartelera: Cartelera, solicitud: unknown): Respues
 }
 
 /** Pases de una película que caben en los huecos, para cambiar uno por otro. */
-export function obtenerAlternativas(cartelera: Cartelera, peliculaId: string, solicitados: unknown): DiaDePases[] {
+export function obtenerAlternativas(
+  cartelera: Cartelera,
+  peliculaId: string,
+  solicitados: unknown,
+  ahora: Minutos,
+): DiaDePases[] {
   const huecos = leerHuecos(solicitados);
   if (typeof huecos === "string") return [];
-  const pases = cartelera.pases.filter((pase) => huecos.some((hueco) => cabeEnHueco(pase, hueco)));
-  return pasesDePelicula({ ...cartelera, pases }, peliculaId);
+  const pendientes = soloPendientes(cartelera, ahora);
+  const pases = pendientes.pases.filter((pase) => huecos.some((hueco) => cabeEnHueco(pase, hueco)));
+  return pasesDePelicula({ ...pendientes, pases }, peliculaId);
 }
 
 const INCORRECTA = "La solicitud no es correcta. Recarga la página y prueba de nuevo.";

@@ -1,8 +1,10 @@
 import { headers } from "next/headers";
 import { obtenerAlmacen } from "@/almacen/almacen";
 import { cargarCartelera, prepararGuardado, type CarteleraCargada } from "@/data/cartelera";
+import { ahoraEnMadrid } from "@/data/fechas";
 import { leerGuardado } from "@/data/guardado";
 import type { Cartelera } from "@/data/horarios";
+import { moverAlProximoFinDeSemana } from "@/planes/pendientes";
 import { leerAcceso, puedeVerReales, type Acceso } from "./acceso";
 
 /** De dónde salen los datos de la página. Se envía en cada petición para no mezclarlos. */
@@ -22,7 +24,7 @@ export async function carteleraDeLaPagina(): Promise<
   const { acceso, permitido } = await obtenerAcceso();
   const reales = permitido ? await cargarReales() : null;
   return {
-    ...(reales ?? cargarCartelera()),
+    ...(reales ?? cargarDemo()),
     acceso,
     origen: reales ? "real" : "demo",
     puedeCargar: permitido && obtenerAlmacen() !== null,
@@ -36,12 +38,18 @@ export async function carteleraDeLaPagina(): Promise<
  */
 export async function carteleraDe(origen: Origen): Promise<Cartelera | null> {
   // Llega del navegador: cualquier otro valor se trata como la demo.
-  if (origen !== "real") return cargarCartelera().cartelera;
+  if (origen !== "real") return cargarDemo().cartelera;
 
   if (!(await obtenerAcceso()).permitido) return null;
   const reales = await cargarReales();
   if (!reales) throw new Error("Ya no hay horarios reales.");
   return reales.cartelera;
+}
+
+/** Los horarios ficticios, siempre con fechas por venir. */
+function cargarDemo(): CarteleraCargada {
+  const demo = cargarCartelera();
+  return { ...demo, cartelera: moverAlProximoFinDeSemana(demo.cartelera, ahoraEnMadrid()) };
 }
 
 let ultima: { texto: string; cargada: CarteleraCargada } | undefined;

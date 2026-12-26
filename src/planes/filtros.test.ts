@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { DiaDePases, PeliculaVista } from "./cartelera-vista";
 import {
-  alternar, disponibilidad, escribirFiltros, fechasDe, filtrarDias, FILTROS_POR_DEFECTO, leerFiltros, validarFiltros, VERSIONES,
+  alternar, disponibilidad, escribirFiltros, fechasDe, filtrarDias, FILTROS_POR_DEFECTO, leerFiltros, opcionesDisponibles, validarFiltros, VERSIONES,
   type Filtros,
 } from "./filtros";
 
@@ -89,4 +89,15 @@ test("filtra los pases y quita los días y cines que quedan vacíos", () => {
   expect(filtrarDias(dias, soloDobladaEnNassica)).toEqual([
     { fecha: "2027-01-08", cines: [{ id: "nassica", nombre: "Nassica", pases: [pase("c", "DOBLADA")] }] },
   ]);
+});
+
+test("solo se ofrecen los idiomas y cines con pases, en su orden habitual", () => {
+  const pelicula = (version: "VOSE" | "DOBLADA", cineId: string) => ({
+    id: cineId, titulo: "", director: "", duracionMin: 1, proyecciones: [{ fecha: "2027-01-08", version, cineId }],
+  });
+  expect(opcionesDisponibles([pelicula("DOBLADA", "nassica"), pelicula("VOSE", "manoteras")])).toEqual({
+    versiones: ["VOSE", "DOBLADA"],
+    cines: ["manoteras", "nassica"],
+  });
+  expect(opcionesDisponibles([])).toEqual({ versiones: [], cines: [] });
 });

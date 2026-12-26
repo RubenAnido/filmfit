@@ -5,7 +5,7 @@ export const TEXTO_SIN_PLANES: Record<MotivoSinPlanes, string> = {
   solapados: "Hay huecos que se solapan. Ajusta sus horas.",
   "sin-huecos": "Añade al menos un hueco.",
   "sin-marcadas": "Marca al menos una película.",
-  "marcadas-sin-pases": "Las películas marcadas no tienen pases con tus filtros. Cámbialos o marca otras.",
+  "marcadas-sin-pases": "A las películas marcadas no les quedan pases con tus filtros. Cámbialos o marca otras.",
   "ningun-pase-en-huecos":
     "Ningún pase de las películas marcadas cabe en tus huecos. Prueba a ampliarlos o a marcar más películas.",
   "maximo-diario": "El máximo de películas por día es 0.",
@@ -19,7 +19,7 @@ export const TEXTO_SIN_PLANES: Record<MotivoSinPlanes, string> = {
 };
 
 export const TEXTO_FUERA: Record<ImprescindibleFuera["motivos"][number], string> = {
-  "sin-pases": "no tiene pases con tus filtros",
+  "sin-pases": "no le quedan pases con tus filtros",
   quitados: "has quitado los pases que cabían en tus huecos",
   "fuera-de-hueco": "ningún pase cabe en tus huecos",
   "sin-margen": "no da tiempo a verla junto a las demás",
@@ -30,3 +30,6 @@ export const TEXTO_FUERA: Record<ImprescindibleFuera["motivos"][number], string>
 };
 
 export const TEXTO_FIJADO_FILTRADO = "Hay un pase fijado que tus filtros excluyen. Suéltalo o cambia los filtros.";
+export const TEXTO_FIJADO_EMPEZADO = "Hay un pase fijado que ya ha empezado. Suéltalo.";
+
+export const TEXTO_HUECO_PASADO = "Hay un hueco que ya ha terminado. Cámbialo o quítalo.";
