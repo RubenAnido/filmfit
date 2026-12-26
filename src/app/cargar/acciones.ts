@@ -49,6 +49,20 @@ export async function cargarHorarios(formulario: FormData): Promise<ResultadoDeC
   return { ok: true, resumen: resumir(guardado, new Set(lectura.cartelera.pases.map(({ cineId }) => cineId))) };
 }
 
+/** Cambia si los visitantes ven los horarios reales o los ficticios. Devuelve el error, o null si ha ido bien. */
+export async function compartirHorarios(publico: boolean): Promise<string | null> {
+  if (!(await obtenerAcceso()).permitido) return "Tu sesión ha caducado. Recarga la página para volver a entrar.";
+  const almacen = obtenerAlmacen();
+  if (!almacen) return "La carga de horarios no está activada.";
+  const texto = await almacen.leer();
+  if (texto === null) return "Todavía no hay horarios reales. Cárgalos antes.";
+  const guardado = leerGuardado(texto);
+  if (!guardado) return "Los horarios guardados están dañados y no se han tocado.";
+  // Llega del navegador: solo se comparte con un sí expreso.
+  await almacen.guardar(escribirGuardado({ ...guardado, publico: publico === true }));
+  return null;
+}
+
 function fallo(...errores: string[]): ResultadoDeCarga {
   return { ok: false, errores };
 }

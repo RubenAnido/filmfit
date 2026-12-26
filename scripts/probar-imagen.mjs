@@ -20,7 +20,11 @@ while (!respuesta?.ok) {
 const html = await respuesta.text();
 console.log(`Primera página: ${Math.round(performance.now() - inicio)} ms desde que se empezó a pedir`);
 exigir(respuesta.status === 200, `la página responde ${respuesta.status}`);
-exigir(html.includes("Los datos son ficticios"), "la página no indica que los datos son ficticios");
+// En Azure, el propietario puede haber elegido que los visitantes vean los horarios reales.
+const enAzure = Boolean(process.env.ENTRADA_CLIENT_ID);
+const esDemo = html.includes("Los datos son ficticios");
+exigir(esDemo || (enAzure && html.includes("Horarios de Cinesa")), "la página no indica de dónde salen los datos");
+console.log(esDemo ? "Los visitantes ven la demo" : "Los visitantes ven los horarios reales, porque el propietario los comparte");
 exigir(/<meta name="robots" content="noindex/.test(html), "la página no pide a los buscadores que no la muestren");
 
 const hoja = html.match(/\/_next\/static\/[^"]+\.css/)?.[0];
@@ -35,10 +39,10 @@ const codigoDe = (nombre) => {
 };
 const pedirPlanes = codigoDe("pedirPlanes");
 
-const ids = [...new Set(html.match(/name="marca-[^"]+"/g))].map((nombre) => nombre.slice(12, -1));
+const ids = [...new Set(html.match(/name="marca-[^"]+"/g))].map((nombre) => nombre.slice(12, -1)).slice(0, 15);
 // La demo se mueve sola al próximo fin de semana: sus días se leen de la página.
 const dias = [...html.matchAll(/<option value="(\d{4}-\d{2}-\d{2})"/g)].map(([, dia]) => dia);
-exigir(dias.length >= 3, "la demo no tiene un fin de semana entero por delante");
+exigir(dias.length >= (esDemo ? 3 : 1), "no hay días por delante");
 const solicitud = {
   marcas: Object.fromEntries(ids.map((id, i) => [id, i < 4 ? "imprescindible" : "me-apetece"])),
   huecos: dias.slice(0, 3).map((fecha) => ({ fecha, inicio: "12:00", fin: "01:00" })),
@@ -52,16 +56,16 @@ const pedir = (origen, cabeceras) =>
 
 for (const vez of ["en frío", "de nuevo"]) {
   const antes = performance.now();
-  const planes = await pedir("demo");
+  const planes = await pedir(esDemo ? "demo" : "publico");
   const texto = await planes.text();
   const ms = Math.round(performance.now() - antes);
-  console.log(`Planes con ${ids.length} películas y tres días, ${vez}: ${ms} ms`);
+  console.log(`Planes con ${ids.length} películas y ${solicitud.huecos.length} días, ${vez}: ${ms} ms`);
   exigir(planes.ok && texto.includes('"ok":true'), `no se obtienen planes: ${planes.status} ${texto.slice(0, 300)}`);
   exigir(ms < LIMITE_MS, `los planes tardan más de ${LIMITE_MS} ms`);
 }
 
 // Solo en Azure: comprueba que «Entrar» lleva a GitHub. La autenticación puede tardar en activarse.
-if (process.env.ENTRADA_CLIENT_ID) {
+if (enAzure) {
   exigir(html.includes("/.auth/login/github"), "la página no ofrece entrar");
   const limite = performance.now() + 60_000;
   let destino = "";
@@ -87,6 +91,20 @@ for (const cabeceras of [{}, falsas]) {
   const texto = await (await pedir("real", cabeceras)).text();
   exigir(texto.includes('"sesionCaducada":true'), `se atienden los datos reales sin permiso: ${texto.slice(0, 300)}`);
 }
+if (esDemo) {
+  const texto = await (await pedir("publico", falsas)).text();
+  exigir(texto.includes("ya no están disponibles"), `se dan horarios que no se comparten: ${texto.slice(0, 300)}`);
+}
+// Ni decidir si se comparten.
+for (const cabeceras of [{}, falsas]) {
+  const opciones = {
+    method: "POST",
+    headers: { "Next-Action": codigoDe("compartirHorarios"), "Content-Type": "text/plain;charset=UTF-8", ...cabeceras },
+    body: JSON.stringify([!esDemo]), // Lo que ya hay: aunque se admitiera, no cambiaría nada.
+  };
+  const texto = await (await fetch(new URL("/cargar", url), opciones)).text();
+  exigir(texto.includes("Tu sesión ha caducado"), `se puede compartir sin permiso: ${texto.slice(0, 300)}`);
+}
 // Tampoco pueden cargar horarios. El fichero va vacío: aunque se admitiera, no cambiaría nada.
 for (const cabeceras of [{}, falsas]) {
   const cuerpo = new FormData(); // Formato con el que React envía un formulario.
@@ -97,9 +115,8 @@ for (const cabeceras of [{}, falsas]) {
   exigir(texto.includes('"sesionCaducada":true'), `se puede cargar sin permiso: ${texto.slice(0, 300)}`);
 }
 const suplantada = await (await fetch(url, { headers: falsas })).text();
-exigir(suplantada.includes("Los datos son ficticios"), "la página no se muestra a quien falsifica su identidad");
-exigir(!suplantada.includes("intruso"), "la página acepta una identidad falsificada");
-console.log("Sin permiso no se ven ni se cargan datos reales");
+exigir(!suplantada.includes("intruso") && !suplantada.includes("Cartelera real"), "la página acepta una identidad falsificada");
+console.log("Sin permiso no se ven, cargan ni comparten los datos del propietario");
 
 function exigir(condicion, mensaje) {
   if (condicion) return;

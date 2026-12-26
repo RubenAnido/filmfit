@@ -34,7 +34,7 @@ export function Sesion({ acceso, puedeCargar = false, volverA = "/" }: Props) {
     <p className="text-sm">
       {acceso.tipo === "propietario"
         ? `Has entrado${acceso.nombre && ` como ${acceso.nombre}`}.`
-        : `${acceso.nombre ? `La cuenta ${acceso.nombre}` : "Tu cuenta"} no tiene acceso a los horarios reales.`}{" "}
+        : `${acceso.nombre ? `La cuenta ${acceso.nombre}` : "Tu cuenta"} no es la del propietario.`}{" "}
       <a href={SALIR} className={ENLACE}>
         Salir
       </a>

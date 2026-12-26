@@ -30,6 +30,9 @@ export function TablaDePases({ dias, cargando, error, alElegir, actual }: Props)
       </p>
     );
   }
+  if (error === "retirados") {
+    return <p className="mt-2 text-sm">Estos horarios ya no están disponibles. Recarga la página.</p>;
+  }
   if (error) return <p className="mt-2 text-sm">No se han podido cargar los pases. Ciérralos y vuelve a abrirlos.</p>;
   if (!dias) return null;
 

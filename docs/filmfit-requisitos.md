@@ -94,7 +94,7 @@ FilmFit convierte una lista de películas y unos huecos libres en planes de cine
 - **Coste:** menos de 15 € al mes en Azure; alerta de presupuesto a 5 € *(S)*.
 - **Repositorios:** web y motor en público; extractor en privado. Sin secretos ni datos reales en el público.
 - **Entornos:** local para desarrollar; DEV y PRO en Azure. El pipeline despliega en DEV y promociona a PRO con aprobación. Local y DEV usan datos ficticios.
-- **Seguridad:** los datos reales y la carga se protegen en el servidor. No se despliegan datos reales sin inicio de sesión.
+- **Seguridad:** los datos reales y la carga se protegen en el servidor. Los visitantes ven datos ficticios, salvo que el propietario elija compartir los reales.
 - **Privacidad:** sin cuentas de visitantes ni analítica con cookies *(S)*. Revisar el RGPD antes de la fase B.
 - **Uso:** diseño para escritorio primero; la adaptación al móvil, después.
 - **Rendimiento:** planes en menos de 5 s con la aplicación activa *(S)*; se admite arranque en frío.
@@ -163,8 +163,10 @@ FilmFit convierte una lista de películas y unos huecos libres en planes de cine
 
 **HU04. Entrar con mi cuenta**
 - Sin entrar se ve la demo completa, con datos ficticios.
-- Solo mi cuenta de GitHub, reconocida por su número, da acceso a los horarios reales. El permiso se comprueba en el servidor en cada petición.
-- Con otra cuenta se ve la demo y un aviso de que no tiene acceso.
+- Como propietario puedo elegir que los visitantes vean mis horarios reales, con su origen y su fecha. Empieza desactivado, se aplica al momento y se conserva al cargar otros.
+- Si los comparto pero han caducado o no se pueden leer, los visitantes ven la demo.
+- Solo mi cuenta de GitHub, reconocida por su número, permite gestionar los horarios reales. El permiso se comprueba en el servidor en cada petición.
+- Con otra cuenta se ve lo mismo que un visitante y un aviso de que no es la del propietario.
 - Si la sesión caduca, se pide volver a entrar; nunca se mezclan datos reales y ficticios.
 - Si no hay horarios reales cargados, veo la demo y un aviso.
 - Sin la configuración del inicio de sesión, nadie accede a los datos reales, salvo en local con `npm run dev`.
