@@ -84,30 +84,31 @@ interface PropsDeFranja {
 function UnaFranja({ nombre, franja, otras, dias, ahora, cambiar, quitar }: PropsDeFranja) {
   return (
     <li className="rounded border border-current/30 p-3">
-      <div className="flex items-center justify-between gap-3">
-        <select
-          aria-label={`Día de la ${nombre}`}
-          className={`${CAMPO} min-w-0`}
-          value={franja.fecha}
-          onChange={(e) => cambiar(cambiarDia(franja, e.target.value, otras, ahora))}
-        >
-          {dias.map((dia) => (
-            <option key={dia} value={dia}>
-              {fechaLarga(dia)}
-            </option>
-          ))}
-        </select>
+      <select
+        aria-label={`Día de la ${nombre}`}
+        className={`${CAMPO} max-w-full`}
+        value={franja.fecha}
+        onChange={(e) => cambiar(cambiarDia(franja, e.target.value, otras, ahora))}
+      >
+        {dias.map((dia) => (
+          <option key={dia} value={dia}>
+            {fechaLarga(dia)}
+          </option>
+        ))}
+      </select>
+
+      {/* «Quitar» va aquí y no junto al día: con las fechas más largas no cabría. */}
+      <div className="mt-2 flex min-h-8 items-center justify-between gap-2">
+        <p className="font-medium tabular-nums">
+          {textoHora(franja.desde)} – {textoHora(franja.hasta)}
+          {esDeMadrugada(franja.hasta) && <span className="text-sm font-normal opacity-70"> del día siguiente</span>}
+        </p>
         {quitar && (
-          <button type="button" className={BOTON} aria-label={`Quitar la ${nombre}`} onClick={quitar}>
+          <button type="button" className={`${BOTON} text-sm`} aria-label={`Quitar la ${nombre}`} onClick={quitar}>
             Quitar
           </button>
         )}
       </div>
-
-      <p className="mt-2 font-medium tabular-nums">
-        {textoHora(franja.desde)} – {textoHora(franja.hasta)}
-        {esDeMadrugada(franja.hasta) && <span className="text-sm font-normal opacity-70"> del día siguiente</span>}
-      </p>
 
       {/* Dos controles nativos superpuestos: así funcionan el teclado, el móvil y los lectores de pantalla. */}
       <div className="relative mt-1 h-7">

@@ -129,7 +129,7 @@ FilmFit convierte una lista de películas y unos ratos libres en planes de cine 
 - Cada película aparece una sola vez, aunque tenga varios pases o cines.
 - Puedo marcarla, cambiar la marca o quitarla pulsando otra vez.
 - Se ven en una cuadrícula. Al marcar alguna, las demás se atenúan. Los pases se abren en una ventana.
-- Cada una muestra su cartel de TMDB o, si no tiene, una portada de color con el título.
+- Cada una muestra su cartel de TMDB o, si no tiene, una portada de color. Sobre la parte inferior van el título, el país, la duración y las versiones.
 - La lista se conserva al cerrar y volver a abrir.
 
 **HU05. Filtrar**
