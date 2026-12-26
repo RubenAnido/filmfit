@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { obtenerAcceso } from "@/acceso/cartelera-permitida";
+import { obtenerAcceso, sonPublicos } from "@/acceso/cartelera-permitida";
 import { obtenerAlmacen } from "@/almacen/almacen";
 import { Sesion } from "../sesion";
 import { Formulario } from "./formulario";
+import { QueVenLosVisitantes } from "./que-ven-los-visitantes";
 
 export const metadata: Metadata = { title: "Cargar horarios - FilmFit" };
 
@@ -32,7 +33,10 @@ async function Contenido() {
       {!permitido ? (
         <p className="mt-8">Solo el propietario puede cargar horarios.</p>
       ) : obtenerAlmacen() ? (
-        <Formulario />
+        <>
+          <Formulario />
+          <QueVenLosVisitantes publico={await sonPublicos()} />
+        </>
       ) : (
         <p className="mt-8">La carga de horarios no está activada.</p>
       )}

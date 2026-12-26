@@ -23,7 +23,8 @@ export default function Home() {
 }
 
 async function Contenido() {
-  const { cartelera: completa, datosReales, atrasados, huella, usaTmdb, acceso, origen, puedeCargar } = await carteleraDeLaPagina();
+  const { cartelera: completa, datosReales, atrasados, huella, usaTmdb, acceso, origen, puedeCargar, publico } =
+    await carteleraDeLaPagina();
   const ahora = ahoraEnMadrid();
   const cartelera = soloPendientes(completa, ahora);
   const inicios = cartelera.pases.map((pase) => pase.inicio);
@@ -31,10 +32,13 @@ async function Contenido() {
   return (
     <>
       <p className="opacity-80">
-        {datosReales
-          ? `Cartelera real, recogida el ${fechaYHora(datosReales)}.`
-          : "Los datos son ficticios."}
+        {!datosReales
+          ? "Los datos son ficticios."
+          : origen === "publico"
+            ? `Horarios de Cinesa recogidos el ${fechaYHora(datosReales)}. Pueden haber cambiado: compruébalos antes de ir.`
+            : `Cartelera real, recogida el ${fechaYHora(datosReales)}.`}
         {atrasados.map(({ cine, recogido }) => ` ${cine} no se ha actualizado desde el ${fechaYHora(recogido)}.`)}
+        {origen === "real" && publico && " Los visitantes también la ven."}
         {!datosReales && acceso.tipo === "propietario" && " Todavía no hay horarios reales cargados."}
       </p>
       <Sesion acceso={acceso} puedeCargar={puedeCargar} />

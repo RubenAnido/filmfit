@@ -14,6 +14,8 @@ export interface Guardado {
   /** Cuándo se recogieron los horarios de cada cine que tiene datos. */
   recogidos: Readonly<Record<string, Date>>;
   cargado: Date;
+  /** Si los visitantes ven estos horarios en lugar de los ficticios. */
+  publico: boolean;
 }
 
 /** Resultado de una carga, listo para mostrar. */
@@ -37,10 +39,11 @@ export interface ResumenDeCarga {
 /** Permite cambiar el formato en el futuro sin interpretar mal lo guardado. */
 const VERSION = 1;
 
-export function escribirGuardado({ cartelera, idiomas, recogidos, cargado }: Guardado): string {
+export function escribirGuardado({ cartelera, idiomas, recogidos, cargado, publico }: Guardado): string {
   const documento = {
     version: VERSION,
     cargado: cargado.toISOString(),
+    publico,
     recogidos: Object.fromEntries(Object.entries(recogidos).map(([cine, fecha]) => [cine, fecha.toISOString()])),
     horarios: escribirHorarios(cartelera),
     idiomas: escribirIdiomas(idiomas),
@@ -62,7 +65,8 @@ export function leerGuardado(texto: string): Guardado | null {
     if (!lectura.ok || !idiomas) return null;
     if (lectura.cartelera.pases.some(({ cineId }) => !recogidos[cineId])) return null;
     if ([cargado, ...Object.values(recogidos)].some((fecha) => Number.isNaN(fecha.getTime()))) return null;
-    return { cartelera: lectura.cartelera, idiomas, recogidos, cargado };
+    // Lo guardado antes de existir esta opción no la tiene: solo es público si se dijo expresamente.
+    return { cartelera: lectura.cartelera, idiomas, recogidos, cargado, publico: datos.publico === true };
   } catch {
     return null;
   }
@@ -95,6 +99,7 @@ export function combinar(
       ...Object.fromEntries([...traidos].map((cine) => [cine, nueva.recogido])),
     },
     cargado: ahora,
+    publico: anterior?.publico ?? false,
   };
 }
 

@@ -75,8 +75,8 @@ test.each([
   expect(await planes("demo", "D1")).toMatchObject({ ok: true });
 
   expect(await planes("real", "R1")).toEqual({ ok: false, mensaje: "Tu sesión ha caducado.", sesionCaducada: true });
-  expect(await pedirPases("real", "R1")).toBeNull();
-  expect(await pedirAlternativas("real", "R1", HUECOS)).toBeNull();
+  expect(await pedirPases("real", "R1")).toBe("sesion-caducada");
+  expect(await pedirAlternativas("real", "R1", HUECOS)).toBe("sesion-caducada");
 });
 
 test("una página abierta como visitante sigue con la demo aunque se entre en otra pestaña", async () => {
