@@ -20,7 +20,7 @@ function cartelera(...lineas: string[]) {
 }
 
 const FARO = "manoteras,2027-01-08,18:00,F1,El faro,,,120,VOSE,";
-const TREN = "nassica,2027-01-09,00:30,F2,El tren,,,90,CASTELLANO,";
+const TREN = "nassica,2027-01-09,00:30,F2,El tren,,,90,,";
 const viernes = { fecha: "2027-01-08", inicio: "17:00", fin: "03:00" };
 
 test("prepara el plan para mostrarlo, con la madrugada en el día del hueco", () => {
@@ -127,12 +127,12 @@ describe("filtros", () => {
   };
 
   test("sin indicarlos, no se proponen pases doblados", () => {
-    expect(pases({})).toEqual(["18:00 VOSE", "00:30 CASTELLANO"]);
+    expect(pases({})).toEqual(["18:00 VOSE", "00:30 SIN_MARCA"]);
   });
 
   test("solo se proponen pases del idioma y el cine elegidos", () => {
     expect(pases({ filtros: { versiones: ["DOBLADA"], cines } })).toEqual(["19:00 DOBLADA"]);
-    expect(pases({ filtros: { versiones: ["VOSE", "CASTELLANO"], cines: ["nassica"] } })).toEqual(["00:30 CASTELLANO"]);
+    expect(pases({ filtros: { versiones: ["VOSE", "SIN_MARCA"], cines: ["nassica"] } })).toEqual(["00:30 SIN_MARCA"]);
   });
 
   test("una imprescindible sin pases por los filtros queda fuera, con el motivo", () => {

@@ -15,6 +15,8 @@ export interface PeliculaVista {
   titulo: string;
   director: string;
   duracionMin: number;
+  /** Países de origen, o vacío si no se conocen. */
+  paises: string;
   /** Parte final de la dirección de su cartel en TMDB, o null si no tiene. */
   cartel: string | null;
   /** Combinaciones distintas de fecha, versión y cine: lo justo para filtrar la lista en el navegador. */
@@ -31,7 +33,7 @@ export interface DiaDePases {
 /** Películas por orden alfabético, cada una una sola vez. */
 export function resumirPeliculas(
   { peliculas, pases }: Cartelera,
-  carteles: Readonly<Record<string, string>> = {},
+  { carteles = {}, paises = {} }: Partial<Record<"carteles" | "paises", Readonly<Record<string, string>>>> = {},
 ): PeliculaVista[] {
   const porPelicula = new Map<string, PaseDeCartelera[]>();
   for (const pase of pases) {
@@ -48,6 +50,7 @@ export function resumirPeliculas(
         director,
         // Una proyección especial puede durar algún minuto más: se muestra la mayor.
         duracionMin: Math.max(0, ...suyos.map((pase) => pase.duracion)),
+        paises: paises[id] ?? "",
         cartel: carteles[id] ?? null,
         proyecciones: [
           ...new Map(

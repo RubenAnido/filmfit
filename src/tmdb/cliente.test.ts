@@ -30,10 +30,10 @@ test("la clave corta va como parámetro", async () => {
 test("de la ficha solo toma a quien dirige", async () => {
   const crew = [{ job: "Producer", name: "P" }, { job: "Director", name: "D1" }, { job: "Director", name: "D2" }];
   const pedir = falso(
-    json({ title: "T", original_title: "O", original_language: "en", release_date: "2026-01-02", poster_path: "/aB-1.jpg", credits: { crew } }),
+    json({ title: "T", original_title: "O", original_language: "en", origin_country: ["US", "mal"], production_countries: [{ iso_3166_1: "ES" }], release_date: "2026-01-02", poster_path: "/aB-1.jpg", credits: { crew } }),
   );
   expect(await crearCliente(LARGA, pedir).ficha(7)).toEqual({
-    id: 7, titulo: "T", tituloOriginal: "O", idioma: "en", estreno: "2026-01-02", directores: ["D1", "D2"], cartel: "/aB-1.jpg",
+    id: 7, titulo: "T", tituloOriginal: "O", idioma: "en", paises: ["US"], estreno: "2026-01-02", directores: ["D1", "D2"], cartel: "/aB-1.jpg",
   });
 });
 

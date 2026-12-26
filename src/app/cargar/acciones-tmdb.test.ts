@@ -10,7 +10,7 @@ let recibidas = new Headers();
 vi.mock("next/headers", () => ({ headers: async () => recibidas }));
 
 const CABECERA = "cine_id,fecha,hora,pelicula_id,titulo,director,fecha_estreno_es,duracion_min,version,formato";
-const linea = (id: string, titulo: string) => `nassica,2027-01-08,18:00,${id},${titulo},Ana,,120,CASTELLANO,`;
+const linea = (id: string, titulo: string) => `nassica,2027-01-08,18:00,${id},${titulo},Ana,,120,,`;
 const CLAVE = "clave.larga.inventada";
 let almacen: string;
 /** Se ejecuta en cada petición a TMDB. */
@@ -26,7 +26,7 @@ const pedir = vi.fn(async (direccion: string | URL | Request) => {
   const id = Number(url.pathname.split("/").at(-1));
   if (id > 2) return new Response("", { status: 404 });
   const crew = [{ job: "Director", name: id === 1 ? "Ana" : "Otra" }];
-  return Response.json({ title: id === 1 ? "Faro" : "Tren", original_language: "en", poster_path: "/x.jpg", credits: { crew } });
+  return Response.json({ title: id === 1 ? "Faro" : "Tren", original_language: "en", origin_country: ["US"], poster_path: "/x.jpg", credits: { crew } });
 });
 
 const cargar = () => {
@@ -63,14 +63,14 @@ test("busca, guarda lo seguro y deja elegir lo dudoso; al volver a cargar se con
     fichas: [{ id: "F1", estado: "con-ficha", pendiente: false }, { id: "F2", estado: "dudosa", pendiente: false }],
     candidatas: { F2: [{ id: 2, directores: ["Otra"] }] },
   });
-  expect(await versiones()).toEqual(["DOBLADA", "CASTELLANO"]);
+  expect(await versiones()).toEqual(["DOBLADA", "SIN_MARCA"]);
 
   expect(await elegirFicha("F2", 2)).toMatchObject({ ok: true, fichas: [{}, { estado: "con-ficha", tmdbId: 2 }] });
   expect(await versiones()).toEqual(["DOBLADA", "DOBLADA"]);
   expect(await cargar()).toMatchObject({ ok: true, fichas: [{ pendiente: false }, { pendiente: false, tmdbId: 2 }] });
 
   expect(await elegirFicha("F1", null)).toMatchObject({ ok: true, fichas: [{ estado: "resuelta", tmdbId: null }, {}] });
-  expect(await versiones()).toEqual(["CASTELLANO", "DOBLADA"]);
+  expect(await versiones()).toEqual(["SIN_MARCA", "DOBLADA"]);
   expect(await pedirCandidatas("F1")).toMatchObject({ ok: true, candidatas: [{ id: 1 }] });
 });
 

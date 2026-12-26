@@ -8,26 +8,27 @@ const lectura = leerHorarios(
   [
     "cine_id,fecha,hora,pelicula_id,titulo,director,fecha_estreno_es,duracion_min,version,formato",
     linea("nassica", "09", "00:15", "F1", "Zorro", "150,VOSE,IMAX+3D"),
-    linea("nassica", "08", "20:00", "F1", "Zorro", "151,CASTELLANO,estandar"),
+    linea("nassica", "08", "20:00", "F1", "Zorro", "151,,estandar"),
     linea("manoteras", "08", "22:00", "F1", "Zorro", "150,VOSE,"),
     linea("manoteras", "08", "18:00", "F1", "Zorro", "150,VOSE,estandar"),
-    linea("parquesur", "08", "18:00", "F2", "Ámbar", "90,CASTELLANO,estandar"),
-    linea("parquesur", "08", "18:00", "F3", "Barco", "90,CASTELLANO,estandar"),
+    linea("parquesur", "08", "18:00", "F2", "Ámbar", "90,,estandar"),
+    linea("parquesur", "08", "18:00", "F3", "Barco", "90,,estandar"),
   ].join("\n"),
 );
 if (!lectura.ok) throw new Error(JSON.stringify(lectura.errores));
 const { cartelera } = lectura;
 
 test("resume cada película una vez, por orden alfabético y sin que influyan las tildes", () => {
-  const resumen = resumirPeliculas(cartelera, { [cartelera.peliculas.find((p) => p.titulo === "Zorro")!.id]: "/z.jpg" });
+  const resumen = resumirPeliculas(cartelera, { carteles: { F1: "/z.jpg" }, paises: { F1: "Italia" } });
   expect(resumen.map((p) => p.titulo)).toEqual(["Ámbar", "Barco", "Zorro"]);
-  expect(resumen[0]!.cartel).toBeNull();
+  expect(resumen[0]).toMatchObject({ cartel: null, paises: "" });
   expect(resumen[2]).toEqual({
     id: "F1", titulo: "Zorro", director: "Ana", duracionMin: 151,
+    paises: "Italia",
     cartel: "/z.jpg",
     proyecciones: [
       { fecha: "2027-01-09", version: "VOSE", cineId: "nassica" },
-      { fecha: "2027-01-08", version: "CASTELLANO", cineId: "nassica" },
+      { fecha: "2027-01-08", version: "SIN_MARCA", cineId: "nassica" },
       // Dos pases ese día, una sola combinación.
       { fecha: "2027-01-08", version: "VOSE", cineId: "manoteras" },
     ],

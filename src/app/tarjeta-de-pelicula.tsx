@@ -3,6 +3,7 @@ import type { Marca } from "@/engine/tipos";
 import type { PeliculaVista } from "@/planes/cartelera-vista";
 import { disponibilidad, filtrarDias, type Filtros } from "@/planes/filtros";
 import { formatearDuracion } from "@/planes/linea-de-tiempo";
+import { etiquetaDeVersion } from "@/planes/versiones";
 import { pedirPases } from "./acciones";
 import { Cartel } from "./cartel";
 import { Portada } from "./portada";
@@ -31,8 +32,15 @@ interface Props {
 }
 
 export function TarjetaDePelicula({ origen, pelicula, filtros, fecha, marca, atenuada, limiteAlcanzado, marcar }: Props) {
-  const { id, titulo, director, duracionMin, cartel } = pelicula;
+  const { id, titulo, director, duracionMin, paises, cartel } = pelicula;
   const { versiones, cines } = disponibilidad(pelicula, filtros, fecha);
+  // Lo que no se sabe no se añade.
+  const datos = [
+    paises,
+    formatearDuracion(duracionMin),
+    LISTA.format(versiones.map(etiquetaDeVersion).filter(Boolean)),
+    cines > 0 && (cines === 1 ? "1 cine" : `${cines} cines`),
+  ].filter(Boolean);
   // Si es por el día, los planes sí pueden incluirla: conviene no confundir los dos casos.
   const otrosDias = cines === 0 && disponibilidad(pelicula, filtros, null).cines > 0;
   const pases = usePasesAlAbrir(() => pedirPases(origen, id));
@@ -57,10 +65,7 @@ export function TarjetaDePelicula({ origen, pelicula, filtros, fecha, marca, ate
 
       <h3 className="mt-2 leading-snug font-medium">{titulo}</h3>
       <p className="mt-0.5 text-sm">
-        <span className="opacity-70">
-          {formatearDuracion(duracionMin)}
-          {cines > 0 && ` · ${LISTA.format(versiones)} · ${cines === 1 ? "1 cine" : `${cines} cines`}`}
-        </span>
+        <span className="opacity-70">{datos.join(" · ")}</span>
       </p>
       <p className="mt-0.5 mb-2 text-sm">
         {cines === 0 ? (
@@ -100,6 +105,7 @@ export function TarjetaDePelicula({ origen, pelicula, filtros, fecha, marca, ate
         <Ventana titulo={titulo} cerrar={pases.alternar}>
           <p className="text-sm opacity-70">
             {director && `${director} · `}
+            {paises && `${paises} · `}
             {formatearDuracion(duracionMin)} · Pases que cumplen tus filtros
           </p>
           <div aria-live="polite">

@@ -8,7 +8,7 @@ export function AvisoTmdb() {
       <Image src={logoTmdb} alt="TMDB" className="h-3 w-auto" />
       {/* El aviso va en inglés porque es el texto que exigen sus condiciones. */}
       <p className="opacity-70">
-        Los carteles y el idioma original de las películas proceden de TMDB.{" "}
+        Los carteles, el país y el idioma original de las películas proceden de TMDB.{" "}
         <span lang="en">
           This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
         </span>

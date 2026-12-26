@@ -1,5 +1,6 @@
 import { esperas, horasDelEje, situar } from "@/planes/linea-de-tiempo";
 import type { DiaVista, Tramo } from "@/planes/tipos";
+import { etiquetaDeVersion } from "@/planes/versiones";
 
 /**
  * Ancho mínimo por hora. En escritorio, junto al menú, cabe un día de 11:00 a 01:00; en pantallas estrechas
@@ -42,14 +43,14 @@ export function LineaDeTiempo({ dia, eje }: { dia: DiaVista; eje: Tramo }) {
                 key={pase.id}
                 className="absolute inset-y-1 overflow-hidden rounded bg-sky-800 px-1.5 py-1 text-xs leading-snug text-white"
                 style={situar(pase.tramo, eje)}
-                title={`${pase.titulo}, ${pase.inicio}–${pase.fin}, ${pase.cine}, ${pase.version}`}
+                title={[pase.titulo, `${pase.inicio}–${pase.fin}`, pase.cine, etiquetaDeVersion(pase.version)].filter(Boolean).join(", ")}
               >
                 <span className="line-clamp-2 text-sm leading-tight font-medium">{pase.titulo}</span>
                 <span className="block truncate tabular-nums">
                   {pase.inicio}–{pase.fin}
                 </span>
                 <span className="block truncate">{pase.cine}</span>
-                <span className="block truncate">{pase.version}</span>
+                <span className="block truncate">{etiquetaDeVersion(pase.version)}</span>
               </li>
             ))}
           </ol>

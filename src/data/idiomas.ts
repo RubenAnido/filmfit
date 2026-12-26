@@ -1,6 +1,6 @@
-import type { Cartelera } from "./horarios";
+import type { Cartelera, Pelicula, Version } from "./horarios";
 
-/** Idioma original y cartel de una película, y de dónde salen. */
+/** Idioma original, país y cartel de una película, y de dónde salen. */
 export interface IdiomaGuardado {
   /** Título en la cartelera: si cambia, se vuelve a consultar. */
   titulo: string;
@@ -8,6 +8,8 @@ export interface IdiomaGuardado {
   idioma: string | null;
   /** Número de la película en TMDB; null si no la hay o si el idioma se indicó a mano. */
   tmdbId: number | null;
+  /** Códigos de los países de origen ("ES", "US"…); vacío si no se conocen. Falta en lo guardado antes de usarlos. */
+  paises?: string[];
   /** Parte final de la dirección del cartel en TMDB; null si no tiene. Falta en lo guardado antes de usarlos. */
   cartel?: string | null;
   /** Elegido por el usuario: la búsqueda automática no lo cambia. */
@@ -41,22 +43,47 @@ export function escribirIdiomas(peliculas: Idiomas): string {
   return `${JSON.stringify({ version: VERSION, peliculas }, null, 2)}\n`;
 }
 
-/** Cambia los pases en CASTELLANO a ESPAÑOLA o DOBLADA cuando se conoce el idioma original de la película. */
-export function distinguirDobladas({ peliculas, pases }: Cartelera, idiomas: Idiomas): Cartelera {
-  const conocidos = new Map<string, string>();
-  for (const { id, titulo } of peliculas) {
-    const guardado = Object.hasOwn(idiomas, id) ? idiomas[id] : undefined;
-    // Con otro título, lo guardado podría ser de otra película.
-    if (guardado?.idioma && guardado.titulo === titulo) conocidos.set(id, guardado.idioma);
-  }
+/** Lo que se sabe de una película. Con otro título no vale: lo guardado podría ser de otra. */
+export function guardadoDe({ id, titulo }: Pick<Pelicula, "id" | "titulo">, idiomas: Idiomas): IdiomaGuardado | undefined {
+  const guardado = Object.hasOwn(idiomas, id) ? idiomas[id] : undefined;
+  return guardado?.titulo === titulo ? guardado : undefined;
+}
+
+/** Decide qué son los pases sin marca cuando se conoce el origen de la película. */
+export function identificarVersiones({ peliculas, pases }: Cartelera, idiomas: Idiomas): Cartelera {
+  const sinMarca = new Map(peliculas.map((pelicula) => [pelicula.id, versionSinMarca(guardadoDe(pelicula, idiomas))]));
   return {
     peliculas,
-    pases: pases.map((pase) => {
-      const idioma = conocidos.get(pase.peliculaId);
-      if (pase.version !== "CASTELLANO" || !idioma) return pase;
-      return { ...pase, version: idioma === "es" ? "ESPAÑOLA" : "DOBLADA" };
-    }),
+    pases: pases.map((pase) =>
+      pase.version === "SIN_MARCA" ? { ...pase, version: sinMarca.get(pase.peliculaId) ?? "SIN_MARCA" } : pase,
+    ),
   };
+}
+
+/** Los del cine español. */
+const LENGUAS_DE_ESPAÑA = ["es", "ca", "eu", "gl"];
+
+/** El país dice si es española; el idioma, si una extranjera está doblada. */
+function versionSinMarca(guardado: IdiomaGuardado | undefined): Version {
+  const { idioma, paises = [] } = guardado ?? {};
+  if (paises.includes("ES")) return "ESPAÑOLA";
+  if (!idioma) return "SIN_MARCA";
+  // Sin país solo se puede asegurar que está doblada si su idioma no es ninguno de los de aquí.
+  if (paises.length === 0) return LENGUAS_DE_ESPAÑA.includes(idioma) ? "SIN_MARCA" : "DOBLADA";
+  return idioma === "es" ? "EN_ESPAÑOL" : "DOBLADA";
+}
+
+const NOMBRES_DE_PAISES = new Intl.DisplayNames("es", { type: "region", fallback: "none" });
+const LISTA = new Intl.ListFormat("es", { type: "conjunction" });
+
+/** "Estados Unidos y Canadá"; vacío si no se conoce ninguno. */
+export function nombrarPaises(paises: readonly string[]): string {
+  // TMDB usa códigos propios para algunos países desaparecidos: no tienen nombre y se omiten.
+  return LISTA.format(paises.flatMap((codigo) => NOMBRES_DE_PAISES.of(codigo) ?? []));
+}
+
+export function esCodigoDePais(valor: unknown): valor is string {
+  return typeof valor === "string" && /^[A-Z]{2}$/.test(valor);
 }
 
 export function esCodigoDeIdioma(texto: string): boolean {
@@ -74,6 +101,7 @@ function esGuardado(valor: unknown): valor is IdiomaGuardado {
     typeof valor.titulo === "string" &&
     (valor.idioma === null || (typeof valor.idioma === "string" && esCodigoDeIdioma(valor.idioma))) &&
     (valor.tmdbId === null || Number.isInteger(valor.tmdbId)) &&
+    (valor.paises === undefined || (Array.isArray(valor.paises) && valor.paises.every(esCodigoDePais))) &&
     (valor.cartel === undefined || valor.cartel === null || esCartel(valor.cartel)) &&
     typeof valor.manual === "boolean" &&
     typeof valor.consultado === "string"

@@ -1,4 +1,5 @@
 import type { DiaDePases } from "@/planes/cartelera-vista";
+import { etiquetaDeVersion } from "@/planes/versiones";
 import { fechaLarga } from "./estilos";
 import { VolverAEntrar } from "./sesion";
 import type { ErrorDePases } from "./use-pases-al-abrir";
@@ -52,8 +53,7 @@ export function TablaDePases({ dias, cargando, error, alElegir, actual }: Props)
                         <>
                           <span className="font-medium tabular-nums">{pase.hora}</span>{" "}
                           <span className="opacity-70">
-                            {pase.version}
-                            {pase.formato && ` ${pase.formato}`}
+                            {[etiquetaDeVersion(pase.version), pase.formato].filter(Boolean).join(" ")}
                           </span>
                         </>
                       );

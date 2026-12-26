@@ -70,8 +70,8 @@ test("una película repetida en la carga anterior usa los datos nuevos", () => {
 });
 
 test("los idiomas conocidos se conservan aunque no se vuelvan a cargar", () => {
-  const lineas = ["F1", "F2"].map((id) => linea("nassica", "18:00", id, id, "CASTELLANO"));
-  const antes = cargar(null, lineas, AYER, { F1: idioma("F1", "es") });
+  const lineas = ["F1", "F2"].map((id) => linea("nassica", "18:00", id, id, ""));
+  const antes = cargar(null, lineas, AYER, { F1: { ...idioma("F1", "es"), paises: ["ES"] } });
   const ahora = cargar(antes, lineas, HOY, { F2: idioma("F2", "en") });
   expect(prepararGuardado(ahora).cartelera.pases.map(({ version }) => version)).toEqual(["ESPAÑOLA", "DOBLADA"]);
 });
@@ -86,6 +86,15 @@ test("un documento dañado o de otra versión no se interpreta", () => {
   const casos = [{ version: 2 }, { horarios: "x" }, { horarios: undefined }, { idiomas: "{" }, { recogidos: {} }, { recogidos: { nassica: "ayer" } }, { cargado: "x" }];
   for (const cambio of casos) expect(leerGuardado(JSON.stringify({ ...bueno, ...cambio }))).toBeNull();
   for (const texto of ["", "null", "{", "[]"]) expect(leerGuardado(texto)).toBeNull();
+});
+
+test("cada película lleva sus países con nombre, salvo que no se conozcan", () => {
+  const con = (titulo: string, paises?: string[]) => ({ ...idioma(titulo, "en"), paises });
+  const lineas = ["F1", "F2", "F3", "F4", "F5"].map((id) => linea("nassica", "18:00", id));
+  const idiomas = { F1: con("F1", ["US", "CA"]), F2: con("Otra", ["US"]), F3: con("F3", []), F4: con("F4"), F5: con("F5", ["XG"]) };
+  const guardado = cargar(null, lineas, HOY, idiomas);
+  expect(prepararGuardado(guardado).paises).toEqual({ F1: "Estados Unidos y Canadá" });
+  expect(leerGuardado(escribirGuardado(guardado))!.idiomas.F1!.paises).toEqual(["US", "CA"]);
 });
 
 test("cada película lleva su cartel, salvo que haya cambiado de título", () => {

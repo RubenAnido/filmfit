@@ -11,7 +11,7 @@ let recibidas = new Headers();
 vi.mock("next/headers", () => ({ headers: async () => recibidas }));
 
 const CABECERA = "cine_id,fecha,hora,pelicula_id,titulo,director,fecha_estreno_es,duracion_min,version,formato";
-const CSV = `${CABECERA}\nnassica,2027-01-08,18:00,R1,Película,,,120,CASTELLANO,\n`;
+const CSV = `${CABECERA}\nnassica,2027-01-08,18:00,R1,Película,,,120,,\n`;
 let almacen: string;
 
 function formulario(horarios: BlobPart | null, recogido = "1700000000000") {

@@ -8,9 +8,9 @@ const HOY = "2027-01-10";
 const pelicula = (id: string, titulo: string) => ({ id, titulo, director: "Ana Ejemplo", fechaEstreno: "" });
 const FARO = pelicula("F1", "El faro");
 const guardado = (cambios: Partial<IdiomaGuardado> = {}): IdiomaGuardado => ({
-  titulo: "El faro", idioma: "es", tmdbId: 1, cartel: "/a.jpg", manual: false, consultado: "2027-01-01", ...cambios,
+  titulo: "El faro", idioma: "es", tmdbId: 1, paises: ["US"], cartel: "/a.jpg", manual: false, consultado: "2027-01-01", ...cambios,
 });
-const SIN_FICHA = { idioma: null, tmdbId: null, cartel: null };
+const SIN_FICHA = { idioma: null, tmdbId: null, paises: [], cartel: null };
 
 function cliente(fichas: FichaTmdb[]) {
   return {
@@ -19,7 +19,7 @@ function cliente(fichas: FichaTmdb[]) {
   };
 }
 const ficha = (id: number, titulo: string, director = "Ana Ejemplo", idioma = "en"): FichaTmdb => ({
-  id, titulo, tituloOriginal: titulo, idioma, estreno: "", directores: [director], cartel: "/a.jpg",
+  id, titulo, tituloOriginal: titulo, idioma, paises: ["US"], estreno: "", directores: [director], cartel: "/a.jpg",
 });
 
 describe("qué se consulta", () => {
@@ -32,6 +32,8 @@ describe("qué se consulta", () => {
     ["con fecha dañada", guardado({ consultado: "ayer" }), true],
     ["con otro título", guardado({ titulo: "Otra" }), true],
     ["de antes de guardar los carteles", guardado({ cartel: undefined }), true],
+    ["de antes de guardar los países", guardado({ paises: undefined }), true],
+    ["sin país en TMDB", guardado({ paises: [] }), false],
     ["elegida a mano y caducada", guardado({ manual: true, consultado: "2026-01-01" }), true],
     ["idioma escrito a mano, aunque sea antiguo", guardado({ manual: true, tmdbId: null, consultado: "2020-01-01" }), false],
     ["descartada a mano", guardado({ ...SIN_FICHA, manual: true, consultado: "2020-01-01" }), false],
@@ -41,7 +43,7 @@ describe("qué se consulta", () => {
 });
 
 describe("consultar", () => {
-  test("con una coincidencia segura guarda el idioma y el cartel", async () => {
+  test("con una coincidencia segura guarda el idioma, los países y el cartel", async () => {
     const r = await consultar(FARO, undefined, cliente([ficha(1, "El faro")]), HOY);
     expect(r).toEqual({ guardado: guardado({ idioma: "en", consultado: HOY }), candidatas: [] });
   });
