@@ -41,7 +41,7 @@ export function ListaDePlanes({ planes, control }: { planes: PlanVista[]; contro
             ))}
             {plan.imprescindiblesFuera.length > 0 && (
               <div className="mt-3 border-t border-current/15 pt-3 text-sm">
-                <p className="font-medium">Imprescindibles que quedan fuera</p>
+                <p className="font-medium">Marcadas «Sí o sí» que quedan fuera</p>
                 <ul className="mt-1 list-disc pl-5">
                   {plan.imprescindiblesFuera.map(({ titulo, motivo }) => (
                     <li key={titulo}>

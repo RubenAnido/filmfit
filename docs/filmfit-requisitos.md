@@ -37,7 +37,7 @@ FilmFit convierte una lista de películas y unos ratos libres en planes de cine 
 | ID | Requisito |
 |---|---|
 | RF01 | Mostrar las películas y pases de los cines seleccionados |
-| RF02 | Marcar películas como *imprescindible* o *me apetece*; las no marcadas nunca entran |
+| RF02 | Marcar películas como *imprescindible* o *me apetece*; las no marcadas nunca entran. En la pantalla son «Sí o sí» y «Quizás» |
 | RF03 | Definir una o varias franjas de disponibilidad (día, inicio, fin) |
 | RF04 | Filtrar por idioma, cine y fecha |
 | RF05 | Ordenar los cines por preferencia |
@@ -126,7 +126,8 @@ FilmFit convierte una lista de películas y unos ratos libres en planes de cine 
 
 **HU02. Marcar películas**
 - Cada película aparece una sola vez, aunque tenga varios pases o cines.
-- Puedo marcarla, cambiar la marca o quitarla.
+- Puedo marcarla, cambiar la marca o quitarla pulsando otra vez.
+- Se ven en una cuadrícula. Al marcar alguna, las demás se atenúan. Los pases se abren en una ventana.
 - La lista se conserva al cerrar y volver a abrir.
 
 **HU05. Filtrar**

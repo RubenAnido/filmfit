@@ -12,7 +12,7 @@ import logoTmdb from "./tmdb.svg";
 
 export default function Home() {
   return (
-    <main className="mx-auto max-w-7xl px-6 py-8">
+    <main className="mx-auto max-w-[96rem] px-6 py-8">
       <h1 className="text-3xl font-semibold">FilmFit</h1>
       <p className="mt-2 opacity-80">Planes de cine a partir de tus ratos libres.</p>
       {/* Lo de arriba es igual para todos y se envía ya; el resto depende de quién la abra. */}
