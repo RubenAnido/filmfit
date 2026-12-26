@@ -1,6 +1,6 @@
 import type { Cartelera } from "./horarios";
 
-/** Idioma original de una película y de dónde sale. */
+/** Idioma original y cartel de una película, y de dónde salen. */
 export interface IdiomaGuardado {
   /** Título en la cartelera: si cambia, se vuelve a consultar. */
   titulo: string;
@@ -8,6 +8,8 @@ export interface IdiomaGuardado {
   idioma: string | null;
   /** Número de la película en TMDB; null si no la hay o si el idioma se indicó a mano. */
   tmdbId: number | null;
+  /** Parte final de la dirección del cartel en TMDB; null si no tiene. Falta en lo guardado antes de usarlos. */
+  cartel?: string | null;
   /** Elegido por el usuario: la búsqueda automática no lo cambia. */
   manual: boolean;
   /** AAAA-MM-DD de la consulta. */
@@ -20,7 +22,7 @@ export type Idiomas = Readonly<Record<string, IdiomaGuardado>>;
 /** Permite cambiar el formato en el futuro sin interpretar mal lo guardado. */
 const VERSION = 1;
 
-/** Lee el fichero de idiomas. Devuelve null si no tiene el formato esperado. */
+/** Lee los idiomas guardados. Devuelve null si no tiene el formato esperado. */
 export function leerIdiomas(texto: string): Idiomas | null {
   let datos: unknown;
   try {
@@ -61,12 +63,18 @@ export function esCodigoDeIdioma(texto: string): boolean {
   return /^[a-z]{2}$/.test(texto);
 }
 
+/** Solo el nombre de un fichero: se añade a la dirección de TMDB y no debe poder llevar a otro sitio. */
+export function esCartel(valor: unknown): valor is string {
+  return typeof valor === "string" && /^\/[\w-]+\.(jpg|png|webp)$/.test(valor);
+}
+
 function esGuardado(valor: unknown): valor is IdiomaGuardado {
   return (
     esObjeto(valor) &&
     typeof valor.titulo === "string" &&
     (valor.idioma === null || (typeof valor.idioma === "string" && esCodigoDeIdioma(valor.idioma))) &&
     (valor.tmdbId === null || Number.isInteger(valor.tmdbId)) &&
+    (valor.cartel === undefined || valor.cartel === null || esCartel(valor.cartel)) &&
     typeof valor.manual === "boolean" &&
     typeof valor.consultado === "string"
   );

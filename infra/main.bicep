@@ -21,6 +21,10 @@ param githubClientId string = ''
 @description('Clave de la aplicación OAuth de GitHub. Vacía: sin inicio de sesión.')
 param githubClientSecret string = ''
 
+@secure()
+@description('Clave de TMDB. Vacía: sin búsqueda de fichas.')
+param tmdbClave string = ''
+
 @description('Nombre de la cuenta que crea almacen.bicep. Vacío: sin carga de horarios.')
 param almacen string = ''
 
@@ -30,6 +34,10 @@ var secretoDeGitHub = 'github-client-secret'
 
 // Los horarios reales solo tienen sentido si alguien puede entrar a verlos.
 var conAlmacen = conEntrada && !empty(almacen)
+
+// Las fichas se guardan junto a los horarios.
+var conTmdb = conAlmacen && !empty(tmdbClave)
+var secretoDeTmdb = 'tmdb-clave'
 
 resource identidad 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' existing = if (conAlmacen) {
   name: 'filmfit-${entorno}-app'
@@ -53,7 +61,10 @@ resource aplicacion 'Microsoft.App/containerApps@2025-07-01' = {
     environmentId: entornoDeContenedores.id
     configuration: {
       activeRevisionsMode: 'Single'
-      secrets: conEntrada ? [{ name: secretoDeGitHub, value: githubClientSecret }] : []
+      secrets: concat(
+        conEntrada ? [{ name: secretoDeGitHub, value: githubClientSecret }] : [],
+        conTmdb ? [{ name: secretoDeTmdb, value: tmdbClave }] : []
+      )
       ingress: {
         external: true
         targetPort: 3000
@@ -75,7 +86,8 @@ resource aplicacion 'Microsoft.App/containerApps@2025-07-01' = {
                   }
                   { name: 'FILMFIT_IDENTIDAD', value: identidad!.properties.clientId }
                 ]
-              : []
+              : [],
+            conTmdb ? [{ name: 'TMDB_CLAVE', secretRef: secretoDeTmdb }] : []
           )
           // El tamaño más pequeño que ofrece el plan de consumo.
           resources: {

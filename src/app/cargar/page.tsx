@@ -3,8 +3,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { obtenerAcceso, sonPublicos } from "@/acceso/cartelera-permitida";
 import { obtenerAlmacen } from "@/almacen/almacen";
+import { ahoraEnMadrid, deMinutos } from "@/data/fechas";
+import { leerGuardado } from "@/data/guardado";
+import { verFichas, type FichaVista } from "@/tmdb/fichas";
+import { AvisoTmdb } from "../aviso-tmdb";
 import { Sesion } from "../sesion";
-import { Formulario } from "./formulario";
+import { Carga } from "./carga";
 import { QueVenLosVisitantes } from "./que-ven-los-visitantes";
 
 export const metadata: Metadata = { title: "Cargar horarios - FilmFit" };
@@ -27,6 +31,7 @@ export default function Cargar() {
 
 async function Contenido() {
   const { acceso, permitido } = await obtenerAcceso();
+  const fichas = permitido ? await fichasGuardadas() : [];
   return (
     <div className="mt-2">
       <Sesion acceso={acceso} volverA="/cargar" />
@@ -34,12 +39,18 @@ async function Contenido() {
         <p className="mt-8">Solo el propietario puede cargar horarios.</p>
       ) : obtenerAlmacen() ? (
         <>
-          <Formulario />
+          <Carga iniciales={fichas} conTmdb={Boolean(process.env.TMDB_CLAVE?.trim())} />
           <QueVenLosVisitantes publico={await sonPublicos()} />
+          {fichas.some(({ tmdbId }) => tmdbId !== null) && <AvisoTmdb />}
         </>
       ) : (
         <p className="mt-8">La carga de horarios no está activada.</p>
       )}
     </div>
   );
+}
+
+async function fichasGuardadas(): Promise<FichaVista[]> {
+  const guardado = leerGuardado((await obtenerAlmacen()?.leer()) ?? "");
+  return guardado ? verFichas(guardado, deMinutos(ahoraEnMadrid()).fecha) : [];
 }

@@ -2,17 +2,19 @@
 
 import { obtenerAcceso } from "@/acceso/cartelera-permitida";
 import { obtenerAlmacen } from "@/almacen/almacen";
+import { ahoraEnMadrid, deMinutos } from "@/data/fechas";
 import { combinar, escribirGuardado, leerGuardado, resumir, type ResumenDeCarga } from "@/data/guardado";
 import { leerHorarios } from "@/data/horarios";
-import { leerIdiomas, type Idiomas } from "@/data/idiomas";
+import { olvidarCaducadas } from "@/tmdb/actualizar";
+import { verFichas, type FichaVista } from "@/tmdb/fichas";
 
 export type ResultadoDeCarga =
-  | { ok: true; resumen: ResumenDeCarga }
+  | { ok: true; resumen: ResumenDeCarga; fichas: FichaVista[] }
   | { ok: false; errores: string[]; sesionCaducada?: true };
 
 const MAXIMO_ERRORES = 10;
 
-/** Valida los ficheros, los une a lo guardado y lo sustituye. Con cualquier error no cambia nada. */
+/** Valida el fichero, lo une a lo guardado y lo sustituye. Con cualquier error no cambia nada. */
 export async function cargarHorarios(formulario: FormData): Promise<ResultadoDeCarga> {
   if (!(await obtenerAcceso()).permitido) {
     return { ok: false, errores: ["Tu sesión ha caducado."], sesionCaducada: true };
@@ -29,24 +31,22 @@ export async function cargarHorarios(formulario: FormData): Promise<ResultadoDeC
     return fallo(...errores.slice(0, MAXIMO_ERRORES), ...(resto > 0 ? [`Y ${resto} errores más.`] : []));
   }
 
-  let idiomas: Idiomas = {};
-  const ficheroDeIdiomas = formulario.get("idiomas");
-  if (ficheroDeIdiomas !== null) {
-    const leidos = leerIdiomas((await leerTexto(ficheroDeIdiomas)) ?? "");
-    if (!leidos) return fallo("El fichero de idiomas no es válido. Debe ser el que genera «npm run tmdb».");
-    idiomas = leidos;
-  }
-
   const texto = await almacen.leer();
   const anterior = texto === null ? null : leerGuardado(texto);
   // Sustituirlo sin avisar podría perder los cines que no vienen en este fichero.
   if (texto !== null && !anterior) return fallo("Los horarios guardados están dañados y no se han tocado.");
 
   const ahora = new Date();
-  const nueva = { cartelera: lectura.cartelera, idiomas, recogido: fechaDelFichero(formulario.get("recogido"), ahora) };
-  const guardado = combinar(anterior, nueva, ahora);
+  const nueva = { cartelera: lectura.cartelera, recogido: fechaDelFichero(formulario.get("recogido"), ahora) };
+  const hoy = deMinutos(ahoraEnMadrid(ahora)).fecha;
+  const combinado = combinar(anterior, nueva, ahora);
+  const guardado = {
+    ...combinado,
+    idiomas: olvidarCaducadas(combinado.idiomas, combinado.cartelera.peliculas, hoy),
+  };
   await almacen.guardar(escribirGuardado(guardado));
-  return { ok: true, resumen: resumir(guardado, new Set(lectura.cartelera.pases.map(({ cineId }) => cineId))) };
+  const resumen = resumir(guardado, new Set(lectura.cartelera.pases.map(({ cineId }) => cineId)));
+  return { ok: true, resumen, fichas: verFichas(guardado, hoy) };
 }
 
 /** Cambia si los visitantes ven los horarios reales o los ficticios. Devuelve el error, o null si ha ido bien. */

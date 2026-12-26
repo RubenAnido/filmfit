@@ -7,8 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node scripts/test.mjs run",
-    "tmdb": "node scripts/tmdb.mjs"
+    "test": "node scripts/test.mjs run"
   },
   "dependencies": {
     "next": "16.5.3",

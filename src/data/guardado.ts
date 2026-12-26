@@ -1,7 +1,7 @@
 import { CINES } from "./cines";
 import { deMinutos } from "./fechas";
 import { escribirHorarios, leerHorarios, type Cartelera } from "./horarios";
-import { distinguirDobladas, escribirIdiomas, leerIdiomas, type Idiomas } from "./idiomas";
+import { escribirIdiomas, leerIdiomas, type Idiomas } from "./idiomas";
 
 /**
  * Horarios reales que ha cargado el propietario. Se guarda todo en un solo documento: así cada
@@ -32,8 +32,6 @@ export interface ResumenDeCarga {
   /** Cines sin horarios ni en el fichero ni de antes. */
   sinDatos: string[];
   peliculas: number;
-  /** Películas con pases en castellano de las que no se sabe si están dobladas. */
-  sinConfirmar: number;
 }
 
 /** Permite cambiar el formato en el futuro sin interpretar mal lo guardado. */
@@ -78,7 +76,7 @@ export function leerGuardado(texto: string): Guardado | null {
  */
 export function combinar(
   anterior: Guardado | null,
-  nueva: { cartelera: Cartelera; idiomas: Idiomas; recogido: Date },
+  nueva: { cartelera: Cartelera; recogido: Date },
   ahora: Date,
 ): Guardado {
   const traidos = new Set(nueva.cartelera.pases.map(({ cineId }) => cineId));
@@ -93,7 +91,7 @@ export function combinar(
       peliculas: [...nueva.cartelera.peliculas, ...peliculasConservadas],
       pases: [...nueva.cartelera.pases, ...conservados],
     },
-    idiomas: { ...anterior?.idiomas, ...nueva.idiomas },
+    idiomas: anterior?.idiomas ?? {},
     recogidos: {
       ...anterior?.recogidos,
       ...Object.fromEntries([...traidos].map((cine) => [cine, nueva.recogido])),
@@ -104,8 +102,7 @@ export function combinar(
 }
 
 /** @param traidos cines que venían en el fichero */
-export function resumir({ cartelera, idiomas, recogidos }: Guardado, traidos: ReadonlySet<string>): ResumenDeCarga {
-  const { pases } = distinguirDobladas(cartelera, idiomas);
+export function resumir({ cartelera: { peliculas, pases }, recogidos }: Guardado, traidos: ReadonlySet<string>): ResumenDeCarga {
   const deCadaCine = CINES.map((cine) => ({ ...cine, pases: pases.filter(({ cineId }) => cineId === cine.id) }));
   return {
     cines: deCadaCine
@@ -121,7 +118,6 @@ export function resumir({ cartelera, idiomas, recogidos }: Guardado, traidos: Re
         };
       }),
     sinDatos: deCadaCine.filter((cine) => cine.pases.length === 0).map(({ nombre }) => nombre),
-    peliculas: cartelera.peliculas.length,
-    sinConfirmar: new Set(pases.filter(({ version }) => version === "CASTELLANO").map(({ peliculaId }) => peliculaId)).size,
+    peliculas: peliculas.length,
   };
 }

@@ -3,7 +3,7 @@ import { coincideDirector, elegirFicha, normalizar, tituloParaBuscar, type Ficha
 
 const pelicula = { id: "F1", titulo: "El faro", director: "Ana Ejemplo", fechaEstreno: "" };
 const ficha = (id: number, titulo: string, director: string): FichaTmdb => ({
-  id, titulo, tituloOriginal: `Original ${id}`, idioma: "en", estreno: "2026-01-01", directores: [director],
+  id, titulo, tituloOriginal: `Original ${id}`, idioma: "en", estreno: "2026-01-01", directores: [director], cartel: null,
 });
 
 test("normaliza tildes, signos y letras de otros alfabetos latinos", () => {

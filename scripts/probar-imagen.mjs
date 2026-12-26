@@ -120,6 +120,18 @@ for (const cabeceras of [{}, falsas]) {
   const texto = await (await fetch(new URL("/cargar", url), opciones)).text();
   exigir(texto.includes('"sesionCaducada":true'), `se puede cargar sin permiso: ${texto.slice(0, 300)}`);
 }
+// Ni gastar la clave de TMDB o cambiar las fichas.
+for (const [nombre, datos] of [["buscarFichas", [[]]], ["pedirCandidatas", ["x"]], ["elegirFicha", ["x", 1]]]) {
+  for (const cabeceras of [{}, falsas]) {
+    const opciones = {
+      method: "POST",
+      headers: { "Next-Action": codigoDe(nombre), "Content-Type": "text/plain;charset=UTF-8", ...cabeceras },
+      body: JSON.stringify(datos),
+    };
+    const texto = await (await fetch(new URL("/cargar", url), opciones)).text();
+    exigir(texto.includes('"sesionCaducada":true'), `se puede usar TMDB sin permiso: ${texto.slice(0, 300)}`);
+  }
+}
 const suplantada = await (await fetch(url, { headers: falsas })).text();
 exigir(!suplantada.includes("intruso") && !suplantada.includes("Cartelera real"), "la página acepta una identidad falsificada");
 console.log("Sin permiso no se ven, cargan ni comparten los datos del propietario");
