@@ -1,17 +1,30 @@
+import Link from "next/link";
 import type { Acceso } from "@/acceso/acceso";
 
 const ENLACE = "underline underline-offset-2";
 
 // Son direcciones de Azure, no páginas de la aplicación: no existen en local.
-const ENTRAR = "/.auth/login/github?post_login_redirect_uri=%2F";
+const ENTRAR = "/.auth/login/github?post_login_redirect_uri=";
 const SALIR = "/.auth/logout?post_logout_redirect_uri=%2F";
 
-export function Sesion({ acceso }: { acceso: Acceso }) {
-  if (acceso.tipo === "desactivado") return null;
+interface Props {
+  acceso: Acceso;
+  puedeCargar?: boolean;
+  /** Página a la que se vuelve tras entrar. */
+  volverA?: string;
+}
+
+export function Sesion({ acceso, puedeCargar = false, volverA = "/" }: Props) {
+  const cargar = puedeCargar && (
+    <Link href="/cargar" className={ENLACE}>
+      Cargar horarios
+    </Link>
+  );
+  if (acceso.tipo === "desactivado") return cargar && <p className="text-sm">{cargar}</p>;
   if (acceso.tipo === "visitante") {
     return (
       <p className="text-sm">
-        <a href={ENTRAR} className={ENLACE}>
+        <a href={ENTRAR + encodeURIComponent(volverA)} className={ENLACE}>
           Entrar
         </a>
       </p>
@@ -25,13 +38,14 @@ export function Sesion({ acceso }: { acceso: Acceso }) {
       <a href={SALIR} className={ENLACE}>
         Salir
       </a>
+      {cargar && <> · {cargar}</>}
     </p>
   );
 }
 
-export function VolverAEntrar() {
+export function VolverAEntrar({ volverA = "/" }: { volverA?: string }) {
   return (
-    <a href={ENTRAR} className={ENLACE}>
+    <a href={ENTRAR + encodeURIComponent(volverA)} className={ENLACE}>
       Volver a entrar
     </a>
   );

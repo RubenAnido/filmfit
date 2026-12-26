@@ -1,0 +1,70 @@
+"use server";
+
+import { obtenerAcceso } from "@/acceso/cartelera-permitida";
+import { obtenerAlmacen } from "@/almacen/almacen";
+import { combinar, escribirGuardado, leerGuardado, resumir, type ResumenDeCarga } from "@/data/guardado";
+import { leerHorarios } from "@/data/horarios";
+import { leerIdiomas, type Idiomas } from "@/data/idiomas";
+
+export type ResultadoDeCarga =
+  | { ok: true; resumen: ResumenDeCarga }
+  | { ok: false; errores: string[]; sesionCaducada?: true };
+
+const MAXIMO_ERRORES = 10;
+
+/** Valida los ficheros, los une a lo guardado y lo sustituye. Con cualquier error no cambia nada. */
+export async function cargarHorarios(formulario: FormData): Promise<ResultadoDeCarga> {
+  if (!(await obtenerAcceso()).permitido) {
+    return { ok: false, errores: ["Tu sesión ha caducado."], sesionCaducada: true };
+  }
+  const almacen = obtenerAlmacen();
+  if (!almacen) return fallo("La carga de horarios no está activada.");
+
+  const horarios = await leerTexto(formulario.get("horarios"));
+  if (!horarios) return fallo("Elige el fichero de horarios. Debe ser un CSV en UTF-8 y no estar vacío.");
+  const lectura = leerHorarios(horarios);
+  if (!lectura.ok) {
+    const errores = lectura.errores.map(({ linea, mensaje }) => `Línea ${linea}: ${mensaje}`);
+    const resto = errores.length - MAXIMO_ERRORES;
+    return fallo(...errores.slice(0, MAXIMO_ERRORES), ...(resto > 0 ? [`Y ${resto} errores más.`] : []));
+  }
+
+  let idiomas: Idiomas = {};
+  const ficheroDeIdiomas = formulario.get("idiomas");
+  if (ficheroDeIdiomas !== null) {
+    const leidos = leerIdiomas((await leerTexto(ficheroDeIdiomas)) ?? "");
+    if (!leidos) return fallo("El fichero de idiomas no es válido. Debe ser el que genera «npm run tmdb».");
+    idiomas = leidos;
+  }
+
+  const texto = await almacen.leer();
+  const anterior = texto === null ? null : leerGuardado(texto);
+  // Sustituirlo sin avisar podría perder los cines que no vienen en este fichero.
+  if (texto !== null && !anterior) return fallo("Los horarios guardados están dañados y no se han tocado.");
+
+  const ahora = new Date();
+  const nueva = { cartelera: lectura.cartelera, idiomas, recogido: fechaDelFichero(formulario.get("recogido"), ahora) };
+  const guardado = combinar(anterior, nueva, ahora);
+  await almacen.guardar(escribirGuardado(guardado));
+  return { ok: true, resumen: resumir(guardado, new Set(lectura.cartelera.pases.map(({ cineId }) => cineId))) };
+}
+
+function fallo(...errores: string[]): ResultadoDeCarga {
+  return { ok: false, errores };
+}
+
+async function leerTexto(fichero: FormDataEntryValue | null): Promise<string | null> {
+  if (!(fichero instanceof File)) return null;
+  try {
+    // Con otra codificación se guardarían mal las tildes.
+    return new TextDecoder("utf-8", { fatal: true }).decode(await fichero.arrayBuffer()) || null;
+  } catch {
+    return null;
+  }
+}
+
+/** La fecha del fichero la da el navegador; si no es creíble, se usa la de la carga. */
+function fechaDelFichero(valor: FormDataEntryValue | null, ahora: Date): Date {
+  const fecha = new Date(typeof valor === "string" && valor !== "" ? Number(valor) : NaN);
+  return fecha.getTime() > 0 && fecha <= ahora ? fecha : ahora;
+}

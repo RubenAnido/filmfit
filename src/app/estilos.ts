@@ -12,3 +12,14 @@ const FORMATO_FECHA = new Intl.DateTimeFormat("es-ES", {
   month: "long",
   timeZone: "UTC",
 });
+
+/** "8 de enero de 2027, 18:00", en hora de Madrid. */
+export function fechaYHora(fecha: Date): string {
+  return FORMATO_FECHA_Y_HORA.format(fecha);
+}
+
+const FORMATO_FECHA_Y_HORA = new Intl.DateTimeFormat("es-ES", {
+  dateStyle: "long",
+  timeStyle: "short",
+  timeZone: "Europe/Madrid",
+});

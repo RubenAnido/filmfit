@@ -96,7 +96,7 @@ FilmFit convierte una lista de películas y unos huecos libres en planes de cine
 - **Uso:** diseño para escritorio primero; la adaptación al móvil, después.
 - **Rendimiento:** planes en menos de 5 s con la aplicación activa *(S)*; se admite arranque en frío.
 - **Fiabilidad:** si la extracción o la carga fallan, se conservan los datos anteriores y se avisa.
-- **Mantenibilidad:** motor probado y separado del origen de datos; extractor independiente, programable en el futuro; configuración por entorno y migraciones de base de datos.
+- **Mantenibilidad:** motor probado y separado del origen de datos; extractor independiente, programable en el futuro; almacén de datos sustituible; configuración por entorno.
 
 ## 4. Historias de usuario
 
@@ -154,6 +154,8 @@ FilmFit convierte una lista de películas y unos huecos libres en planes de cine
 - Al cargarlo se valida el formato; si no es válido, se muestra el error y no cambia nada.
 - Cargar dos veces el mismo fichero no duplica pases.
 - Si falta un cine, se avisa y se conservan sus datos anteriores.
+- Los pases de cada cine que trae el fichero sustituyen a los que tenía, para que desaparezcan los anulados.
+- Puedo añadir el fichero de idiomas de `npm run tmdb`. Si no lo hago, se conservan los idiomas ya conocidos.
 - Un visitante no puede cargar ficheros.
 
 **HU04. Entrar con mi cuenta**
@@ -187,7 +189,9 @@ manoteras,2027-01-08,18:00,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE
 
 ## 6. Cambios recomendados en el stack
 
-Se mantienen Next.js, TypeScript, Tailwind, Prisma, Azure SQL, Container Apps, Bicep y GitHub Actions.
+Se mantienen Next.js, TypeScript, Tailwind, Container Apps, Bicep y GitHub Actions.
+
+- **Datos:** un fichero privado en Azure Storage en lugar de Prisma y Azure SQL. Solo escribe una persona y el motor lee la cartelera entera. Se revisará si hay varios usuarios, historial o consultas.
 
 - **Imágenes:** GitHub Container Registry en lugar de Azure Container Registry, por coste.
 - **Infraestructura:** Bicep mínimo, el mismo para DEV y PRO con distintos parámetros.

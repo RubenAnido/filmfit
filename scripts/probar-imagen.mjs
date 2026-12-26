@@ -28,8 +28,12 @@ exigir(hoja && (await fetch(new URL(hoja, url))).ok, "no se sirven los estilos")
 
 // Next.js identifica cada función del servidor con un código que cambia al compilar.
 const acciones = Object.entries(JSON.parse(readFileSync(manifiesto, "utf8")).node);
-const pedirPlanes = acciones.find(([, accion]) => accion.exportedName === "pedirPlanes")?.[0];
-exigir(pedirPlanes, "no se encuentra pedirPlanes en el manifiesto");
+const codigoDe = (nombre) => {
+  const codigo = acciones.find(([, accion]) => accion.exportedName === nombre)?.[0];
+  exigir(codigo, `no se encuentra ${nombre} en el manifiesto`);
+  return codigo;
+};
+const pedirPlanes = codigoDe("pedirPlanes");
 
 const ids = [...new Set(html.match(/name="marca-[^"]+"/g))].map((nombre) => nombre.slice(12, -1));
 const solicitud = {
@@ -80,10 +84,19 @@ for (const cabeceras of [{}, falsas]) {
   const texto = await (await pedir("real", cabeceras)).text();
   exigir(texto.includes('"sesionCaducada":true'), `se atienden los datos reales sin permiso: ${texto.slice(0, 300)}`);
 }
+// Tampoco pueden cargar horarios. El fichero va vacío: aunque se admitiera, no cambiaría nada.
+for (const cabeceras of [{}, falsas]) {
+  const cuerpo = new FormData(); // Formato con el que React envía un formulario.
+  cuerpo.set("1_horarios", new File([""], "horarios.csv"));
+  cuerpo.set("0", '["$K1"]');
+  const opciones = { method: "POST", headers: { "Next-Action": codigoDe("cargarHorarios"), ...cabeceras }, body: cuerpo };
+  const texto = await (await fetch(new URL("/cargar", url), opciones)).text();
+  exigir(texto.includes('"sesionCaducada":true'), `se puede cargar sin permiso: ${texto.slice(0, 300)}`);
+}
 const suplantada = await (await fetch(url, { headers: falsas })).text();
 exigir(suplantada.includes("Los datos son ficticios"), "la página no se muestra a quien falsifica su identidad");
 exigir(!suplantada.includes("intruso"), "la página acepta una identidad falsificada");
-console.log("Sin permiso no se atienden los datos reales");
+console.log("Sin permiso no se ven ni se cargan datos reales");
 
 function exigir(condicion, mensaje) {
   if (condicion) return;

@@ -1,12 +1,18 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { CINES } from "./cines";
+import type { Guardado } from "./guardado";
 import { leerHorarios, type Cartelera } from "./horarios";
 import { distinguirDobladas, leerIdiomas, type Idiomas } from "./idiomas";
 
 export interface CarteleraCargada {
   cartelera: Cartelera;
-  /** Fecha del fichero si los datos son reales; null si son los ficticios. */
+  /** Cuándo se recogieron si los datos son reales; null si son los ficticios. */
   datosReales: Date | null;
+  /** Cines con horarios más antiguos que los demás, porque no venían en la última carga. */
+  atrasados: { cine: string; recogido: Date }[];
+  /** Cambia cuando cambian los datos. */
+  huella: string;
   /** Si algún idioma original viene de TMDB, que exige mencionarlo. */
   usaTmdb: boolean;
 }
@@ -46,10 +52,31 @@ export function cargarCartelera(
   const cargada = {
     cartelera: distinguirDobladas(lectura.cartelera, idiomas),
     datosReales: real ? new Date(modificado) : null,
-    usaTmdb: lectura.cartelera.peliculas.some(({ id }) => (idiomas[id]?.tmdbId ?? null) !== null),
+    atrasados: [],
+    huella: `${modificado}-${idiomasModificado}`,
+    usaTmdb: hayDatosDeTmdb(lectura.cartelera, idiomas),
   };
   leidas.set(ruta, { modificado, idiomasModificado, cargada });
   return cargada;
+}
+
+/** Los horarios que ha cargado el propietario, listos para usar. */
+export function prepararGuardado({ cartelera, idiomas, recogidos, cargado }: Guardado): CarteleraCargada {
+  const ultimo = Math.max(...Object.values(recogidos).map((fecha) => fecha.getTime()));
+  return {
+    cartelera: distinguirDobladas(cartelera, idiomas),
+    datosReales: new Date(ultimo),
+    atrasados: CINES.flatMap(({ id, nombre }) => {
+      const recogido = recogidos[id];
+      return recogido && recogido.getTime() < ultimo ? [{ cine: nombre, recogido }] : [];
+    }),
+    huella: cargado.toISOString(),
+    usaTmdb: hayDatosDeTmdb(cartelera, idiomas),
+  };
+}
+
+function hayDatosDeTmdb({ peliculas }: Cartelera, idiomas: Idiomas): boolean {
+  return peliculas.some(({ id }) => (idiomas[id]?.tmdbId ?? null) !== null);
 }
 
 /** Un fichero dañado no impide usar la cartelera: solo se deja de distinguir lo doblado. */

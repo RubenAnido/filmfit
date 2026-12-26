@@ -54,3 +54,9 @@ export function separarCsv(texto: string): { filas: FilaCsv[] } | { lineaConErro
   }
   return { filas };
 }
+
+/** Operación inversa de `separarCsv`. */
+export function escribirCsv(filas: string[][]): string {
+  const campo = (texto: string) => (/[",\r\n]/.test(texto) ? `"${texto.replaceAll('"', '""')}"` : texto);
+  return filas.map((fila) => `${fila.map(campo).join(",")}\n`).join("");
+}
