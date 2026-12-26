@@ -6,13 +6,15 @@ interface Props {
   /** Parte final de la dirección, como "/abc.jpg". */
   cartel: string;
   pequeno?: boolean;
+  /** Se pide enseguida, sin esperar a saber si se ve. */
+  urgente?: boolean;
 }
 
 /**
  * Cartel de TMDB, que cubre el elemento que lo contiene. El navegador elige el tamaño y lo pide
  * directamente a TMDB: pasar por nuestra aplicación, como haría next/image, la cargaría sin ganar nada.
  */
-export function Cartel({ cartel, pequeno = false }: Props) {
+export function Cartel({ cartel, pequeno = false, urgente = false }: Props) {
   const [falla, setFalla] = useState(false);
   // Sin él se ve lo que hay detrás, en lugar del icono de imagen rota.
   if (falla) return null;
@@ -27,7 +29,8 @@ export function Cartel({ cartel, pequeno = false }: Props) {
       srcSet={pequeno ? undefined : [185, 342, 500].map((ancho) => `${tamano(ancho)} ${ancho}w`).join(", ")}
       // Ancho aproximado de una tarjeta en cada pantalla; ver la cuadrícula de lista-de-peliculas.tsx.
       sizes={pequeno ? undefined : "(min-width: 1024px) 15rem, (min-width: 768px) 24vw, (min-width: 640px) 32vw, 48vw"}
-      loading="lazy"
+      loading={urgente ? "eager" : "lazy"}
+      fetchPriority={urgente ? "high" : "auto"}
       decoding="async"
       onError={() => setFalla(true)}
       // La página llega hecha del servidor: pudo fallar antes de que React atendiera el aviso.

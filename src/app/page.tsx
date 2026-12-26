@@ -23,7 +23,7 @@ export default function Home() {
 }
 
 async function Contenido() {
-  const { cartelera: completa, carteles, paises, datosReales, atrasados, huella, usaTmdb, acceso, origen, puedeCargar, publico } =
+  const { cartelera: completa, datosReales, atrasados, huella, usaTmdb, acceso, origen, puedeCargar, publico } =
     await carteleraDeLaPagina();
   const ahora = ahoraEnMadrid();
   const cartelera = soloPendientes(completa, ahora);
@@ -49,7 +49,7 @@ async function Contenido() {
         <Planificador
           key={huella}
           origen={origen}
-          peliculas={resumirPeliculas(cartelera, { carteles, paises })}
+          peliculas={resumirPeliculas(cartelera)}
           dias={dias}
           ahora={ahora}
         />

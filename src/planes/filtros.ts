@@ -1,5 +1,6 @@
 import { CINES } from "@/data/cines";
 import type { Version } from "@/data/horarios";
+import { esObjeto } from "@/data/objetos";
 import type { DiaDePases, PeliculaVista } from "./cartelera-vista";
 import { VERSIONES } from "./versiones";
 
@@ -129,8 +130,4 @@ function conocidos<T>(lista: unknown, validos: T[]): T[] | null {
   if (!Array.isArray(lista)) return null;
   const encontrados = validos.filter((valido) => lista.includes(valido));
   return encontrados.length > 0 ? encontrados : null;
-}
-
-function esObjeto(valor: unknown): valor is Record<string, unknown> {
-  return typeof valor === "object" && valor !== null;
 }

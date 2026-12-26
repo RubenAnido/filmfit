@@ -6,15 +6,22 @@ import type { Minutos } from "@/engine/tipos";
  */
 export function aMinutos(fecha: string, hora: string): Minutos | null {
   const partesHora = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(hora);
-  if (!esFecha(fecha) || !partesHora) return null;
-  return Date.parse(`${fecha}T00:00:00Z`) / 60_000 + Number(partesHora[1]) * 60 + Number(partesHora[2]);
+  const medianoche = instanteDe(fecha);
+  if (medianoche === null || !partesHora) return null;
+  return medianoche / 60_000 + Number(partesHora[1]) * 60 + Number(partesHora[2]);
 }
 
 /** Fecha real con formato AAAA-MM-DD; rechaza, por ejemplo, el 30 de febrero. */
 export function esFecha(texto: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false;
-  const fecha = new Date(`${texto}T00:00:00Z`);
-  return !Number.isNaN(fecha.getTime()) && fecha.toISOString().startsWith(texto);
+  return instanteDe(texto) !== null;
+}
+
+/** Milisegundos de las 00:00 de una fecha AAAA-MM-DD, o null si no existe. */
+function instanteDe(fecha: string): number | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return null;
+  const instante = Date.parse(`${fecha}T00:00:00Z`);
+  // El 30 de febrero pasaría a ser el 2 de marzo.
+  return new Date(instante).getUTCDate() === Number(fecha.slice(8)) ? instante : null;
 }
 
 /** Operación inversa de `aMinutos`. */

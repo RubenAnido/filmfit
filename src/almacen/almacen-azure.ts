@@ -24,6 +24,8 @@ export function crearAlmacenAzure(contenedor: string, identidad: Identidad, pedi
   const fichero = `${contenedor}/cartelera.json`;
   let permiso: { valor: string; caduca: number } | undefined;
   let leido: { etiqueta: string; texto: string } | undefined;
+  /** Lectura sin terminar: quien pida lo mismo mientras tanto espera a esta. */
+  let enCurso: Promise<string | null> | undefined;
 
   /** Repite los fallos pasajeros, que son normales cuando la aplicación acaba de arrancar. */
   async function insistir(que: string, direccion: string | URL, opciones: RequestInit): Promise<Response> {
@@ -74,27 +76,42 @@ export function crearAlmacenAzure(contenedor: string, identidad: Identidad, pedi
     throw new Error(`Almacén de Azure: error ${respuesta.status} (${codigo}).`);
   }
 
+  async function descargar(): Promise<string | null> {
+    // Solo se descarga si ha cambiado: Azure responde 304 si la etiqueta es la misma.
+    const anterior = leido;
+    const respuesta = await operar({ headers: anterior ? { "If-None-Match": anterior.etiqueta } : {} });
+    if (respuesta.status === 304 && anterior) return anterior.texto;
+    // Que falte el contenedor, en cambio, es un error de configuración.
+    if (respuesta.status === 404 && respuesta.headers.get("x-ms-error-code") === "BlobNotFound") return null;
+    comprobar(respuesta);
+    const texto = await respuesta.text();
+    const etiqueta = respuesta.headers.get("etag");
+    leido = etiqueta ? { etiqueta, texto } : undefined;
+    return texto;
+  }
+
   return {
-    async leer() {
-      // Solo se descarga si ha cambiado: Azure responde 304 si la etiqueta es la misma.
-      const respuesta = await operar({ headers: leido ? { "If-None-Match": leido.etiqueta } : {} });
-      if (respuesta.status === 304 && leido) return leido.texto;
-      // Que falte el contenedor, en cambio, es un error de configuración.
-      if (respuesta.status === 404 && respuesta.headers.get("x-ms-error-code") === "BlobNotFound") return null;
-      comprobar(respuesta);
-      const texto = await respuesta.text();
-      const etiqueta = respuesta.headers.get("etag");
-      leido = etiqueta ? { etiqueta, texto } : undefined;
-      return texto;
+    leer() {
+      if (enCurso) return enCurso;
+      const lectura = descargar().finally(() => {
+        if (enCurso === lectura) enCurso = undefined;
+      });
+      enCurso = lectura;
+      return lectura;
     },
     async guardar(texto) {
-      comprobar(
-        await operar({
-          method: "PUT",
-          headers: { "x-ms-blob-type": "BlockBlob", "Content-Type": "application/json; charset=utf-8" },
-          body: texto,
-        }),
-      );
+      try {
+        comprobar(
+          await operar({
+            method: "PUT",
+            headers: { "x-ms-blob-type": "BlockBlob", "Content-Type": "application/json; charset=utf-8" },
+            body: texto,
+          }),
+        );
+      } finally {
+        // Una lectura empezada antes puede traer lo antiguo: las siguientes no deben esperarla.
+        enCurso = undefined;
+      }
     },
   };
 }

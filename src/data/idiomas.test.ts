@@ -23,12 +23,12 @@ test.each([
   expect(leerIdiomas(texto)).toBeNull();
 });
 
-test("añade los detalles de TMDB sin perder el título del cine, salvo que sean de otra película", () => {
+test("une cada película con su ficha, salvo que sea de otra", () => {
   const peliculas = ["F1", "F2"].map((id) => ({ id, titulo: id === "F2" ? "B" : "A", director: "", fechaEstreno: "" }));
   const conTitulo = { ...guardado, detalles };
   const idiomas = { F1: conTitulo, F2: conTitulo };
   const vistas = aplicarFichas({ peliculas, pases: [] }, idiomas).peliculas;
-  expect(vistas.map(({ titulo, detalles }) => [titulo, detalles?.titulo])).toEqual([["A", "Á"], ["B", undefined]]);
+  expect(vistas.map(({ titulo, ficha }) => [titulo, ficha?.detalles?.titulo])).toEqual([["A", "Á"], ["B", undefined]]);
 });
 
 describe("pases sin marca", () => {

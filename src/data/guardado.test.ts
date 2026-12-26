@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
+import { resumirPeliculas } from "@/planes/cartelera-vista";
 import { prepararGuardado } from "./cartelera";
 import { combinar, escribirGuardado, leerGuardado, resumir, type Guardado } from "./guardado";
 import { escribirHorarios, leerHorarios } from "./horarios";
@@ -88,12 +89,15 @@ test("un documento dañado o de otra versión no se interpreta", () => {
   for (const texto of ["", "null", "{", "[]"]) expect(leerGuardado(texto)).toBeNull();
 });
 
+/** Como se ven en la lista, por orden de título. */
+const verPeliculas = (guardado: Guardado) => resumirPeliculas(prepararGuardado(guardado).cartelera);
+
 test("cada película lleva sus países con nombre, salvo que no se conozcan", () => {
   const con = (titulo: string, paises?: string[]) => ({ ...idioma(titulo, "en"), paises });
   const lineas = ["F1", "F2", "F3", "F4", "F5"].map((id) => linea("nassica", "18:00", id));
   const idiomas = { F1: con("F1", ["US", "CA"]), F2: con("Otra", ["US"]), F3: con("F3", []), F4: con("F4"), F5: con("F5", ["XG"]) };
   const guardado = cargar(null, lineas, HOY, idiomas);
-  expect(prepararGuardado(guardado).paises).toEqual({ F1: "Estados Unidos y Canadá" });
+  expect(verPeliculas(guardado).map(({ paises }) => paises)).toEqual(["Estados Unidos y Canadá", "", "", "", ""]);
   expect(leerGuardado(escribirGuardado(guardado))!.idiomas.F1!.paises).toEqual(["US", "CA"]);
 });
 
@@ -102,7 +106,7 @@ test("cada película lleva su cartel, salvo que haya cambiado de título", () =>
   const lineas = ["F1", "F2", "F3", "F4"].map((id) => linea("nassica", "18:00", id));
   const idiomas = { F1: con("F1", "/a-1.jpg"), F2: con("Otra", "/b.jpg"), F3: con("F3", null), F4: con("F4") };
   const guardado = cargar(null, lineas, HOY, idiomas);
-  expect(prepararGuardado(guardado).carteles).toEqual({ F1: "/a-1.jpg" });
+  expect(verPeliculas(guardado).map(({ cartel }) => cartel)).toEqual(["/a-1.jpg", null, null, null]);
   expect(leerGuardado(escribirGuardado(guardado))!.idiomas.F1!.cartel).toBe("/a-1.jpg");
   // Solo se admite el nombre de un fichero: no debe poder apuntar a otro sitio.
   for (const malo of ["https://x.example/a.jpg", "/../a.jpg", "/a.svg", 3]) {

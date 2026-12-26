@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useMemo, useRef, useState, useTransition } from "react";
 import type { Origen } from "@/acceso/cartelera-permitida";
-import type { Minutos } from "@/engine/tipos";
+import type { Marca, Minutos } from "@/engine/tipos";
 import { deMarcadas, deshacer, fijar, idsDe, quitar, type Ajuste } from "@/planes/ajustes";
 import type { PeliculaVista } from "@/planes/cartelera-vista";
 import { fechasDe, opcionesDisponibles, type Filtros } from "@/planes/filtros";
@@ -12,15 +12,14 @@ import type { Respuesta } from "@/planes/tipos";
 import { pedirPlanes } from "./acciones";
 import { BOTON } from "./estilos";
 import { ListaDePeliculas } from "./lista-de-peliculas";
-import { ListaDePlanes } from "./lista-de-planes";
+import { PanelDePlanes } from "./panel-de-planes";
+import type { ControlDeAjustes } from "./pase-de-plan";
 import { Pestanas } from "./pestanas";
-import { VolverAEntrar } from "./sesion";
 import { TuDisponibilidad, type FranjaConClave } from "./tu-disponibilidad";
-import { TusAjustes } from "./tus-ajustes";
 import { TusFiltros } from "./tus-filtros";
 import { TusPreferencias } from "./tus-preferencias";
 import { useFiltros } from "./use-filtros";
-import { useMarcas } from "./use-marcas";
+import { marcar, quitarMarcas, useMarcas } from "./use-marcas";
 import { usePreferencias } from "./use-preferencias";
 
 interface Props {
@@ -35,7 +34,7 @@ interface Props {
 
 export function Planificador({ origen, peliculas, dias, ahora }: Props) {
   const [franjas, setFranjas] = useState<FranjaConClave[]>([{ ...franjaNueva(dias[0]!, ahora), clave: 0 }]);
-  const { marcas, marcar, quitarTodas } = useMarcas(peliculas);
+  const marcas = useMarcas(peliculas);
   const { preferencias, guardarPreferencias } = usePreferencias();
   const { filtros, guardarFiltros } = useFiltros();
   // Solo cambia lo que se ve en la lista. No se guarda: en unos días no valdría.
@@ -46,7 +45,6 @@ export function Planificador({ origen, peliculas, dias, ahora }: Props) {
   const [calculando, iniciar] = useTransition();
   const [todosLosAjustes, setAjustes] = useState<Ajuste[]>([]);
   const ajustes = deMarcadas(todosLosAjustes, marcas);
-  const resultado = useRef<HTMLDivElement>(null);
   const zona = useRef<HTMLDivElement>(null);
   const [pestana, setPestana] = useState<"peliculas" | "planes">("peliculas");
   // Solo cuenta en pantallas estrechas: en las anchas el menú está siempre a la vista.
@@ -57,12 +55,6 @@ export function Planificador({ origen, peliculas, dias, ahora }: Props) {
   const huellaCon = (preferencias: Preferencias, filtros: Filtros) =>
     JSON.stringify([Object.entries(marcas).sort(), escribirPreferencias(preferencias), filtros.versiones, filtros.cines]);
   const respuesta = recibida?.huella === huellaCon(preferencias, filtros) ? recibida.respuesta : null;
-
-  // Al recalcular puede desaparecer el botón pulsado. Sin esto, quien usa el teclado volvería
-  // al principio de la página.
-  useEffect(() => {
-    if (recibida && document.activeElement === document.body) resultado.current?.focus({ preventScroll: true });
-  }, [recibida]);
 
   function cambiarFranjas(nuevas: FranjaConClave[]) {
     setFranjas(nuevas);
@@ -116,6 +108,16 @@ export function Planificador({ origen, peliculas, dias, ahora }: Props) {
     if (zona.current && zona.current.getBoundingClientRect().top < 0) zona.current.scrollIntoView();
   }
 
+  // Siempre las mismas: así la lista solo se repinta si cambia algo que se ve en ella.
+  const marcarPelicula = useCallback((id: string, marca: Marca | null) => {
+    marcar(id, marca);
+    if (!marca) setAjustes((todos) => todos.filter(({ pase }) => pase.peliculaId !== id));
+  }, []);
+  const quitarTodas = useCallback(() => {
+    quitarMarcas();
+    setAjustes([]);
+  }, []);
+
   const listaDePeliculas = (
     <fieldset disabled={calculando}>
       <ListaDePeliculas
@@ -124,58 +126,31 @@ export function Planificador({ origen, peliculas, dias, ahora }: Props) {
         filtros={filtros}
         fecha={fecha}
         marcas={marcas}
-        marcar={(id, marca) => {
-          marcar(id, marca);
-          if (!marca) setAjustes(ajustes.filter(({ pase }) => pase.peliculaId !== id));
-        }}
-        quitarTodas={() => {
-          quitarTodas();
-          setAjustes([]);
-        }}
+        marcar={marcarPelicula}
+        quitarTodas={quitarTodas}
       />
     </fieldset>
   );
 
+  const control: ControlDeAjustes = {
+    origen,
+    fijados: new Set(idsDe(ajustes, "fijado")),
+    huecos: solicitados,
+    filtros,
+    fijar: (pase) => ajustar(fijar(ajustes, pase)),
+    quitar: (pase) => ajustar(quitar(ajustes, pase)),
+    soltar: (paseId) => ajustar(deshacer(ajustes, paseId)),
+  };
+
   const planes = (
-        <div ref={resultado} tabIndex={-1} aria-busy={calculando} className={calculando ? "opacity-50" : ""}>
-          <TusAjustes
-            ajustes={ajustes}
-            deshacer={(paseId) => ajustar(deshacer(ajustes, paseId))}
-            deshacerTodos={() => ajustar([])}
-          />
-          {!respuesta && (
-            <p className="opacity-80">
-              {calculando
-                ? "Calculando…"
-                : Object.keys(marcas).length === 0
-                  ? "Marca primero las películas que quieres ver, en la pestaña «Películas»."
-                  : "Pulsa «Proponer planes» para ver los que encajan con lo que has elegido."}
-            </p>
-          )}
-          {/* Solo se anuncia un resumen: leer los planes enteros en cada ajuste sería excesivo. */}
-          <div aria-live="polite">
-            {respuesta?.ok === false && (
-              <p className="rounded border border-current/30 p-4">
-                {respuesta.mensaje} {respuesta.sesionCaducada && <VolverAEntrar />}
-              </p>
-            )}
-            {respuesta?.ok && <p className="sr-only">Planes calculados: {respuesta.planes.length}</p>}
-          </div>
-          {respuesta?.ok && (
-            <ListaDePlanes
-              planes={respuesta.planes}
-              control={{
-                origen,
-                fijados: new Set(idsDe(ajustes, "fijado")),
-                huecos: solicitados,
-                filtros,
-                fijar: (pase) => ajustar(fijar(ajustes, pase)),
-                quitar: (pase) => ajustar(quitar(ajustes, pase)),
-                soltar: (paseId) => ajustar(deshacer(ajustes, paseId)),
-              }}
-            />
-          )}
-        </div>
+    <PanelDePlanes
+      respuesta={respuesta}
+      calculando={calculando}
+      hayMarcas={Object.keys(marcas).length > 0}
+      ajustes={ajustes}
+      deshacerTodos={() => ajustar([])}
+      control={control}
+    />
   );
 
   return (

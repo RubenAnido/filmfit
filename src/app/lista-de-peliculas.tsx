@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { Origen } from "@/acceso/cartelera-permitida";
 import type { Marca } from "@/engine/tipos";
 import type { PeliculaVista } from "@/planes/cartelera-vista";
@@ -17,7 +18,10 @@ interface Props {
   quitarTodas: () => void;
 }
 
-export function ListaDePeliculas({ origen, peliculas, filtros, fecha, marcas, marcar, quitarTodas }: Props) {
+/** Carteles que suelen verse sin desplazar la página. */
+const A_LA_VISTA = 4;
+
+export const ListaDePeliculas = memo(function ListaDePeliculas({ origen, peliculas, filtros, fecha, marcas, marcar, quitarTodas }: Props) {
   const marcadas = Object.keys(marcas).length;
   const visibles = peliculas.filter((pelicula) => disponibilidad(pelicula, filtros, fecha).cines > 0);
   // Siguen contando para el máximo: se avisa para que la cuenta se entienda.
@@ -49,7 +53,7 @@ export function ListaDePeliculas({ origen, peliculas, filtros, fecha, marcas, ma
         )}
       </div>
       <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
-        {visibles.map((pelicula) => (
+        {visibles.map((pelicula, i) => (
           <TarjetaDePelicula
             key={pelicula.id}
             origen={origen}
@@ -59,9 +63,10 @@ export function ListaDePeliculas({ origen, peliculas, filtros, fecha, marcas, ma
             marca={marcas[pelicula.id] ?? null}
             limiteAlcanzado={marcadas >= MAXIMO_MARCADAS}
             marcar={marcar}
+            aLaVista={i < A_LA_VISTA}
           />
         ))}
       </ul>
     </section>
   );
-}
+});

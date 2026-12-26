@@ -1,3 +1,4 @@
+import { esObjeto } from "@/data/objetos";
 import type { Marca } from "@/engine/tipos";
 
 /** Marca guardada y último momento, en milisegundos, en que su película estaba en cartelera. */
@@ -74,8 +75,4 @@ function esMarcaGuardada(valor: unknown): valor is MarcaGuardada {
     (valor.marca === "imprescindible" || valor.marca === "me-apetece") &&
     typeof valor.vista === "number"
   );
-}
-
-function esObjeto(valor: unknown): valor is Record<string, unknown> {
-  return typeof valor === "object" && valor !== null;
 }

@@ -2,7 +2,7 @@ import type { Pase } from "@/engine/tipos";
 import { CINES } from "./cines";
 import { escribirCsv, separarCsv } from "./csv";
 import { aMinutos, deMinutos, esFecha } from "./fechas";
-import type { Detalles } from "./idiomas";
+import type { IdiomaGuardado } from "./idiomas";
 
 const COLUMNAS = [
   "cine_id",
@@ -17,6 +17,8 @@ const COLUMNAS = [
   "formato",
 ] as const;
 type Columna = (typeof COLUMNAS)[number];
+
+const IDS_DE_CINES = CINES.map((cine) => cine.id);
 
 /**
  * Los cines solo marcan VOSE y VO. Lo demás llega SIN_MARCA y, al conocer el origen de la película,
@@ -42,8 +44,8 @@ export interface Pelicula {
   director: string;
   /** AAAA-MM-DD, o vacío si la fuente no lo indica. */
   fechaEstreno: string;
-  /** Los de su ficha, si la tiene (ver `aplicarFichas`). */
-  detalles?: Detalles;
+  /** Lo que se sabe de ella por TMDB, si se sabe algo (ver `aplicarFichas`). */
+  ficha?: IdiomaGuardado;
 }
 
 /** Pase del motor más los datos que solo necesita la pantalla. */
@@ -81,6 +83,9 @@ export function leerHorarios(texto: string): LecturaDeHorarios {
   if (faltan.length > 0) return fallo(cabecera.linea, `Faltan columnas: ${faltan.join(", ")}.`);
   if (filas.length === 0) return fallo(cabecera.linea, "El fichero no contiene pases.");
 
+  const posiciones = Object.fromEntries(
+    COLUMNAS.map((columna) => [columna, cabecera.campos.indexOf(columna)]),
+  ) as Record<Columna, number>;
   const errores: ErrorDeHorarios[] = [];
   const peliculas = new Map<string, Pelicula>();
   const pases = new Map<string, PaseDeCartelera>();
@@ -91,7 +96,7 @@ export function leerHorarios(texto: string): LecturaDeHorarios {
       errores.push({ linea, mensaje });
       continue;
     }
-    const valor = (columna: Columna) => campos[cabecera.campos.indexOf(columna)]!.trim();
+    const valor = (columna: Columna) => campos[posiciones[columna]]!.trim();
     const mensajes = comprobarFila(valor);
     if (mensajes.length > 0) {
       errores.push(...mensajes.map((mensaje) => ({ linea, mensaje })));
@@ -126,9 +131,9 @@ export function leerHorarios(texto: string): LecturaDeHorarios {
 }
 
 /** Título que se muestra. El cine añade "(re)" al de las reposiciones: se separa para decirlo con palabras. */
-export function tituloVisible({ titulo, detalles }: Pelicula): { titulo: string; reposicion: boolean } {
+export function tituloVisible({ titulo, ficha }: Pelicula): { titulo: string; reposicion: boolean } {
   const limpio = titulo.replace(/\s+\(re\)$/i, "");
-  return { titulo: detalles?.titulo || limpio, reposicion: limpio !== titulo };
+  return { titulo: ficha?.detalles?.titulo || limpio, reposicion: limpio !== titulo };
 }
 
 /** Operación inversa de `leerHorarios`, para guardar horarios recién leídos. */
@@ -163,9 +168,8 @@ function comprobarFila(valor: (columna: Columna) => string): string[] {
   const exigir = (correcto: boolean, columna: Columna, esperado: string) => {
     if (!correcto) mensajes.push(`${columna}: "${valor(columna)}" no es válido; ${esperado}.`);
   };
-  const cines = CINES.map((cine) => cine.id);
 
-  exigir(cines.includes(valor("cine_id")), "cine_id", `debe ser ${cines.join(", ")}`);
+  exigir(IDS_DE_CINES.includes(valor("cine_id")), "cine_id", `debe ser ${IDS_DE_CINES.join(", ")}`);
   exigir(esFecha(valor("fecha")), "fecha", "debe ser una fecha AAAA-MM-DD");
   exigir(aMinutos("2000-01-01", valor("hora")) !== null, "hora", "debe ser HH:MM, de 00:00 a 23:59");
   exigir(valor("pelicula_id") !== "", "pelicula_id", "es obligatorio");

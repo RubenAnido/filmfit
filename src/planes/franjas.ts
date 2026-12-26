@@ -26,16 +26,21 @@ export interface Franja extends Tramo {
  * elegibles. Un pase de madrugada cuenta en el día anterior, que es la noche a la que pertenece.
  */
 export function diasConPases(pases: { inicio: Minutos }[], ahora: Minutos): string[] {
-  const dias = new Set<string>();
+  // Basta con mirar el último pase elegible de cada día.
+  const ultimos = new Map<number, number>();
   for (const { inicio } of pases) {
-    const fecha = deMinutos(inicio - HORAS_ELEGIBLES.desde).fecha;
-    const hora = inicio - medianoche(fecha);
-    const minima = horaMinima(fecha, ahora);
-    if (hora >= minima && hora < HORAS_ELEGIBLES.hasta && minima + DURACION_MINIMA <= HORAS_ELEGIBLES.hasta) {
-      dias.add(fecha);
-    }
+    const dia = Math.floor((inicio - HORAS_ELEGIBLES.desde) / MINUTOS_POR_DIA);
+    const hora = inicio - dia * MINUTOS_POR_DIA;
+    if (hora < HORAS_ELEGIBLES.hasta && hora > (ultimos.get(dia) ?? -1)) ultimos.set(dia, hora);
   }
-  return [...dias].sort();
+  return [...ultimos]
+    .map(([dia, ultimo]) => ({ fecha: deMinutos(dia * MINUTOS_POR_DIA).fecha, ultimo }))
+    .filter(({ fecha, ultimo }) => {
+      const minima = horaMinima(fecha, ahora);
+      return ultimo >= minima && minima + DURACION_MINIMA <= HORAS_ELEGIBLES.hasta;
+    })
+    .map(({ fecha }) => fecha)
+    .sort();
 }
 
 /** Primera hora que se puede elegir ese día. Si es hoy, el siguiente cuarto de hora. */

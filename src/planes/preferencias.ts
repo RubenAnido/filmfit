@@ -1,4 +1,5 @@
 import { CINES } from "@/data/cines";
+import { esObjeto } from "@/data/objetos";
 import { PERFIL_POR_DEFECTO, REGLAS_POR_DEFECTO, type NombrePausa, type Perfil, type Reglas } from "@/engine/tipos";
 
 export interface Preferencias {
@@ -107,8 +108,4 @@ function unoDe(validos: number[], valor: unknown): number | null {
 
 function esPerfil(valor: unknown): valor is Perfil {
   return PERFILES.some((perfil) => perfil === valor);
-}
-
-function esObjeto(valor: unknown): valor is Record<string, unknown> {
-  return typeof valor === "object" && valor !== null;
 }
