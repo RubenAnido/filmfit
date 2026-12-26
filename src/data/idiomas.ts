@@ -1,0 +1,57 @@
+/** Idioma original de una película y de dónde sale. */
+export interface IdiomaGuardado {
+  /** Título en la cartelera: si cambia, se vuelve a consultar. */
+  titulo: string;
+  /** Código de dos letras ("es", "en"…), o null si no hay una coincidencia segura. */
+  idioma: string | null;
+  /** Número de la película en TMDB; null si no la hay o si el idioma se indicó a mano. */
+  tmdbId: number | null;
+  /** Elegido por el usuario: la búsqueda automática no lo cambia. */
+  manual: boolean;
+  /** AAAA-MM-DD de la consulta. */
+  consultado: string;
+}
+
+/** Por identificador de película de la cartelera. */
+export type Idiomas = Readonly<Record<string, IdiomaGuardado>>;
+
+/** Permite cambiar el formato en el futuro sin interpretar mal lo guardado. */
+const VERSION = 1;
+
+/** Lee el fichero de idiomas. Devuelve null si no tiene el formato esperado. */
+export function leerIdiomas(texto: string): Idiomas | null {
+  let datos: unknown;
+  try {
+    datos = JSON.parse(texto);
+  } catch {
+    return null;
+  }
+  if (!esObjeto(datos) || datos.version !== VERSION || !esObjeto(datos.peliculas)) return null;
+  const entradas = Object.entries(datos.peliculas);
+  return entradas.every((entrada): entrada is [string, IdiomaGuardado] => esGuardado(entrada[1]))
+    ? Object.fromEntries(entradas)
+    : null;
+}
+
+export function escribirIdiomas(peliculas: Idiomas): string {
+  return `${JSON.stringify({ version: VERSION, peliculas }, null, 2)}\n`;
+}
+
+export function esCodigoDeIdioma(texto: string): boolean {
+  return /^[a-z]{2}$/.test(texto);
+}
+
+function esGuardado(valor: unknown): valor is IdiomaGuardado {
+  return (
+    esObjeto(valor) &&
+    typeof valor.titulo === "string" &&
+    (valor.idioma === null || (typeof valor.idioma === "string" && esCodigoDeIdioma(valor.idioma))) &&
+    (valor.tmdbId === null || Number.isInteger(valor.tmdbId)) &&
+    typeof valor.manual === "boolean" &&
+    typeof valor.consultado === "string"
+  );
+}
+
+function esObjeto(valor: unknown): valor is Record<string, unknown> {
+  return typeof valor === "object" && valor !== null;
+}
