@@ -1,10 +1,11 @@
 # Infraestructura
 
-Lo mínimo para publicar la demo en Azure. Todavía no hay nada desplegado.
+Lo mínimo para publicar la demo en Azure.
 
 | Fichero | Qué crea |
 |---|---|
 | `presupuesto.bicep` | Alerta de gasto mensual de la suscripción (5, en la moneda de la cuenta). Va primero |
+| `identidad.bicep` | La identidad con la que despliega GitHub, limitada a un grupo de recursos |
 | `main.bicep` | Un entorno: la aplicación en Container Apps, plan de consumo |
 
 ## Qué mantiene el coste al mínimo
@@ -12,6 +13,23 @@ Lo mínimo para publicar la demo en Azure. Todavía no hay nada desplegado.
 - Los registros no se guardan; solo se ven en directo.
 - La imagen se publica en GitHub Container Registry, no en un registro de Azure.
 - No hay red privada, dominio propio ni base de datos.
+
+## Cómo se despliega
+Cada fusión en `main` que pasa las comprobaciones publica la imagen probada, despliega DEV y comprueba que responde. No hay contraseñas guardadas: Azure confía en el entorno `dev` de este repositorio, que solo admite la rama `main`, y le da un permiso temporal.
+
+El presupuesto y la identidad se crean a mano, una sola vez:
+
+```bash
+az deployment sub create --location spaincentral --template-file infra/presupuesto.bicep --parameters correo=<correo>
+az provider register --namespace Microsoft.App
+az group create --name filmfit-dev --location spaincentral
+# El sujeto es <prefijo>:environment:dev. El prefijo lo da: gh api repos/<dueño>/<repositorio>/actions/oidc/customization/sub
+az deployment group create --resource-group filmfit-dev --template-file infra/identidad.bicep --parameters entorno=dev sujeto=<sujeto>
+```
+
+En el entorno `dev` de GitHub se guardan `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` y `AZURE_SUBSCRIPTION_ID`.
+
+Para borrar DEV por completo basta con borrar el grupo de recursos `filmfit-dev`.
 
 ## La imagen
 - `.dockerignore` excluye todo salvo lo que se admite a propósito.

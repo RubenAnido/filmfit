@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
 
-# Solo lectura: este flujo no necesita escribir en el repositorio ni usar secretos.
+# Solo lectura por defecto. El único trabajo que publica y despliega pide sus permisos aparte.
 permissions:
   contents: read
 
@@ -83,6 +83,19 @@ jobs:
         if: ${{ failure() }}
         run: docker logs filmfit || true
 
+      # Se despliega exactamente la imagen probada, sin volver a construirla.
+      - name: Empaquetar la imagen probada
+        if: ${{ github.event_name == 'push' }}
+        run: docker save filmfit | gzip > imagen.tar.gz
+      - uses: actions/upload-artifact@v7
+        if: ${{ github.event_name == 'push' }}
+        with:
+          name: imagen
+          path: |
+            imagen.tar.gz
+            manifiesto.json
+          retention-days: 1
+
   infraestructura:
     name: Infraestructura
     runs-on: ubuntu-latest
@@ -99,3 +112,83 @@ jobs:
             avisos=$(az bicep build --file "$fichero" --outfile /tmp/salida.json 2>&1) || { echo "$avisos"; exit 1; }
             if echo "$avisos" | grep -E "Warning|Error"; then exit 1; fi
           done
+
+  desplegar:
+    name: Desplegar en DEV
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    needs: [comprobar, imagen, infraestructura]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Azure solo confía en este entorno, y el entorno solo admite la rama main.
+    environment:
+      name: dev
+      url: ${{ steps.azure.outputs.url }}
+    # Dos despliegues a la vez se pisarían.
+    concurrency:
+      group: desplegar-dev
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write # Publicar la imagen.
+      id-token: write # Pedir a Azure el permiso temporal, en lugar de una contraseña.
+    env:
+      IMAGEN: ghcr.io/rubenanido/filmfit
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v8
+        with:
+          name: imagen
+
+      - name: Publicar la imagen
+        env:
+          CLAVE: ${{ github.token }}
+        run: |
+          gunzip --stdout imagen.tar.gz | docker load
+          echo "$CLAVE" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker tag filmfit "$IMAGEN:$GITHUB_SHA"
+          docker push "$IMAGEN:$GITHUB_SHA"
+          docker logout ghcr.io
+
+      # Azure la descarga sin credenciales. La primera vez hay que hacerla pública a mano.
+      - name: Comprobar que la imagen es pública
+        run: |
+          docker manifest inspect "$IMAGEN:$GITHUB_SHA" > /dev/null || {
+            echo "::error::La imagen es privada. Hazla pública en GitHub (Packages > filmfit > Package settings) y repite este trabajo."
+            exit 1
+          }
+
+      # Acción ajena a GitHub que maneja el acceso a Azure: se fija la versión exacta.
+      - uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Desplegar
+        id: azure
+        run: |
+          url=$(az deployment group create --resource-group filmfit-dev --name "filmfit-$GITHUB_RUN_ID" \
+            --template-file infra/main.bicep --parameters entorno=dev imagen="$IMAGEN:$GITHUB_SHA" \
+            --query properties.outputs.url.value --output tsv)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      # Hasta que la versión nueva está lista, Azure sigue sirviendo la anterior.
+      - name: Esperar a la versión nueva
+        run: |
+          for intento in $(seq 1 60); do
+            versiones=$(az resource show --resource-group filmfit-dev --name filmfit-dev \
+              --resource-type Microsoft.App/containerApps \
+              --query "[properties.latestRevisionName, properties.latestReadyRevisionName]" --output tsv)
+            if [ "$(echo "$versiones" | sort -u | wc -l)" = 1 ]; then exit 0; fi
+            sleep 3
+          done
+          echo "::error::La versión nueva no llega a estar lista"
+          exit 1
+      - name: Probar DEV
+        env:
+          URL_DEV: ${{ steps.azure.outputs.url }}
+        run: node scripts/probar-imagen.mjs "$URL_DEV" manifiesto.json
