@@ -7,13 +7,15 @@ const LIMITE_MS = 5000; // Requisito de rendimiento.
 
 const inicio = performance.now();
 let respuesta;
-while (!respuesta) {
+// Recién arrancada puede no responder, o responder con error, durante unos segundos.
+while (!respuesta?.ok) {
   try {
     respuesta = await fetch(url);
   } catch (error) {
     if (performance.now() - inicio > 60_000) throw error;
-    await new Promise((seguir) => setTimeout(seguir, 100));
   }
+  if (performance.now() - inicio > 60_000) break;
+  if (!respuesta?.ok) await new Promise((seguir) => setTimeout(seguir, 100));
 }
 const html = await respuesta.text();
 console.log(`Primera página: ${Math.round(performance.now() - inicio)} ms desde que se empezó a pedir`);
