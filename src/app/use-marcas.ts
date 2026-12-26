@@ -1,51 +1,21 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import type { Marca } from "@/engine/tipos";
 import { escribirMarcas, leerMarcas, marcasEnCartelera, ponerAlDia, ponerMarca, type MarcasGuardadas } from "@/planes/marcas";
+import { crearAlmacen } from "./almacen";
 
-const CLAVE = "filmfit:marcas";
-
-// Si el navegador no permite guardar, las marcas funcionan igual hasta cerrar la página.
-let enMemoria: string | null = null;
-let soloMemoria = false;
-const oyentes = new Set<() => void>();
-
-function leerTexto(): string | null {
-  if (soloMemoria) return enMemoria;
-  try {
-    return localStorage.getItem(CLAVE);
-  } catch {
-    return enMemoria;
-  }
-}
+const almacen = crearAlmacen("filmfit:marcas");
 
 function cambiar(cambio: (guardadas: MarcasGuardadas) => MarcasGuardadas): void {
   // Se parte siempre de lo último guardado, por si otra pestaña lo ha cambiado.
-  const guardadas = leerMarcas(leerTexto());
+  const guardadas = leerMarcas(almacen.leer());
   const nuevas = cambio(guardadas);
-  if (nuevas === guardadas) return;
-  const texto = escribirMarcas(nuevas);
-  try {
-    localStorage.setItem(CLAVE, texto);
-  } catch {
-    soloMemoria = true;
-    enMemoria = texto;
-  }
-  oyentes.forEach((avisar) => avisar());
-}
-
-function suscribir(avisar: () => void): () => void {
-  oyentes.add(avisar);
-  window.addEventListener("storage", avisar); // Cambios hechos en otra pestaña.
-  return () => {
-    oyentes.delete(avisar);
-    window.removeEventListener("storage", avisar);
-  };
+  if (nuevas !== guardadas) almacen.guardar(escribirMarcas(nuevas));
 }
 
 /** Marcas de las películas en cartelera, conservadas en este navegador. */
 export function useMarcas(peliculas: { id: string }[]) {
   // El servidor no conoce las marcas: la página llega sin ellas y se completan al cargar.
-  const texto = useSyncExternalStore(suscribir, leerTexto, () => null);
+  const texto = useSyncExternalStore(almacen.suscribir, almacen.leer, () => null);
   const enCartelera = useMemo(() => new Set(peliculas.map(({ id }) => id)), [peliculas]);
   const marcas = useMemo(() => marcasEnCartelera(leerMarcas(texto), enCartelera), [texto, enCartelera]);
 

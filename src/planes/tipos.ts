@@ -1,5 +1,6 @@
 import type { Version } from "@/data/horarios";
 import type { Criterio, Marca } from "@/engine/tipos";
+import type { Preferencias } from "./preferencias";
 
 /** Límites con los que el motor responde en pocos segundos y con resultado exacto (ver T5). */
 export const MAXIMO_MARCADAS = 15;
@@ -22,6 +23,8 @@ export interface Solicitud {
   fijados?: string[];
   /** Identificadores de pases que no se deben proponer. */
   quitados?: string[];
+  /** Si faltan, se usan las de por defecto. */
+  preferencias?: Preferencias;
 }
 
 /** Plan listo para mostrar. */
