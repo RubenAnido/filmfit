@@ -21,9 +21,19 @@ param githubClientId string = ''
 @description('Clave de la aplicación OAuth de GitHub. Vacía: sin inicio de sesión.')
 param githubClientSecret string = ''
 
+@description('Nombre de la cuenta que crea almacen.bicep. Vacío: sin carga de horarios.')
+param almacen string = ''
+
 // Todo o nada: la aplicación solo debe fiarse de las cabeceras de identidad si Azure las controla.
 var conEntrada = !empty(propietario) && !empty(githubClientId) && !empty(githubClientSecret)
 var secretoDeGitHub = 'github-client-secret'
+
+// Los horarios reales solo tienen sentido si alguien puede entrar a verlos.
+var conAlmacen = conEntrada && !empty(almacen)
+
+resource identidad 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' existing = if (conAlmacen) {
+  name: 'filmfit-${entorno}-app'
+}
 
 // Sin red privada ni almacén de registros: son las partes que costarían dinero estando paradas.
 // Al no indicar destino, los registros solo se pueden ver en directo.
@@ -36,6 +46,9 @@ resource entornoDeContenedores 'Microsoft.App/managedEnvironments@2025-07-01' = 
 resource aplicacion 'Microsoft.App/containerApps@2025-07-01' = {
   name: 'filmfit-${entorno}'
   location: ubicacion
+  identity: conAlmacen
+    ? { type: 'UserAssigned', userAssignedIdentities: { '${identidad.id}': {} } }
+    : { type: 'None' }
   properties: {
     environmentId: entornoDeContenedores.id
     configuration: {
@@ -52,7 +65,18 @@ resource aplicacion 'Microsoft.App/containerApps@2025-07-01' = {
         {
           name: 'web'
           image: imagen
-          env: conEntrada ? [{ name: 'FILMFIT_PROPIETARIO', value: propietario }] : []
+          env: concat(
+            conEntrada ? [{ name: 'FILMFIT_PROPIETARIO', value: propietario }] : [],
+            conAlmacen
+              ? [
+                  {
+                    name: 'FILMFIT_ALMACEN'
+                    value: 'https://${almacen}.blob.${environment().suffixes.storage}/horarios'
+                  }
+                  { name: 'FILMFIT_IDENTIDAD', value: identidad!.properties.clientId }
+                ]
+              : []
+          )
           // El tamaño más pequeño que ofrece el plan de consumo.
           resources: {
             cpu: json('0.25')
