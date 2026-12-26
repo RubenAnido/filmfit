@@ -11,17 +11,17 @@ export interface CarteleraCargada {
   usaTmdb: boolean;
 }
 
-let ultima: { ruta: string; modificado: number; idiomasModificado: number; cargada: CarteleraCargada } | undefined;
+/** Lo último leído de cada fichero: propietario y visitantes usan carteleras distintas a la vez. */
+const leidas = new Map<string, { modificado: number; idiomasModificado: number; cargada: CarteleraCargada }>();
 
 /**
  * Cartelera con la que se planifica. Solo se puede usar en el servidor.
  *
- * Los datos reales se usan únicamente con `npm run dev`. La versión compilada, que es la que
- * se despliega, usa siempre los ficticios: no puede haber datos reales sin inicio de sesión.
+ * No comprueba permisos: la web debe pasar siempre por `@/acceso/cartelera-permitida`.
  */
 export function cargarCartelera(
   carpetaDeDatos = join(process.cwd(), "data"),
-  permitirReales = process.env.NODE_ENV === "development",
+  permitirReales = false,
 ): CarteleraCargada {
   const real = permitirReales ? ultimoCsv(join(carpetaDeDatos, "real")) : null;
   const ruta = real ?? join(carpetaDeDatos, "demo", "horarios.csv");
@@ -33,22 +33,23 @@ export function cargarCartelera(
   const idiomasModificado = statSync(/* turbopackIgnore: true */ rutaIdiomas, { throwIfNoEntry: false })?.mtimeMs ?? 0;
 
   // Se conserva en memoria hasta que cambia alguno de los dos ficheros.
-  if (ultima?.ruta !== ruta || ultima.modificado !== modificado || ultima.idiomasModificado !== idiomasModificado) {
-    const lectura = leerHorarios(readFileSync(/* turbopackIgnore: true */ ruta, "utf8"));
-    if (!lectura.ok) {
-      // No se recurre a los ficticios: parecería que la carga ha ido bien.
-      const { linea, mensaje } = lectura.errores[0]!;
-      throw new Error(`No se puede usar ${ruta}. Línea ${linea}: ${mensaje}`);
-    }
-    const idiomas = idiomasModificado ? cargarIdiomas(rutaIdiomas) : {};
-    const cargada = {
-      cartelera: distinguirDobladas(lectura.cartelera, idiomas),
-      datosReales: real ? new Date(modificado) : null,
-      usaTmdb: lectura.cartelera.peliculas.some(({ id }) => (idiomas[id]?.tmdbId ?? null) !== null),
-    };
-    ultima = { ruta, modificado, idiomasModificado, cargada };
+  const leida = leidas.get(ruta);
+  if (leida?.modificado === modificado && leida.idiomasModificado === idiomasModificado) return leida.cargada;
+
+  const lectura = leerHorarios(readFileSync(/* turbopackIgnore: true */ ruta, "utf8"));
+  if (!lectura.ok) {
+    // No se recurre a los ficticios: parecería que la carga ha ido bien.
+    const { linea, mensaje } = lectura.errores[0]!;
+    throw new Error(`No se puede usar ${ruta}. Línea ${linea}: ${mensaje}`);
   }
-  return ultima.cargada;
+  const idiomas = idiomasModificado ? cargarIdiomas(rutaIdiomas) : {};
+  const cargada = {
+    cartelera: distinguirDobladas(lectura.cartelera, idiomas),
+    datosReales: real ? new Date(modificado) : null,
+    usaTmdb: lectura.cartelera.peliculas.some(({ id }) => (idiomas[id]?.tmdbId ?? null) !== null),
+  };
+  leidas.set(ruta, { modificado, idiomasModificado, cargada });
+  return cargada;
 }
 
 /** Un fichero dañado no impide usar la cartelera: solo se deja de distinguir lo doblado. */

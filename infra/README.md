@@ -31,6 +31,11 @@ En el entorno `dev` de GitHub se guardan `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` y 
 
 Para borrar DEV por completo basta con borrar el grupo de recursos `filmfit-dev`.
 
+## Inicio de sesión
+La aplicación reconoce al propietario por las cabeceras que añade la autenticación de Container Apps. `FILMFIT_PROPIETARIO` es el número de su cuenta de GitHub; sin esa variable, nadie puede entrar.
+
+**No la configures sin activar a la vez la autenticación:** sin ella, cualquiera podría escribir esas cabeceras y hacerse pasar por el propietario.
+
 ## La imagen
 - `.dockerignore` excluye todo salvo lo que se admite a propósito.
 - La comprobación «Imagen» coloca un fichero señuelo en `data/real` y falla si llega a la imagen.

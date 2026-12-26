@@ -1,5 +1,7 @@
 import type { DiaDePases } from "@/planes/cartelera-vista";
 import { fechaLarga } from "./estilos";
+import { VolverAEntrar } from "./sesion";
+import type { ErrorDePases } from "./use-pases-al-abrir";
 
 export interface PaseElegido {
   id: string;
@@ -11,7 +13,7 @@ export interface PaseElegido {
 interface Props {
   dias: DiaDePases[] | null;
   cargando: boolean;
-  error: boolean;
+  error: ErrorDePases | null;
   /** Si se indica, cada pase es un botón. */
   alElegir?: (pase: PaseElegido) => void;
   /** Pase que ya está en el plan: no se puede elegir. */
@@ -21,6 +23,13 @@ interface Props {
 /** Pases de una película por día y cine. */
 export function TablaDePases({ dias, cargando, error, alElegir, actual }: Props) {
   if (cargando) return <p className="mt-2 text-sm opacity-70">Cargando pases…</p>;
+  if (error === "sesion-caducada") {
+    return (
+      <p className="mt-2 text-sm">
+        Tu sesión ha caducado. <VolverAEntrar />
+      </p>
+    );
+  }
   if (error) return <p className="mt-2 text-sm">No se han podido cargar los pases. Ciérralos y vuelve a abrirlos.</p>;
   if (!dias) return null;
 

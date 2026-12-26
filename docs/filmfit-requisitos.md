@@ -156,6 +156,14 @@ FilmFit convierte una lista de películas y unos huecos libres en planes de cine
 - Si falta un cine, se avisa y se conservan sus datos anteriores.
 - Un visitante no puede cargar ficheros.
 
+**HU04. Entrar con mi cuenta**
+- Sin entrar se ve la demo completa, con datos ficticios.
+- Solo mi cuenta de GitHub, reconocida por su número, da acceso a los horarios reales. El permiso se comprueba en el servidor en cada petición.
+- Con otra cuenta se ve la demo y un aviso de que no tiene acceso.
+- Si la sesión caduca, se pide volver a entrar; nunca se mezclan datos reales y ficticios.
+- Si no hay horarios reales cargados, veo la demo y un aviso.
+- Sin la configuración del inicio de sesión, nadie accede a los datos reales, salvo en local con `npm run dev`.
+
 ## 5. Datos
 
 - **Horarios:** fichero CSV generado por un proceso externo, fuera de este repositorio. El repositorio solo incluye datos ficticios.
@@ -184,5 +192,5 @@ Se mantienen Next.js, TypeScript, Tailwind, Prisma, Azure SQL, Container Apps, B
 - **Imágenes:** GitHub Container Registry en lugar de Azure Container Registry, por coste.
 - **Infraestructura:** Bicep mínimo, el mismo para DEV y PRO con distintos parámetros.
 - **Motor:** módulo TypeScript puro con pruebas unitarias, sin dependencias de interfaz ni base de datos.
-- **Autenticación:** un único proveedor (GitHub o Microsoft) con lista de un usuario autorizado.
+- **Autenticación:** GitHub, con la autenticación integrada de Container Apps y un único usuario autorizado.
 - **IA y agentes:** usarlos para desarrollar, probar y revisar. El producto no necesita un modelo de IA en esta versión.

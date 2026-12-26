@@ -1,3 +1,4 @@
+import type { Origen } from "@/acceso/cartelera-permitida";
 import type { Marca } from "@/engine/tipos";
 import type { PeliculaVista } from "@/planes/cartelera-vista";
 import { disponibilidad, filtrarDias, type Filtros } from "@/planes/filtros";
@@ -9,6 +10,7 @@ import { TablaDePases } from "./tabla-de-pases";
 import { usePasesAlAbrir } from "./use-pases-al-abrir";
 
 interface Props {
+  origen: Origen;
   peliculas: PeliculaVista[];
   filtros: Filtros;
   /** Día que se muestra; null son todos. */
@@ -26,7 +28,7 @@ const OPCIONES: { valor: Marca | null; texto: string }[] = [
 
 const LISTA = new Intl.ListFormat("es", { type: "conjunction" });
 
-export function ListaDePeliculas({ peliculas, filtros, fecha, marcas, marcar, quitarTodas }: Props) {
+export function ListaDePeliculas({ origen, peliculas, filtros, fecha, marcas, marcar, quitarTodas }: Props) {
   const marcadas = Object.keys(marcas).length;
   // Las marcadas se ven siempre: cuentan para el máximo y hay que poder desmarcarlas.
   const visibles = peliculas.filter(
@@ -60,6 +62,7 @@ export function ListaDePeliculas({ peliculas, filtros, fecha, marcas, marcar, qu
         {visibles.map((pelicula) => (
           <Pelicula
             key={pelicula.id}
+            origen={origen}
             pelicula={pelicula}
             filtros={filtros}
             fecha={fecha}
@@ -74,6 +77,7 @@ export function ListaDePeliculas({ peliculas, filtros, fecha, marcas, marcar, qu
 }
 
 interface PropsDePelicula {
+  origen: Origen;
   pelicula: PeliculaVista;
   filtros: Filtros;
   fecha: string | null;
@@ -82,12 +86,12 @@ interface PropsDePelicula {
   marcar: (id: string, marca: Marca | null) => void;
 }
 
-function Pelicula({ pelicula, filtros, fecha, marca, limiteAlcanzado, marcar }: PropsDePelicula) {
+function Pelicula({ origen, pelicula, filtros, fecha, marca, limiteAlcanzado, marcar }: PropsDePelicula) {
   const { id, titulo, director, duracionMin } = pelicula;
   const { versiones, cines } = disponibilidad(pelicula, filtros, fecha);
   // Si es por el día, los planes sí pueden incluirla: conviene no confundir los dos casos.
   const otrosDias = cines === 0 && disponibilidad(pelicula, filtros, null).cines > 0;
-  const pases = usePasesAlAbrir(() => pedirPases(id));
+  const pases = usePasesAlAbrir(() => pedirPases(origen, id));
 
   return (
     <li className="py-2">
