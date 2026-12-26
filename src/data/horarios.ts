@@ -121,6 +121,12 @@ export function leerHorarios(texto: string): LecturaDeHorarios {
   return { ok: true, cartelera: { peliculas: [...peliculas.values()], pases: [...pases.values()] } };
 }
 
+/** El cine añade "(re)" al título de las reposiciones: se separa para mostrarlo con palabras. */
+export function separarReposicion(titulo: string): { titulo: string; reposicion: boolean } {
+  const limpio = titulo.replace(/\s+\(re\)$/i, "");
+  return { titulo: limpio, reposicion: limpio !== titulo };
+}
+
 /** Operación inversa de `leerHorarios`, para guardar horarios recién leídos. */
 export function escribirHorarios({ peliculas, pases }: Cartelera): string {
   const porId = new Map(peliculas.map((pelicula) => [pelicula.id, pelicula]));

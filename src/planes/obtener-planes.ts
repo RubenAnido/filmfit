@@ -1,6 +1,6 @@
 import { CINES } from "@/data/cines";
 import { aMinutos, deMinutos } from "@/data/fechas";
-import type { Cartelera, PaseDeCartelera } from "@/data/horarios";
+import { separarReposicion, type Cartelera, type PaseDeCartelera } from "@/data/horarios";
 import { agruparHuecosPorDia, cabeEnHueco, diaDeHueco, MINUTOS_POR_DIA } from "@/engine/huecos";
 import { planificar, type Plan } from "@/engine/planificar";
 import { finDePelicula } from "@/engine/tiempos";
@@ -126,7 +126,7 @@ function esObjeto(valor: unknown): valor is Record<string, unknown> {
 }
 
 function aVista(plan: Plan, cartelera: Cartelera, huecos: Hueco[]): PlanVista {
-  const titulos = new Map(cartelera.peliculas.map((pelicula) => [pelicula.id, pelicula.titulo]));
+  const titulos = new Map(cartelera.peliculas.map((pelicula) => [pelicula.id, separarReposicion(pelicula.titulo).titulo]));
   const cines = new Map(CINES.map((cine) => [cine.id, cine.nombre]));
   // El motor devuelve los mismos pases que recibe, sin conocer su versión: se recupera por id.
   const pases = new Map(cartelera.pases.map((pase) => [pase.id, pase]));

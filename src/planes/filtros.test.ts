@@ -61,7 +61,7 @@ describe("validación en el servidor", () => {
 
 test("la disponibilidad cuenta solo lo que cumple todos los filtros a la vez", () => {
   const pelicula: PeliculaVista = {
-    id: "F1", titulo: "", director: "", duracionMin: 90, paises: "", cartel: null,
+    id: "F1", titulo: "", reposicion: false, director: "", duracionMin: 90, paises: "", cartel: null,
     proyecciones: [
       { fecha: "2027-01-09", version: "DOBLADA", cineId: "nassica" },
       { fecha: "2027-01-08", version: "VOSE", cineId: "nassica" },
@@ -98,7 +98,7 @@ test("filtra los pases y quita los días y cines que quedan vacíos", () => {
 
 test("solo se ofrecen los idiomas y cines con pases, en su orden habitual", () => {
   const pelicula = (version: "VOSE" | "DOBLADA", cineId: string) => ({
-    id: cineId, titulo: "", director: "", duracionMin: 1, paises: "", cartel: null, proyecciones: [{ fecha: "2027-01-08", version, cineId }],
+    id: cineId, titulo: "", reposicion: false, director: "", duracionMin: 1, paises: "", cartel: null, proyecciones: [{ fecha: "2027-01-08", version, cineId }],
   });
   expect(opcionesDisponibles([pelicula("DOBLADA", "nassica"), pelicula("VOSE", "manoteras")])).toEqual({
     versiones: ["VOSE", "DOBLADA"],
