@@ -1,7 +1,7 @@
 import type { Pase } from "@/engine/tipos";
 import { CINES } from "./cines";
-import { separarCsv } from "./csv";
-import { aMinutos, esFecha } from "./fechas";
+import { escribirCsv, separarCsv } from "./csv";
+import { aMinutos, deMinutos, esFecha } from "./fechas";
 
 const COLUMNAS = [
   "cine_id",
@@ -111,6 +111,29 @@ export function leerHorarios(texto: string): LecturaDeHorarios {
 
   if (errores.length > 0) return { ok: false, errores };
   return { ok: true, cartelera: { peliculas: [...peliculas.values()], pases: [...pases.values()] } };
+}
+
+/** Operación inversa de `leerHorarios`, para guardar horarios recién leídos. */
+export function escribirHorarios({ peliculas, pases }: Cartelera): string {
+  const porId = new Map(peliculas.map((pelicula) => [pelicula.id, pelicula]));
+  const filas = pases.map((pase) => {
+    const { fecha, hora } = deMinutos(pase.inicio);
+    const { titulo, director, fechaEstreno } = porId.get(pase.peliculaId)!;
+    const valores: Record<Columna, string> = {
+      cine_id: pase.cineId,
+      fecha,
+      hora,
+      pelicula_id: pase.peliculaId,
+      titulo,
+      director,
+      fecha_estreno_es: fechaEstreno,
+      duracion_min: String(pase.duracion),
+      version: pase.version,
+      formato: pase.formato,
+    };
+    return COLUMNAS.map((columna) => valores[columna]);
+  });
+  return escribirCsv([[...COLUMNAS], ...filas]);
 }
 
 function fallo(linea: number, mensaje: string): LecturaDeHorarios {

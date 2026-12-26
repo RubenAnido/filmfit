@@ -1,0 +1,90 @@
+import { readFileSync } from "node:fs";
+import { expect, test } from "vitest";
+import { prepararGuardado } from "./cartelera";
+import { combinar, escribirGuardado, leerGuardado, resumir, type Guardado } from "./guardado";
+import { escribirHorarios, leerHorarios } from "./horarios";
+import type { Idiomas } from "./idiomas";
+
+const CABECERA = "cine_id,fecha,hora,pelicula_id,titulo,director,fecha_estreno_es,duracion_min,version,formato";
+const AYER = new Date("2027-01-07T10:00:00Z");
+const HOY = new Date("2027-01-08T10:00:00Z");
+
+function leer(...lineas: string[]) {
+  const lectura = leerHorarios([CABECERA, ...lineas].join("\n"));
+  if (!lectura.ok) throw new Error(lectura.errores[0]!.mensaje);
+  return lectura.cartelera;
+}
+const linea = (cine: string, hora: string, id: string, titulo = id, version = "VOSE") =>
+  `${cine},2027-01-08,${hora},${id},${titulo},,,120,${version},`;
+const cargar = (anterior: Guardado | null, lineas: string[], recogido: Date, idiomas: Idiomas = {}) =>
+  combinar(anterior, { cartelera: leer(...lineas), idiomas, recogido }, recogido);
+const pasesDe = ({ cartelera }: Guardado) => cartelera.pases.map(({ cineId, peliculaId }) => `${cineId} ${peliculaId}`);
+const idioma = (titulo: string, codigo: string) => ({ titulo, idioma: codigo, tmdbId: 1, manual: false, consultado: "2027-01-01" });
+
+test("escribir y volver a leer los horarios de demo no cambia nada", () => {
+  const demo = leerHorarios(readFileSync("data/demo/horarios.csv", "utf8"));
+  if (!demo.ok) throw new Error();
+  expect(leerHorarios(escribirHorarios(demo.cartelera))).toEqual(demo);
+});
+
+test("se conservan comas, comillas y saltos de línea en los títulos", () => {
+  const cartelera = leer(linea("nassica", "18:00", "F1", '"Hola, ""tú""\nadiós"'));
+  expect(cartelera.peliculas[0]!.titulo).toBe('Hola, "tú"\nadiós');
+  expect(leerHorarios(escribirHorarios(cartelera))).toEqual({ ok: true, cartelera });
+});
+
+test("cargar dos veces lo mismo no duplica pases", () => {
+  const lineas = [linea("nassica", "18:00", "F1"), linea("manoteras", "20:00", "F1")];
+  const una = cargar(null, lineas, HOY);
+  expect(cargar(una, lineas, HOY)).toEqual(una);
+});
+
+test("un cine que falta conserva sus datos y su fecha; uno que viene se sustituye entero", () => {
+  const antes = cargar(null, [linea("nassica", "18:00", "F1"), linea("manoteras", "18:00", "F2"), linea("manoteras", "20:00", "F3")], AYER);
+  const ahora = cargar(antes, [linea("manoteras", "22:00", "F4")], HOY);
+  expect(pasesDe(ahora)).toEqual(["manoteras F4", "nassica F1"]);
+  // F2 y F3 ya no se proyectan en ningún sitio.
+  expect(ahora.cartelera.peliculas.map(({ id }) => id)).toEqual(["F4", "F1"]);
+  expect(ahora.recogidos).toEqual({ nassica: AYER, manoteras: HOY });
+
+  const { datosReales, atrasados } = prepararGuardado(ahora);
+  expect(datosReales).toEqual(HOY);
+  expect(atrasados).toEqual([{ cine: "Nassica", recogido: AYER }]);
+  expect(resumir(ahora, new Set(["manoteras"]))).toEqual({
+    cines: [
+      { nombre: "Manoteras", pases: 1, desde: "2027-01-08", hasta: "2027-01-08", conservadoDe: null },
+      { nombre: "Nassica", pases: 1, desde: "2027-01-08", hasta: "2027-01-08", conservadoDe: AYER },
+    ],
+    sinDatos: ["Méndez Álvaro", "Parquesur"],
+    peliculas: 2,
+    sinConfirmar: 0,
+  });
+});
+
+test("una película repetida en la carga anterior usa los datos nuevos", () => {
+  const antes = cargar(null, [linea("nassica", "18:00", "F1", "Antiguo")], AYER);
+  const ahora = cargar(antes, [linea("manoteras", "18:00", "F1", "Nuevo")], HOY);
+  expect(ahora.cartelera.peliculas.map(({ titulo }) => titulo)).toEqual(["Nuevo"]);
+  expect(ahora.cartelera.pases).toHaveLength(2);
+});
+
+test("los idiomas conocidos se conservan aunque no se vuelvan a cargar", () => {
+  const lineas = ["F1", "F2"].map((id) => linea("nassica", "18:00", id, id, "CASTELLANO"));
+  const antes = cargar(null, lineas, AYER, { F1: idioma("F1", "es") });
+  expect(resumir(antes, new Set()).sinConfirmar).toBe(1);
+  const ahora = cargar(antes, lineas, HOY, { F2: idioma("F2", "en") });
+  expect(prepararGuardado(ahora).cartelera.pases.map(({ version }) => version)).toEqual(["ESPAÑOLA", "DOBLADA"]);
+  expect(resumir(ahora, new Set()).sinConfirmar).toBe(0);
+});
+
+test("lo guardado se recupera igual", () => {
+  const guardado = cargar(null, [linea("nassica", "00:30", "F1", "Ñandú")], HOY, { F1: idioma("Ñandú", "es") });
+  expect(leerGuardado(escribirGuardado(guardado))).toEqual(guardado);
+});
+
+test("un documento dañado o de otra versión no se interpreta", () => {
+  const bueno = JSON.parse(escribirGuardado(cargar(null, [linea("nassica", "18:00", "F1")], HOY)));
+  const casos = [{ version: 2 }, { horarios: "x" }, { horarios: undefined }, { idiomas: "{" }, { recogidos: {} }, { recogidos: { nassica: "ayer" } }, { cargado: "x" }];
+  for (const cambio of casos) expect(leerGuardado(JSON.stringify({ ...bueno, ...cambio }))).toBeNull();
+  for (const texto of ["", "null", "{", "[]"]) expect(leerGuardado(texto)).toBeNull();
+});

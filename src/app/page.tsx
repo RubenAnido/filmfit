@@ -3,15 +3,10 @@ import { Suspense } from "react";
 import { carteleraDeLaPagina } from "@/acceso/cartelera-permitida";
 import { deMinutos } from "@/data/fechas";
 import { resumirPeliculas } from "@/planes/cartelera-vista";
+import { fechaYHora } from "./estilos";
 import { Planificador } from "./planificador";
 import { Sesion } from "./sesion";
 import logoTmdb from "./tmdb.svg";
-
-const FORMATO_FECHA = new Intl.DateTimeFormat("es-ES", {
-  dateStyle: "long",
-  timeStyle: "short",
-  timeZone: "Europe/Madrid",
-});
 
 export default function Home() {
   return (
@@ -27,19 +22,22 @@ export default function Home() {
 }
 
 async function Contenido() {
-  const { cartelera, datosReales, usaTmdb, acceso, origen } = await carteleraDeLaPagina();
+  const { cartelera, datosReales, atrasados, huella, usaTmdb, acceso, origen, puedeCargar } = await carteleraDeLaPagina();
   const inicios = cartelera.pases.map((pase) => pase.inicio);
 
   return (
     <>
       <p className="opacity-80">
         {datosReales
-          ? `Cartelera real, recogida el ${FORMATO_FECHA.format(datosReales)}.`
+          ? `Cartelera real, recogida el ${fechaYHora(datosReales)}.`
           : "Los datos son ficticios."}
+        {atrasados.map(({ cine, recogido }) => ` ${cine} no se ha actualizado desde el ${fechaYHora(recogido)}.`)}
         {!datosReales && acceso.tipo === "propietario" && " Todavía no hay horarios reales cargados."}
       </p>
-      <Sesion acceso={acceso} />
+      <Sesion acceso={acceso} puedeCargar={puedeCargar} />
+      {/* Con otros datos se empieza de nuevo: los planes y pases a la vista ya no valdrían. */}
       <Planificador
+        key={huella}
         origen={origen}
         peliculas={resumirPeliculas(cartelera)}
         primeraFecha={deMinutos(Math.min(...inicios)).fecha}
