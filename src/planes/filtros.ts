@@ -10,14 +10,17 @@ export interface Filtros {
 }
 
 /** En el orden en que se muestran. */
-export const VERSIONES: Version[] = ["VOSE", "CASTELLANO", "DOBLADA"];
+export const VERSIONES: Version[] = ["VOSE", "ESPAÑOLA", "CASTELLANO", "DOBLADA"];
 
 const IDS_DE_CINES = CINES.map((cine) => cine.id);
 
-export const FILTROS_POR_DEFECTO: Filtros = { versiones: ["VOSE", "CASTELLANO"], cines: IDS_DE_CINES };
+export const FILTROS_POR_DEFECTO: Filtros = {
+  versiones: ["VOSE", "ESPAÑOLA", "CASTELLANO"],
+  cines: IDS_DE_CINES,
+};
 
-/** Permite cambiar el formato en el futuro sin interpretar mal lo guardado. */
-const VERSION_DEL_FORMATO = 1;
+/** Permite cambiar el formato sin interpretar mal lo guardado. En el 1 no existía ESPAÑOLA. */
+const VERSION_DEL_FORMATO = 2;
 
 /** Interpreta lo guardado en el navegador. Lo que falte o esté dañado toma su valor por defecto. */
 export function leerFiltros(texto: string | null): Filtros {
@@ -27,9 +30,14 @@ export function leerFiltros(texto: string | null): Filtros {
   } catch {
     return FILTROS_POR_DEFECTO;
   }
-  if (!esObjeto(datos) || datos.version !== VERSION_DEL_FORMATO) return FILTROS_POR_DEFECTO;
+  if (!esObjeto(datos) || (datos.version !== VERSION_DEL_FORMATO && datos.version !== 1)) return FILTROS_POR_DEFECTO;
+  // Antes, «Castellano» incluía el cine español: quien lo tenía activado lo sigue viendo.
+  const versiones =
+    datos.version === 1 && Array.isArray(datos.versiones) && datos.versiones.includes("CASTELLANO")
+      ? [...datos.versiones, "ESPAÑOLA"]
+      : datos.versiones;
   return {
-    versiones: conocidos(datos.versiones, VERSIONES) ?? FILTROS_POR_DEFECTO.versiones,
+    versiones: conocidos(versiones, VERSIONES) ?? FILTROS_POR_DEFECTO.versiones,
     cines: conocidos(datos.cines, IDS_DE_CINES) ?? FILTROS_POR_DEFECTO.cines,
   };
 }

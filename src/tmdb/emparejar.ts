@@ -30,11 +30,13 @@ export function tituloParaBuscar(titulo: string): string {
   return titulo.replace(/\s*\([^)]*\)\s*$/, "").trim() || titulo;
 }
 
-/** Indica si coincide algún director. No importa el orden de nombre y apellidos. */
+/** Indica si coincide algún director. No importan el orden de nombre y apellidos ni los guiones. */
 export function coincideDirector(director: string, directores: string[]): boolean {
   const clave = (nombre: string) => normalizar(nombre).split(" ").sort().join(" ");
-  const deCartelera = director.split(",").map(clave).filter(Boolean);
-  const deTmdb = new Set(directores.map(clave));
+  // "Jung-jae" puede estar escrito "Jungjae" o "Jung jae": valen las dos formas.
+  const claves = (nombre: string) => [clave(nombre), clave(nombre.replace(/[-‐‑]/g, ""))].filter(Boolean);
+  const deCartelera = director.split(",").flatMap(claves);
+  const deTmdb = new Set(directores.flatMap(claves));
   return deCartelera.some((nombre) => deTmdb.has(nombre));
 }
 

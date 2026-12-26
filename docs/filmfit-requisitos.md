@@ -126,7 +126,7 @@ FilmFit convierte una lista de películas y unos huecos libres en planes de cine
 - La lista se conserva al cerrar y volver a abrir.
 
 **HU05. Filtrar**
-- Por defecto se muestran VOSE y castellano, en todos los cines. Los filtros de idioma y cine se conservan al cerrar y volver a abrir.
+- Por defecto se muestran VOSE, españolas y castellano sin confirmar, en todos los cines. Los filtros de idioma y cine se conservan al cerrar y volver a abrir.
 - Ningún plan contiene pases que los filtros excluyan.
 - Puedo ver un solo día en la lista y en sus pases, con su fecha real; los planes no cambian.
 - Una película marcada sin pases por los filtros sigue en la lista, con un aviso; si es imprescindible, el plan explica por qué falta.
@@ -171,7 +171,7 @@ manoteras,2027-01-08,18:00,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE
 
 - `cine_id`: `manoteras`, `mendez-alvaro`, `nassica` o `parquesur`.
 - Pueden ir vacíos `director`, `fecha_estreno_es` y `formato`; el resto es obligatorio.
-- `version`: VOSE, DOBLADA o CASTELLANO (sin distinguir; se resuelve con TMDB).
+- `version`: VOSE, DOBLADA o CASTELLANO (sin distinguir). Con el idioma original de TMDB, CASTELLANO se muestra como española o doblada; sin una coincidencia segura, como «Castellano, sin confirmar».
 - `pelicula_id`: identificador de la fuente, si existe; si no, uno estable generado por el extractor.
 - Fechas y horas reales, en horario de Madrid. Un hueco puede terminar pasada la medianoche.
 

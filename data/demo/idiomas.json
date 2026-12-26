@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "peliculas": {
+    "F006": { "titulo": "El último tranvía", "idioma": "es", "tmdbId": null, "manual": true, "consultado": "2026-12-26" },
+    "F007": { "titulo": "Un verano sin mapas", "idioma": "fr", "tmdbId": null, "manual": true, "consultado": "2026-12-26" }
+  }
+}

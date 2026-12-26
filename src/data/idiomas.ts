@@ -1,3 +1,5 @@
+import type { Cartelera } from "./horarios";
+
 /** Idioma original de una película y de dónde sale. */
 export interface IdiomaGuardado {
   /** Título en la cartelera: si cambia, se vuelve a consultar. */
@@ -35,6 +37,24 @@ export function leerIdiomas(texto: string): Idiomas | null {
 
 export function escribirIdiomas(peliculas: Idiomas): string {
   return `${JSON.stringify({ version: VERSION, peliculas }, null, 2)}\n`;
+}
+
+/** Cambia los pases en CASTELLANO a ESPAÑOLA o DOBLADA cuando se conoce el idioma original de la película. */
+export function distinguirDobladas({ peliculas, pases }: Cartelera, idiomas: Idiomas): Cartelera {
+  const conocidos = new Map<string, string>();
+  for (const { id, titulo } of peliculas) {
+    const guardado = Object.hasOwn(idiomas, id) ? idiomas[id] : undefined;
+    // Con otro título, lo guardado podría ser de otra película.
+    if (guardado?.idioma && guardado.titulo === titulo) conocidos.set(id, guardado.idioma);
+  }
+  return {
+    peliculas,
+    pases: pases.map((pase) => {
+      const idioma = conocidos.get(pase.peliculaId);
+      if (pase.version !== "CASTELLANO" || !idioma) return pase;
+      return { ...pase, version: idioma === "es" ? "ESPAÑOLA" : "DOBLADA" };
+    }),
+  };
 }
 
 export function esCodigoDeIdioma(texto: string): boolean {
