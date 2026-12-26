@@ -17,8 +17,14 @@ const COLUMNAS = [
 ] as const;
 type Columna = (typeof COLUMNAS)[number];
 
+/** Las que puede indicar el fichero de horarios. */
 const VERSIONES = ["VOSE", "DOBLADA", "CASTELLANO"] as const;
-export type Version = (typeof VERSIONES)[number];
+
+/**
+ * El fichero no distingue el cine español del doblado: ambos son CASTELLANO. Al conocer el idioma
+ * original pasan a ESPAÑOLA o DOBLADA (ver `distinguirDobladas`); CASTELLANO queda sin confirmar.
+ */
+export type Version = (typeof VERSIONES)[number] | "ESPAÑOLA";
 
 export interface Pelicula {
   id: string;

@@ -1,7 +1,9 @@
+import Image from "next/image";
 import { cargarCartelera } from "@/data/cartelera";
 import { deMinutos } from "@/data/fechas";
 import { resumirPeliculas } from "@/planes/cartelera-vista";
 import { Planificador } from "./planificador";
+import logoTmdb from "./tmdb.svg";
 
 const FORMATO_FECHA = new Intl.DateTimeFormat("es-ES", {
   dateStyle: "long",
@@ -10,7 +12,7 @@ const FORMATO_FECHA = new Intl.DateTimeFormat("es-ES", {
 });
 
 export default function Home() {
-  const { cartelera, datosReales } = cargarCartelera();
+  const { cartelera, datosReales, usaTmdb } = cargarCartelera();
   const inicios = cartelera.pases.map((pase) => pase.inicio);
 
   return (
@@ -27,6 +29,18 @@ export default function Home() {
         primeraFecha={deMinutos(Math.min(...inicios)).fecha}
         ultimaFecha={deMinutos(Math.max(...inicios)).fecha}
       />
+      {usaTmdb && (
+        <footer className="mt-16 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-current/15 pt-4 text-sm">
+          <Image src={logoTmdb} alt="TMDB" className="h-3 w-auto" />
+          {/* El aviso va en inglés porque es el texto que exigen sus condiciones. */}
+          <p className="opacity-70">
+            El idioma original de las películas procede de TMDB.{" "}
+            <span lang="en">
+              This product uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.
+            </span>
+          </p>
+        </footer>
+      )}
     </main>
   );
 }

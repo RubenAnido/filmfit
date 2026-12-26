@@ -15,16 +15,22 @@ test("lo guardado se recupera igual", () => {
 test.each([
   ["nada guardado", null],
   ["texto dañado", "{"],
-  ["otra versión", JSON.stringify({ version: 2, ...soloDobladaEnNassica })],
-  ["listas vacías", JSON.stringify({ version: 1, versiones: [], cines: [] })],
-  ["valores desconocidos", JSON.stringify({ version: 1, versiones: ["VO"], cines: "nassica" })],
+  ["otra versión", JSON.stringify({ version: 3, ...soloDobladaEnNassica })],
+  ["listas vacías", JSON.stringify({ version: 2, versiones: [], cines: [] })],
+  ["valores desconocidos", JSON.stringify({ version: 2, versiones: ["VO"], cines: "nassica" })],
 ])("con %s se usan los valores por defecto", (_, texto) => {
   expect(leerFiltros(texto)).toEqual(FILTROS_POR_DEFECTO);
 });
 
 test("de lo guardado se aprovecha lo conocido", () => {
-  const texto = JSON.stringify({ version: 1, versiones: ["DOBLADA", "X"], cines: ["parquesur", "cerrado"] });
+  const texto = JSON.stringify({ version: 2, versiones: ["DOBLADA", "X"], cines: ["parquesur", "cerrado"] });
   expect(leerFiltros(texto)).toEqual({ versiones: ["DOBLADA"], cines: ["parquesur"] });
+});
+
+test("lo guardado antes de distinguir el cine español lo incluye si estaba «Castellano»", () => {
+  const leer = (versiones: string[]) => leerFiltros(JSON.stringify({ version: 1, versiones, cines: ["nassica"] })).versiones;
+  expect(leer(["VOSE", "CASTELLANO"])).toEqual(["VOSE", "ESPAÑOLA", "CASTELLANO"]);
+  expect(leer(["VOSE", "DOBLADA"])).toEqual(["VOSE", "DOBLADA"]);
 });
 
 test("se activa y desactiva cada valor, salvo el último", () => {

@@ -12,7 +12,7 @@ Con `npm run dev`, la aplicación usa el CSV más reciente de `data/real/`; si n
 
 ### Saber qué está doblado
 
-Los horarios no siempre distinguen el cine español del doblado. `npm run tmdb` busca el idioma original de cada película en [TMDB](https://www.themoviedb.org) y lo guarda en `data/real/idiomas.json`. La pantalla todavía no lo usa.
+Los horarios no siempre distinguen el cine español del doblado. `npm run tmdb` busca el idioma original de cada película en [TMDB](https://www.themoviedb.org) y lo guarda en `data/real/idiomas.json`. La pantalla lo aplica al recargar la página.
 
 1. Pide una clave gratuita en los ajustes de tu cuenta de TMDB, apartado «API».
 2. Crea el fichero `.env.local` con la línea `TMDB_CLAVE=tu-clave`. Git lo ignora y no se despliega.

@@ -5,7 +5,8 @@ import { CAMPO, fechaLarga } from "./estilos";
 
 const NOMBRE_VERSION: Record<Version, string> = {
   VOSE: "VOSE",
-  CASTELLANO: "Castellano",
+  ESPAÑOLA: "Española",
+  CASTELLANO: "Castellano, sin confirmar",
   DOBLADA: "Doblada",
 };
 const NOMBRES_DE_CINES = new Map(CINES.map(({ id, nombre }) => [id, nombre]));
@@ -56,7 +57,7 @@ export function TusFiltros({ filtros, cambiar, fechas, fecha, cambiarFecha }: Pr
         </label>
       </div>
       <p className="mt-2 text-sm opacity-70">
-        «Castellano» puede ser cine español o una película doblada: los horarios no lo distinguen.
+        «Castellano, sin confirmar» puede ser cine español o doblado: no se conoce su idioma original.
       </p>
     </section>
   );
