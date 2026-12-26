@@ -2,9 +2,9 @@ import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import { carteleraDeLaPagina } from "@/acceso/cartelera-permitida";
+import { carteleraDeLaPagina, type Origen } from "@/acceso/cartelera-permitida";
 import { obtenerAlmacen } from "@/almacen/almacen";
-import { pedirAlternativas, pedirPases, pedirPlanes } from "../acciones";
+import { pedirAlternativas, pedirPelicula, pedirPlanes } from "../acciones";
 import { cargarHorarios, compartirHorarios } from "./acciones";
 
 let recibidas = new Headers();
@@ -25,6 +25,12 @@ function entrarComo(id: string) {
   recibidas = new Headers({ "X-MS-CLIENT-PRINCIPAL-ID": id, "X-MS-CLIENT-PRINCIPAL-IDP": "github" });
 }
 const guardado = () => readFileSync(join(almacen, "cartelera.json"), "utf8");
+
+/** Solo los pases, o el motivo por el que no se dan. */
+async function pedirPases(origen: Origen, peliculaId: string) {
+  const respuesta = await pedirPelicula(origen, peliculaId);
+  return typeof respuesta === "string" ? respuesta : respuesta.dias;
+}
 
 beforeEach(() => {
   // Antes de los pases de las pruebas.

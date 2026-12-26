@@ -28,7 +28,7 @@ export function ListaDePeliculas({ origen, peliculas, filtros, fecha, marcas, ma
       <h2 className="sr-only">Películas</h2>
       <p className="text-sm opacity-70">
         Marca «Sí o sí» las que no te quieres perder y «Quizás» las que verías si encajan. Las demás no entran en los
-        planes. Pulsa otra vez para desmarcar.
+        planes. Pulsa otra vez para desmarcar. En el cartel o el título tienes sus datos y sus pases.
       </p>
       <div className="mt-2 flex min-h-9 flex-wrap items-center gap-x-4 gap-y-2 text-sm">
         <p role="status">

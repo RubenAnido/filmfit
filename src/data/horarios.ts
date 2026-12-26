@@ -2,6 +2,7 @@ import type { Pase } from "@/engine/tipos";
 import { CINES } from "./cines";
 import { escribirCsv, separarCsv } from "./csv";
 import { aMinutos, deMinutos, esFecha } from "./fechas";
+import type { Detalles } from "./idiomas";
 
 const COLUMNAS = [
   "cine_id",
@@ -37,12 +38,12 @@ export interface Pelicula {
   id: string;
   /** El que le da el cine. */
   titulo: string;
-  /** El de su ficha, si la tiene (ver `aplicarFichas`). */
-  tituloTmdb?: string;
   /** Vacío si la fuente no lo indica. */
   director: string;
   /** AAAA-MM-DD, o vacío si la fuente no lo indica. */
   fechaEstreno: string;
+  /** Los de su ficha, si la tiene (ver `aplicarFichas`). */
+  detalles?: Detalles;
 }
 
 /** Pase del motor más los datos que solo necesita la pantalla. */
@@ -125,9 +126,9 @@ export function leerHorarios(texto: string): LecturaDeHorarios {
 }
 
 /** Título que se muestra. El cine añade "(re)" al de las reposiciones: se separa para decirlo con palabras. */
-export function tituloVisible({ titulo, tituloTmdb }: Pelicula): { titulo: string; reposicion: boolean } {
+export function tituloVisible({ titulo, detalles }: Pelicula): { titulo: string; reposicion: boolean } {
   const limpio = titulo.replace(/\s+\(re\)$/i, "");
-  return { titulo: tituloTmdb || limpio, reposicion: limpio !== titulo };
+  return { titulo: detalles?.titulo || limpio, reposicion: limpio !== titulo };
 }
 
 /** Operación inversa de `leerHorarios`, para guardar horarios recién leídos. */

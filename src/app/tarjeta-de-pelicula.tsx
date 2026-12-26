@@ -4,11 +4,12 @@ import type { PeliculaVista } from "@/planes/cartelera-vista";
 import { disponibilidad, filtrarDias, type Filtros } from "@/planes/filtros";
 import { formatearDuracion } from "@/planes/linea-de-tiempo";
 import { etiquetaDeVersion } from "@/planes/versiones";
-import { pedirPases } from "./acciones";
+import { pedirPelicula } from "./acciones";
 import { Cartel } from "./cartel";
+import { FichaDePelicula } from "./ficha-de-pelicula";
 import { Portada } from "./portada";
 import { TablaDePases } from "./tabla-de-pases";
-import { usePasesAlAbrir } from "./use-pases-al-abrir";
+import { useAlAbrir } from "./use-al-abrir";
 import { Ventana } from "./ventana";
 
 const OPCIONES: { valor: Marca; texto: string; activo: string }[] = [
@@ -39,17 +40,17 @@ export function TarjetaDePelicula({ origen, pelicula, filtros, fecha, marca, lim
     formatearDuracion(duracionMin),
     LISTA.format(versiones.map(etiquetaDeVersion).filter(Boolean)),
   ].filter(Boolean);
-  const pases = usePasesAlAbrir(() => pedirPases(origen, id));
+  const ventana = useAlAbrir(() => pedirPelicula(origen, id));
 
   return (
     <li className="flex flex-col" data-pelicula={id}>
       <div className="relative aspect-2/3 overflow-hidden rounded-lg">
-        {/* Atajo para el ratón: con el teclado y los lectores de pantalla se usa «Ver pases». */}
+        {/* Atajo para el ratón: con el teclado y los lectores de pantalla se usa el título. */}
         <button
           type="button"
           tabIndex={-1}
           aria-hidden
-          onClick={pases.alternar}
+          onClick={ventana.alternar}
           className="absolute inset-0 h-full w-full cursor-pointer"
         >
           {/* Debajo del cartel: se ve si no hay, mientras llega o si TMDB falla. */}
@@ -58,25 +59,21 @@ export function TarjetaDePelicula({ origen, pelicula, filtros, fecha, marca, lim
         </button>
         {/* Fuera del botón, para que lo lean los lectores de pantalla. Los clics pasan a la imagen. */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-black/70 p-2 text-white backdrop-blur-sm sm:p-3">
-          <h3 className="line-clamp-2 leading-snug font-semibold break-words sm:text-lg sm:leading-snug">{titulo}</h3>
+          <h3 className="leading-snug font-semibold sm:text-lg sm:leading-snug">
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={ventana.alternar}
+              className="block w-full rounded-sm text-left outline-offset-2 outline-white focus-visible:outline-2"
+            >
+              <span className="line-clamp-2 break-words">{titulo}</span>
+            </button>
+          </h3>
           <p className="mt-0.5 text-xs sm:text-sm">{datos.join(" · ")}</p>
         </div>
       </div>
 
-      <p className="mt-2 mb-2 text-sm">
-        <button
-          type="button"
-          className="underline underline-offset-2"
-          aria-haspopup="dialog"
-          aria-label={`Ver pases de ${titulo}`}
-          onClick={pases.alternar}
-        >
-          Ver pases
-        </button>
-      </p>
-
-      {/* Abajo del todo: quedan alineados aunque un título ocupe más líneas. */}
-      <div role="group" aria-label={`Marcar ${titulo}`} className="mt-auto grid grid-cols-2 gap-1.5 text-sm">
+      <div role="group" aria-label={`Marcar ${titulo}`} className="mt-2 grid grid-cols-2 gap-1.5 text-sm">
         {OPCIONES.map(({ valor, texto, activo }) => (
           <button
             key={valor}
@@ -93,16 +90,16 @@ export function TarjetaDePelicula({ origen, pelicula, filtros, fecha, marca, lim
         ))}
       </div>
 
-      {pases.abierto && (
-        <Ventana titulo={titulo} cerrar={pases.alternar}>
-          <p className="text-sm opacity-70">
-            {director && `${director} · `}
-            {reposicion && "Reposición · "}
-            {paises && `${paises} · `}
-            {formatearDuracion(duracionMin)} · Pases que cumplen tus filtros
-          </p>
+      {ventana.abierto && (
+        <Ventana titulo={titulo} cerrar={ventana.alternar}>
+          <FichaDePelicula pelicula={pelicula} detalles={ventana.datos?.detalles ?? null} />
+          <h3 className="mt-5 font-semibold">Pases que cumplen tus filtros</h3>
           <div aria-live="polite">
-            <TablaDePases {...pases} dias={pases.dias && filtrarDias(pases.dias, filtros, fecha)} />
+            <TablaDePases
+              cargando={ventana.cargando}
+              error={ventana.error}
+              dias={ventana.datos && filtrarDias(ventana.datos.dias, filtros, fecha)}
+            />
           </div>
         </Ventana>
       )}

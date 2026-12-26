@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { leerHorarios } from "@/data/horarios";
-import { pasesDePelicula, resumirPeliculas } from "./cartelera-vista";
+import { detallesDePelicula, pasesDePelicula, resumirPeliculas } from "./cartelera-vista";
 
 const linea = (cine: string, fecha: string, hora: string, id: string, titulo: string, resto: string) =>
   `${cine},2027-01-${fecha},${hora},${id},${titulo},Ana,,${resto}`;
@@ -35,9 +35,24 @@ test("resume cada película una vez, por orden alfabético y sin que influyan la
   });
 });
 
+const conFicha = (titulo: string, enTmdb = "") => ({
+  id: "F1", titulo, director: "", fechaEstreno: "",
+  detalles: { titulo: enTmdb, argumento: "Un zorro.", estreno: "2015-11-20", estrenoEnEspana: "2016-02-05", generos: ["Drama", "Familia"] },
+});
+
+test("al abrirla se ven sus detalles, y el título del cine solo si es otro", () => {
+  const abrir = (titulo: string, enTmdb: string) => detallesDePelicula({ peliculas: [conFicha(titulo, enTmdb)], pases: [] }, "F1");
+  expect(abrir("ZORRO (re)", "El zorro")).toEqual({
+    argumento: "Un zorro.", ano: "2015", generos: "Drama, Familia", estrenoEnEspana: "2016-02-05", tituloEnElCine: "ZORRO",
+  });
+  expect(abrir("EL ZORRÓ (re)", "El zorro")?.tituloEnElCine).toBe("");
+  expect(abrir("Zorro", "")?.tituloEnElCine).toBe("");
+  expect(detallesDePelicula(cartelera, "F1")).toBeNull();
+  expect(detallesDePelicula(cartelera, "X")).toBeNull();
+});
+
 test("separa la marca de reposición del título", () => {
-  const con = (titulo: string, tituloTmdb?: string) =>
-    resumirPeliculas({ peliculas: [{ id: "F1", titulo, tituloTmdb, director: "", fechaEstreno: "" }], pases: [] })[0];
+  const con = (titulo: string, enTmdb?: string) => resumirPeliculas({ peliculas: [conFicha(titulo, enTmdb)], pases: [] })[0];
   expect(con("Zorro (re)")).toMatchObject({ titulo: "Zorro", reposicion: true });
   expect(con("ZORRO (re)", "El Zorro")).toMatchObject({ titulo: "El Zorro", reposicion: true });
   // Solo al final y como marca aparte.

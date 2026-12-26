@@ -2,7 +2,7 @@ import type { DiaDePases } from "@/planes/cartelera-vista";
 import { etiquetaDeVersion } from "@/planes/versiones";
 import { fechaLarga } from "./estilos";
 import { VolverAEntrar } from "./sesion";
-import type { ErrorDePases } from "./use-pases-al-abrir";
+import type { ErrorDePases } from "./use-al-abrir";
 
 export interface PaseElegido {
   id: string;

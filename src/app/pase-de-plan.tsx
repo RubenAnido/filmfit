@@ -5,7 +5,7 @@ import { filtrarDias, type Filtros } from "@/planes/filtros";
 import type { HuecoSolicitado, PaseVista } from "@/planes/tipos";
 import { pedirAlternativas } from "./acciones";
 import { TablaDePases } from "./tabla-de-pases";
-import { usePasesAlAbrir } from "./use-pases-al-abrir";
+import { useAlAbrir } from "./use-al-abrir";
 
 /** Lo que necesita cada pase de un plan para poder ajustarlo. */
 export interface ControlDeAjustes {
@@ -22,7 +22,7 @@ const ACCION = "underline underline-offset-2";
 
 export function PaseDePlan({ pase, control }: { pase: PaseVista; control: ControlDeAjustes }) {
   const panel = useId();
-  const pases = usePasesAlAbrir(() => pedirAlternativas(control.origen, pase.peliculaId, control.huecos));
+  const pases = useAlAbrir(() => pedirAlternativas(control.origen, pase.peliculaId, control.huecos));
   const { id, peliculaId, titulo, cine, fecha, inicio } = pase;
   const ajustado: PaseAjustado = { id, peliculaId, titulo, cine, fecha, hora: inicio };
   const fijado = control.fijados.has(id);
@@ -62,12 +62,13 @@ export function PaseDePlan({ pase, control }: { pase: PaseVista; control: Contro
         </span>
       </div>
       <div id={panel} hidden={!pases.abierto}>
-        {pases.dias && (
+        {pases.datos && (
           <p className="mt-2 opacity-70">Pases que caben en tu disponibilidad y cumplen tus filtros. El que elijas quedará fijado.</p>
         )}
         <TablaDePases
-          {...pases}
-          dias={pases.dias && filtrarDias(pases.dias, control.filtros)}
+          cargando={pases.cargando}
+          error={pases.error}
+          dias={pases.datos && filtrarDias(pases.datos, control.filtros)}
           actual={id}
           alElegir={(elegido) => control.fijar({ ...elegido, peliculaId, titulo })}
         />

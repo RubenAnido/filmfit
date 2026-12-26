@@ -64,13 +64,13 @@ export function guardadoDe({ id, titulo }: Pick<Pelicula, "id" | "titulo">, idio
   return guardado?.titulo === titulo ? guardado : undefined;
 }
 
-/** Añade los títulos de TMDB y decide qué son los pases sin marca cuando se conoce el origen de la película. */
+/** Añade los detalles de TMDB y decide qué son los pases sin marca cuando se conoce el origen de la película. */
 export function aplicarFichas({ peliculas, pases }: Cartelera, idiomas: Idiomas): Cartelera {
   const sinMarca = new Map(peliculas.map((pelicula) => [pelicula.id, versionSinMarca(guardadoDe(pelicula, idiomas))]));
   return {
     peliculas: peliculas.map((pelicula) => {
-      const tituloTmdb = guardadoDe(pelicula, idiomas)?.detalles?.titulo;
-      return tituloTmdb ? { ...pelicula, tituloTmdb } : pelicula;
+      const detalles = guardadoDe(pelicula, idiomas)?.detalles;
+      return detalles ? { ...pelicula, detalles } : pelicula;
     }),
     pases: pases.map((pase) =>
       pase.version === "SIN_MARCA" ? { ...pase, version: sinMarca.get(pase.peliculaId) ?? "SIN_MARCA" } : pase,
