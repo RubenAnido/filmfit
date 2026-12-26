@@ -44,3 +44,20 @@ test("fuera de desarrollo, solo el propietario puede ver los datos reales", () =
   expect(puedeVerReales({ tipo: "desactivado" }, undefined)).toBe(false);
   expect(puedeVerReales({ tipo: "desactivado" }, "development")).toBe(true);
 });
+
+test.each([
+  ["el usuario de GitHub, si el perfil no tiene nombre", { claims: [{ typ: "urn:github:login", val: "ana-gh" }] }, "ana-gh"],
+  ["nada, si tampoco llega el usuario", { claims: [] }, ""],
+  ["nada, si los datos no tienen la forma esperada", null, ""],
+])("como nombre se usa %s", (_, datos, nombre) => {
+  const recibidas = cabeceras(YO, "github", "");
+  recibidas.set("X-MS-CLIENT-PRINCIPAL", Buffer.from(JSON.stringify(datos)).toString("base64"));
+  expect(leerAcceso(recibidas, YO)).toEqual({ tipo: "propietario", nombre });
+});
+
+test("los demás datos no cambian quién es el propietario", () => {
+  const recibidas = cabeceras("9", "github", "");
+  const datos = { claims: [{ typ: "urn:github:id", val: YO }, { typ: "urn:github:login", val: "otra" }] };
+  recibidas.set("X-MS-CLIENT-PRINCIPAL", Buffer.from(JSON.stringify(datos)).toString("base64"));
+  expect(leerAcceso(recibidas, YO)).toEqual({ tipo: "ajeno", nombre: "otra" });
+});
