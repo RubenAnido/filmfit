@@ -1,18 +1,19 @@
+import type { ReactNode } from "react";
 import type { Minutos } from "@/engine/tipos";
 import {
-  cambiarDia,
-  esDeMadrugada,
+  DIAS_FIJOS,
+  diasALaVista,
+  franjaCompleta,
+  franjaNueva,
   HORAS_ELEGIBLES,
-  moverTirador,
-  PASO,
-  seSolapa,
-  siguienteFranja,
+  otraFranja,
   textoHora,
   type Franja,
 } from "@/planes/franjas";
 import { situar } from "@/planes/linea-de-tiempo";
-import type { Tramo } from "@/planes/tipos";
-import { BOTON, fechaLarga } from "./estilos";
+import { MAXIMO_DIAS, MAXIMO_HUECOS } from "@/planes/tipos";
+import { BarraDeFranja } from "./barra-de-franja";
+import { BOTON, diaCorto, fechaLarga } from "./estilos";
 
 export type FranjaConClave = Franja & { clave: number };
 
@@ -22,135 +23,168 @@ interface Props {
   /** Días con pases: los únicos que se ofrecen. */
   dias: string[];
   ahora: Minutos;
+  desactivada: boolean;
 }
 
-const TIRADORES: { extremo: keyof Tramo; nombre: string }[] = [
-  { extremo: "desde", nombre: "Desde" },
-  { extremo: "hasta", nombre: "Hasta" },
-];
-/** Horas que se escriben bajo la barra. */
+/** Horas que se escriben sobre las barras. */
 const REFERENCIAS = [10, 14, 18, 22, 26].map((hora) => hora * 60);
 
-export function TuDisponibilidad({ franjas, cambiar, dias, ahora }: Props) {
-  const siguiente = siguienteFranja(franjas, dias, ahora);
+export function TuDisponibilidad({ franjas, cambiar, dias, ahora, desactivada }: Props) {
+  const usados = new Set(franjas.map(({ fecha }) => fecha));
+  const libres = dias.slice(DIAS_FIJOS).filter((dia) => !usados.has(dia));
+  const sinMasFranjas = franjas.length >= MAXIMO_HUECOS;
+  const sinMasDias = sinMasFranjas || usados.size >= MAXIMO_DIAS;
+
+  const anadir = (franja: Franja) =>
+    cambiar([...franjas, { ...franja, clave: Math.max(-1, ...franjas.map(({ clave }) => clave)) + 1 }]);
 
   return (
     <section>
       <h2 className="text-xl font-semibold">Tu disponibilidad</h2>
-      <ul className="mt-3 space-y-3">
-        {franjas.map((franja, i) => {
-          const otras = franjas.filter(({ clave }) => clave !== franja.clave);
-          return (
-            <UnaFranja
-              key={franja.clave}
-              nombre={franjas.length > 1 ? `franja ${i + 1}` : "franja"}
-              franja={franja}
-              otras={otras}
-              dias={dias}
-              ahora={ahora}
-              cambiar={(nueva) =>
-                cambiar(franjas.map((otra) => (otra.clave === franja.clave ? { ...nueva, clave: franja.clave } : otra)))
-              }
-              quitar={otras.length > 0 ? () => cambiar(otras) : null}
-            />
-          );
-        })}
-      </ul>
-      {siguiente && (
-        <button
-          type="button"
-          className={`${BOTON} mt-3`}
-          onClick={() => cambiar([...franjas, { ...siguiente, clave: Math.max(...franjas.map((f) => f.clave)) + 1 }])}
-        >
-          Añadir franja
-        </button>
-      )}
-    </section>
-  );
-}
-
-interface PropsDeFranja {
-  /** Para distinguirla de las demás con un lector de pantalla. */
-  nombre: string;
-  franja: Franja;
-  otras: Franja[];
-  dias: string[];
-  ahora: Minutos;
-  cambiar: (nueva: Franja) => void;
-  /** null si es la única. */
-  quitar: (() => void) | null;
-}
-
-function UnaFranja({ nombre, franja, otras, dias, ahora, cambiar, quitar }: PropsDeFranja) {
-  return (
-    <li className="rounded border border-current/30 p-3">
-      <select
-        aria-label={`Día de la ${nombre}`}
-        className="desplegable w-full"
-        value={franja.fecha}
-        onChange={(e) => cambiar(cambiarDia(franja, e.target.value, otras, ahora))}
-      >
-        {dias.map((dia) => (
-          <option key={dia} value={dia}>
-            {fechaLarga(dia)}
-          </option>
-        ))}
-      </select>
-
-      {/* «Quitar» va aquí y no junto al día: con las fechas más largas no cabría. */}
-      <div className="mt-2 flex min-h-8 items-center justify-between gap-2">
-        <p className="font-medium tabular-nums">
-          {textoHora(franja.desde)} – {textoHora(franja.hasta)}
-          {esDeMadrugada(franja.hasta) && <span className="text-sm font-normal opacity-70"> del día siguiente</span>}
-        </p>
-        {quitar && (
-          <button type="button" className={`${BOTON} text-sm`} aria-label={`Quitar la ${nombre}`} onClick={quitar}>
-            Quitar
-          </button>
-        )}
-      </div>
-
-      {/* Dos controles nativos superpuestos: así funcionan el teclado, el móvil y los lectores de pantalla. */}
-      <div className="relative mt-1 h-7">
-        <div className="absolute inset-x-3 inset-y-0">
-          <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded bg-current/20" />
-          <div
-            className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded bg-sky-700"
-            style={situar(franja, HORAS_ELEGIBLES)}
-          />
-        </div>
-        {TIRADORES.map(({ extremo, nombre: titulo }) => (
-          <input
-            key={extremo}
-            type="range"
-            className="tirador"
-            aria-label={`${titulo}, ${nombre}`}
-            aria-valuetext={`${textoHora(franja[extremo])}${esDeMadrugada(franja[extremo]) ? " del día siguiente" : ""}`}
-            min={HORAS_ELEGIBLES.desde}
-            max={HORAS_ELEGIBLES.hasta}
-            step={PASO}
-            value={franja[extremo]}
-            onChange={(e) => cambiar(moverTirador(franja, extremo, Number(e.target.value), ahora))}
-          />
-        ))}
-      </div>
-      <div className="relative mx-3 h-4 text-xs tabular-nums opacity-70" aria-hidden>
-        {REFERENCIAS.map((hora) => (
+      <div className="relative mt-3 h-5 text-xs tabular-nums opacity-70" aria-hidden>
+        {REFERENCIAS.map((hora, i) => (
           <span
             key={hora}
-            className="absolute -translate-x-1/2"
+            className={`absolute ${i > 0 ? "-translate-x-1/2" : ""}`}
             style={{ left: situar({ desde: hora, hasta: hora }, HORAS_ELEGIBLES).left }}
           >
             {textoHora(hora).slice(0, 2)}
           </span>
         ))}
       </div>
-
-      {seSolapa(franja, otras) && (
-        <p className="mt-2 text-sm font-medium" role="status">
-          Se solapa con otra franja de ese día.
-        </p>
+      <ul>
+        {diasALaVista(dias, franjas).map((dia) => {
+          const delDia = franjas.filter(({ fecha }) => fecha === dia);
+          const otra = otraFranja(dia, delDia, ahora);
+          const nombre = dias.indexOf(dia) < DIAS_FIJOS && <NombreDelDia dia={dia} />;
+          return (
+            <li key={dia} className="border-t border-current/20 py-2">
+              {delDia.length === 0 && (
+                <div className="flex items-center gap-2">
+                  {nombre}
+                  <button
+                    type="button"
+                    className="grow rounded-lg border border-dashed border-current/40 py-1 text-sm hover:bg-current/10 disabled:opacity-50"
+                    aria-label={`Añadir ${fechaLarga(dia)}`}
+                    disabled={sinMasDias}
+                    onClick={() => anadir(franjaNueva(dia, ahora))}
+                  >
+                    + Añadir
+                  </button>
+                </div>
+              )}
+              {delDia.map((franja, i) => {
+                const cual = `${fechaLarga(dia)}${delDia.length > 1 ? `, franja ${i + 1}` : ""}`;
+                return (
+                  <div key={franja.clave} className={i > 0 ? "mt-2" : ""}>
+                    <div className="flex min-h-8 items-center gap-2">
+                      {nombre || (
+                        <select
+                          className="desplegable compacto font-medium"
+                          aria-label={`Cambiar el día ${fechaLarga(dia)}`}
+                          value={dia}
+                          // Cambian todas las del día, para que no se mezclen con las de otro.
+                          onChange={({ target }) =>
+                            cambiar(franjas.map((f) => (f.fecha === dia ? { ...f, fecha: target.value } : f)))
+                          }
+                        >
+                          {dias
+                            .filter((otro) => otro === dia || libres.includes(otro))
+                            .map((otro) => (
+                              <option key={otro} value={otro}>
+                                {diaCorto(otro)}
+                              </option>
+                            ))}
+                        </select>
+                      )}
+                      <span className="grow tabular-nums">
+                        {textoHora(franja.desde)} – {textoHora(franja.hasta)}
+                      </span>
+                      {otra && i === delDia.length - 1 && (
+                        <Icono
+                          nombre={`Añadir otra franja, ${fechaLarga(dia)}`}
+                          titulo="Añadir otra franja este día"
+                          desactivado={sinMasFranjas}
+                          pulsar={() => anadir(otra)}
+                        >
+                          <path d="M8 2.5v11M2.5 8h11" />
+                        </Icono>
+                      )}
+                      <Icono
+                        nombre={`Quitar ${cual}`}
+                        titulo="Quitar"
+                        pulsar={() => cambiar(franjas.filter(({ clave }) => clave !== franja.clave))}
+                      >
+                        <path d="m3.5 3.5 9 9m0-9-9 9" />
+                      </Icono>
+                    </div>
+                    <BarraDeFranja
+                      nombre={cual}
+                      franja={franja}
+                      otras={delDia.filter(({ clave }) => clave !== franja.clave)}
+                      ahora={ahora}
+                      desactivada={desactivada}
+                      cambiar={(nueva) =>
+                        cambiar(franjas.map((f) => (f.clave === franja.clave ? { ...nueva, clave: franja.clave } : f)))
+                      }
+                    />
+                  </div>
+                );
+              })}
+            </li>
+          );
+        })}
+      </ul>
+      {libres[0] && (
+        <button
+          type="button"
+          className={`${BOTON} mt-1 w-full`}
+          disabled={sinMasDias}
+          onClick={() => anadir(franjaCompleta(libres[0]!, ahora))}
+        >
+          Añadir otro día
+        </button>
       )}
-    </li>
+      <p role="status" className="mt-2 text-sm opacity-70 empty:hidden">
+        {sinMasFranjas
+          ? `Has llegado al máximo de ${MAXIMO_HUECOS} franjas.`
+          : sinMasDias && usados.size < dias.length && `Has llegado al máximo de ${MAXIMO_DIAS} días.`}
+      </p>
+    </section>
+  );
+}
+
+function NombreDelDia({ dia }: { dia: string }) {
+  const [semana, numero] = diaCorto(dia).split(" ");
+  return (
+    <span className="w-14 shrink-0" title={fechaLarga(dia)}>
+      <span className="font-medium">{semana}</span> <span className="text-sm opacity-70">{numero}</span>
+    </span>
+  );
+}
+
+interface PropsDeIcono {
+  nombre: string;
+  titulo: string;
+  desactivado?: boolean;
+  pulsar: () => void;
+  children: ReactNode;
+}
+
+/** Todos miden lo mismo. */
+function Icono({ nombre, titulo, desactivado, pulsar, children }: PropsDeIcono) {
+  return (
+    <button
+      type="button"
+      aria-label={nombre}
+      title={titulo}
+      disabled={desactivado}
+      onClick={pulsar}
+      className="grid size-8 shrink-0 place-items-center rounded-lg opacity-70 hover:bg-current/10 hover:opacity-100 disabled:opacity-25"
+    >
+      <svg viewBox="0 0 16 16" aria-hidden className="size-4 fill-none stroke-current stroke-[1.6]" strokeLinecap="round">
+        {children}
+      </svg>
+    </button>
   );
 }

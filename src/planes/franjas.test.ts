@@ -2,13 +2,16 @@ import { describe, expect, test } from "vitest";
 import { aMinutos } from "@/data/fechas";
 import {
   aHueco,
-  cambiarDia,
+  diasALaVista,
   diasConPases,
+  empujarFranja,
+  franjaCompleta,
   franjaNueva,
   horaMinima,
-  moverTirador,
-  seSolapa,
-  siguienteFranja,
+  moverExtremo,
+  moverFranja,
+  otraFranja,
+  PASO,
   type Franja,
 } from "./franjas";
 
@@ -52,51 +55,67 @@ describe("franja nueva", () => {
 });
 
 describe("añadir", () => {
-  const anadir = (franjas: Franja[], dias = [VIE, SAB, DOM] as string[]) => siguienteFranja(franjas, dias, ANTES);
+  const otra = (...delDia: Franja[]) => otraFranja(VIE, delDia, ANTES);
 
-  test("el siguiente día sin franja, siempre desde las 11:00", () => {
-    expect(anadir([franja(VIE, 18, 23)])).toEqual(franja(SAB, 11, 25));
-    expect(anadir([franja(VIE, 11, 25), franja(DOM, 18, 23)])).toEqual(franja(SAB, 11, 25));
+  test("otra franja del día va al mayor rato libre, de tres horas como mucho", () => {
+    expect(otra(franja(VIE, 18, 25))).toEqual(franja(VIE, 10, 13));
+    expect(otra(franja(VIE, 12, 18))).toEqual(franja(VIE, 18, 21));
+    expect(otra(franja(VIE, 12, 25))).toEqual(franja(VIE, 10, 12));
   });
-  test("si no quedan días, un rato libre de los elegidos", () => {
-    expect(anadir([franja(VIE, 11, 15)], [VIE])).toEqual(franja(VIE, 15, 25));
-    expect(anadir([franja(VIE, 16, 25)], [VIE])).toEqual(franja(VIE, 11, 16));
-    expect(anadir([franja(VIE, 11, 25)], [VIE])).toBeNull();
+  test("si no queda una hora seguida, ninguna", () => {
+    expect(otra(franja(VIE, 10, 18), franja(VIE, 18.5, 26.5))).toBeNull();
   });
-  test("respeta los máximos de días y de franjas", () => {
-    const tres = [franja(VIE, 11, 25), franja(SAB, 11, 25), franja(DOM, 11, 20)];
-    expect(anadir(tres, [VIE, SAB, DOM, LUN])).toEqual(franja(DOM, 20, 25));
-    expect(anadir([11, 13, 15, 17, 19, 21].map((desde) => franja(VIE, desde, desde + 1)))).toBeNull();
+  test("no usa las horas que ya han pasado", () => {
+    expect(otraFranja(VIE, [franja(VIE, 20, 27)], m(VIE, "18:10"))).toEqual(franja(VIE, 18.25, 20));
+    expect(otraFranja(VIE, [franja(VIE, 20, 27)], m(VIE, "19:10"))).toBeNull();
+  });
+  test("un día aparte empieza con todas las horas", () => {
+    expect(aHueco(franjaCompleta(LUN, ANTES))).toEqual({ fecha: LUN, inicio: "10:00", fin: "03:00" });
   });
 });
 
-describe("cambiar de día", () => {
-  const tarde = franja(SAB, 18, 23);
-  test("conserva las horas si puede", () => {
-    expect(cambiarDia(tarde, DOM, [], ANTES)).toEqual(franja(DOM, 18, 23));
+describe("mover la franja entera", () => {
+  const noche = franja(VIE, 18, 25);
+  const mover = (desde: number, f = franja(VIE, 11, 15), otras = [noche]) => moverFranja(f, h(desde), otras, ANTES);
+
+  test("conserva la duración y no sale de los límites", () => {
+    expect(mover(12.1)).toEqual(franja(VIE, 12, 16));
+    expect(mover(2)).toEqual(franja(VIE, 10, 14));
+    expect(mover(40, franja(VIE, 11, 15), [])).toEqual(franja(VIE, 23, 27));
   });
-  test("si choca con otra franja, usa el rato libre de ese día", () => {
-    expect(cambiarDia(tarde, VIE, [franja(VIE, 11, 20)], ANTES)).toEqual(franja(VIE, 20, 25));
-    // Sin sitio se deja como estaba, y la pantalla avisa.
-    expect(cambiarDia(tarde, VIE, [franja(VIE, 11, 25)], ANTES)).toEqual(franja(VIE, 18, 23));
+  test("se detiene en la otra y, más allá, la salta; si no cabe, se encoge", () => {
+    expect(mover(16)).toEqual(franja(VIE, 14, 18));
+    expect(mover(22)).toEqual(franja(VIE, 25, 27));
   });
   test("si es hoy, no empieza antes de ahora", () => {
-    expect(cambiarDia(tarde, VIE, [], m(VIE, "19:50"))).toEqual(franja(VIE, 20, 23));
-    expect(cambiarDia(tarde, VIE, [], m(VIE, "22:50"))).toEqual(franja(VIE, 23, 24));
+    expect(moverFranja(noche, h(11), [], m(VIE, "13:10"))).toEqual(franja(VIE, 13.25, 20.25));
+  });
+  test("con el teclado avanza paso a paso y al chocar salta", () => {
+    const empujar = (f: Franja, paso: number) => empujarFranja(f, paso, [noche], ANTES);
+    expect(empujar(franja(VIE, 13, 17), PASO)).toEqual(franja(VIE, 13.25, 17.25));
+    expect(empujar(franja(VIE, 14, 18), PASO)).toEqual(franja(VIE, 25, 27));
+    expect(empujar(franja(VIE, 25, 27), -PASO)).toEqual(franja(VIE, 16, 18));
+    expect(empujar(franja(VIE, 10, 14), -PASO)).toEqual(franja(VIE, 10, 14));
   });
 });
 
-test("los tiradores no se cruzan ni salen de los límites", () => {
+test("los extremos no se cruzan, no salen de los límites ni saltan otra franja", () => {
   const f = franja(VIE, 18, 23);
   const ahora = m(VIE, "13:10");
-  expect(moverTirador(f, "desde", h(10), ahora).desde).toBe(h(13, 15));
-  expect(moverTirador(f, "desde", h(26), ahora).desde).toBe(h(22));
-  expect(moverTirador(f, "hasta", h(10), ahora).hasta).toBe(h(19));
-  expect(moverTirador(f, "hasta", h(30), ahora).hasta).toBe(h(27));
+  const mover = (extremo: "desde" | "hasta", hora: number, otras: Franja[] = []) => moverExtremo(f, extremo, h(hora), otras, ahora)[extremo];
+  expect(mover("desde", 10)).toBe(h(13, 15));
+  expect(mover("desde", 26)).toBe(h(22));
+  expect(mover("hasta", 10)).toBe(h(19));
+  expect(mover("hasta", 30)).toBe(h(27));
+  expect(mover("hasta", 20.1)).toBe(h(20));
+  const otras = [franja(VIE, 14, 16), franja(VIE, 24, 26)];
+  expect(mover("desde", 10, otras)).toBe(h(16));
+  expect(mover("hasta", 27, otras)).toBe(h(24));
   expect(horaMinima(SAB, ahora)).toBe(h(10));
 });
 
-test("dos franjas pueden tocarse, pero no solaparse", () => {
-  expect(seSolapa(franja(VIE, 18, 23), [franja(VIE, 11, 18), franja(SAB, 18, 23)])).toBe(false);
-  expect(seSolapa(franja(VIE, 17, 23), [franja(VIE, 11, 18)])).toBe(true);
+test("se ven los cuatro primeros días y los que tienen franja", () => {
+  const dias = [VIE, SAB, DOM, LUN, "2027-01-12", "2027-01-13"];
+  expect(diasALaVista(dias, [])).toEqual(dias.slice(0, 4));
+  expect(diasALaVista(dias, [franja("2027-01-13", 11, 20), franja(VIE, 11, 20)])).toEqual([VIE, SAB, DOM, LUN, "2027-01-13"]);
 });

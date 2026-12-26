@@ -1,13 +1,17 @@
 import { aMinutos, deMinutos } from "@/data/fechas";
 import { MINUTOS_POR_DIA } from "@/engine/huecos";
 import type { Minutos } from "@/engine/tipos";
-import { MAXIMO_DIAS, MAXIMO_HUECOS, type HuecoSolicitado, type Tramo } from "./tipos";
+import type { HuecoSolicitado, Tramo } from "./tipos";
 
 /** Horas entre las que se puede elegir: de 10:00 a 03:00 del día siguiente. */
 export const HORAS_ELEGIBLES: Tramo = { desde: 10 * 60, hasta: 27 * 60 };
-/** Los tiradores avanzan de cuarto en cuarto de hora y nunca se juntan del todo. */
+/** Las franjas empiezan y acaban en cuartos de hora. */
 export const PASO = 15;
 export const DURACION_MINIMA = 60;
+/** Duración de otra franja en un día que ya tiene alguna, si cabe. */
+const DURACION_ANADIDA = 180;
+/** Días que se ofrecen siempre. Con más, el menú tendría demasiadas filas. */
+export const DIAS_FIJOS = 4;
 /** Horas de una franja nueva: de 11:00 a 01:00. */
 const POR_DEFECTO: Tramo = { desde: 11 * 60, hasta: 25 * 60 };
 
@@ -46,47 +50,97 @@ export function franjaNueva(fecha: string, ahora: Minutos): Franja {
   return { fecha, desde, hasta: Math.max(POR_DEFECTO.hasta, Math.min(desde + DURACION_MINIMA, HORAS_ELEGIBLES.hasta)) };
 }
 
+/** Franja de un día añadido aparte: todas las horas elegibles. */
+export function franjaCompleta(fecha: string, ahora: Minutos): Franja {
+  return { fecha, desde: horaMinima(fecha, ahora), hasta: HORAS_ELEGIBLES.hasta };
+}
+
+/** Otra franja para un día que ya tiene alguna, en su mayor rato libre. null si no queda una hora. */
+export function otraFranja(fecha: string, delDia: Franja[], ahora: Minutos): Franja | null {
+  const [mayor] = ratosLibres(fecha, delDia, ahora).sort((a, b) => b.hasta - b.desde - (a.hasta - a.desde));
+  return mayor ? { fecha, desde: mayor.desde, hasta: Math.min(mayor.hasta, mayor.desde + DURACION_ANADIDA) } : null;
+}
+
 /**
- * Franja que propone «Añadir franja»: el siguiente día sin ninguna o, si ya la tienen todos, un
- * rato libre de los días elegidos. null si no queda sitio.
+ * Lleva la franja entera al rato libre más cercano a la hora pedida, aunque haya que saltar otras.
+ * Conserva su duración, salvo que no quepa: entonces se encoge.
+ *
+ * @param otras las demás franjas del mismo día
  */
-export function siguienteFranja(franjas: Franja[], dias: string[], ahora: Minutos): Franja | null {
-  if (franjas.length >= MAXIMO_HUECOS) return null;
-  const usados = new Set(franjas.map(({ fecha }) => fecha));
-  if (usados.size < MAXIMO_DIAS) {
-    const sinFranja = dias.filter((dia) => !usados.has(dia));
-    const ultima = franjas.at(-1)?.fecha ?? "";
-    const dia = sinFranja.find((dia) => dia > ultima) ?? sinFranja[0];
-    if (dia) return franjaNueva(dia, ahora);
+export function moverFranja(franja: Franja, desde: number, otras: Franja[], ahora: Minutos): Franja {
+  const duracion = franja.hasta - franja.desde;
+  const centro = desde + duracion / 2;
+  let mejor = franja;
+  let menor = Infinity;
+  for (const libre of ratosLibres(franja.fecha, otras, ahora)) {
+    const nueva = colocar(franja, centro, libre);
+    const distancia = Math.abs((nueva.desde + nueva.hasta) / 2 - centro);
+    if (distancia < menor) [mejor, menor] = [nueva, distancia];
   }
-  for (const dia of [...usados].sort()) {
-    const libre = ratoLibre(franjas, dia, ahora);
-    if (libre) return libre;
+  return mejor;
+}
+
+/** Mueve la franja entera un paso, para el teclado. Si no puede avanzar, salta al siguiente rato libre. */
+export function empujarFranja(franja: Franja, paso: number, otras: Franja[], ahora: Minutos): Franja {
+  const libres = ratosLibres(franja.fecha, otras, ahora);
+  const actual = libres.findIndex(({ desde, hasta }) => desde <= franja.desde && franja.hasta <= hasta);
+  const aqui = libres[actual];
+  if (!aqui) return franja;
+  const centro = (franja.desde + franja.hasta) / 2;
+  const movida = colocar(franja, centro + paso, aqui);
+  if (movida.desde !== franja.desde) return movida;
+  const siguiente = libres[actual + Math.sign(paso)];
+  return siguiente ? colocar(franja, centro, siguiente) : franja;
+}
+
+/** Mueve un extremo sin pasar de los límites, del otro extremo ni de las demás franjas del día. */
+export function moverExtremo(franja: Franja, extremo: keyof Tramo, hora: number, otras: Franja[], ahora: Minutos): Franja {
+  const [minima, maxima] = limitesDelExtremo(franja, extremo, otras, ahora);
+  return { ...franja, [extremo]: Math.max(minima, Math.min(redondear(hora), maxima)) };
+}
+
+/** Primera y última hora a las que puede llegar un extremo. */
+export function limitesDelExtremo(
+  franja: Franja,
+  extremo: keyof Tramo,
+  otras: Franja[],
+  ahora: Minutos,
+): [minima: number, maxima: number] {
+  if (extremo === "desde") {
+    const anteriores = otras.filter(({ hasta }) => hasta <= franja.desde).map(({ hasta }) => hasta);
+    return [Math.max(horaMinima(franja.fecha, ahora), ...anteriores), franja.hasta - DURACION_MINIMA];
   }
-  return null;
+  const siguientes = otras.filter(({ desde }) => desde >= franja.hasta).map(({ desde }) => desde);
+  return [franja.desde + DURACION_MINIMA, Math.min(HORAS_ELEGIBLES.hasta, ...siguientes)];
 }
 
-/** Cambia de día una franja. Conserva sus horas, salvo que ya hayan pasado o choquen con otra franja. */
-export function cambiarDia(franja: Franja, fecha: string, otras: Franja[], ahora: Minutos): Franja {
-  const desde = Math.max(franja.desde, horaMinima(fecha, ahora));
-  const cambiada = { fecha, desde, hasta: Math.max(franja.hasta, Math.min(desde + DURACION_MINIMA, HORAS_ELEGIBLES.hasta)) };
-  return seSolapa(cambiada, otras) ? (ratoLibre(otras, fecha, ahora) ?? cambiada) : cambiada;
+/** Días que se muestran: los primeros, siempre; de los demás, solo los que tienen alguna franja. */
+export function diasALaVista(dias: string[], franjas: Franja[]): string[] {
+  const conFranja = new Set(franjas.map(({ fecha }) => fecha));
+  return dias.filter((dia, i) => i < DIAS_FIJOS || conFranja.has(dia));
 }
 
-/** Mueve un tirador sin pasar de los límites ni del otro tirador. */
-export function moverTirador(franja: Franja, extremo: keyof Tramo, hora: number, ahora: Minutos): Franja {
-  const [minima, maxima] =
-    extremo === "desde"
-      ? [horaMinima(franja.fecha, ahora), franja.hasta - DURACION_MINIMA]
-      : [franja.desde + DURACION_MINIMA, HORAS_ELEGIBLES.hasta];
-  return { ...franja, [extremo]: Math.max(minima, Math.min(hora, maxima)) };
+/** Ratos sin franjas de un día, por orden, en los que cabe al menos la más corta. */
+function ratosLibres(fecha: string, delDia: Franja[], ahora: Minutos): Tramo[] {
+  const libres: Tramo[] = [];
+  let desde = horaMinima(fecha, ahora);
+  for (const franja of [...delDia].sort((a, b) => a.desde - b.desde)) {
+    libres.push({ desde, hasta: franja.desde });
+    desde = Math.max(desde, franja.hasta);
+  }
+  libres.push({ desde, hasta: HORAS_ELEGIBLES.hasta });
+  return libres.filter((libre) => libre.hasta - libre.desde >= DURACION_MINIMA);
 }
 
-/** Dos franjas pueden tocarse, pero no solaparse. */
-export function seSolapa(franja: Franja, otras: Franja[]): boolean {
-  return otras.some(
-    (otra) => otra.fecha === franja.fecha && otra.desde < franja.hasta && franja.desde < otra.hasta,
-  );
+/** Pone la franja en un rato libre, con su centro lo más cerca posible del indicado. */
+function colocar(franja: Franja, centro: number, libre: Tramo): Franja {
+  const duracion = Math.min(franja.hasta - franja.desde, libre.hasta - libre.desde);
+  const desde = Math.max(libre.desde, Math.min(redondear(centro - duracion / 2), libre.hasta - duracion));
+  return { ...franja, desde, hasta: desde + duracion };
+}
+
+function redondear(hora: number): number {
+  return Math.round(hora / PASO) * PASO;
 }
 
 /** Formato que espera el servidor. Si la franja empieza pasada la medianoche, su fecha real es la siguiente. */
@@ -102,16 +156,6 @@ export function textoHora(hora: number): string {
 
 export function esDeMadrugada(hora: number): boolean {
   return hora >= MINUTOS_POR_DIA;
-}
-
-/** Primer rato sin franjas dentro del horario por defecto. */
-function ratoLibre(franjas: Franja[], fecha: string, ahora: Minutos): Franja | null {
-  let desde = Math.max(POR_DEFECTO.desde, horaMinima(fecha, ahora));
-  for (const franja of franjas.filter((otra) => otra.fecha === fecha).sort((a, b) => a.desde - b.desde)) {
-    if (franja.desde - desde >= DURACION_MINIMA) return { fecha, desde, hasta: franja.desde };
-    desde = Math.max(desde, franja.hasta);
-  }
-  return POR_DEFECTO.hasta - desde >= DURACION_MINIMA ? { fecha, desde, hasta: POR_DEFECTO.hasta } : null;
 }
 
 function medianoche(fecha: string): Minutos {

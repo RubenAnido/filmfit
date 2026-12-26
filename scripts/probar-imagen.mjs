@@ -50,7 +50,8 @@ const dias = [...new Set([...html.matchAll(/<option value="(\d{4}-\d{2}-\d{2})"/
 exigir(dias.length >= (esDemo ? 3 : 1), "no hay días por delante");
 const solicitud = {
   marcas: Object.fromEntries(ids.map((id, i) => [id, i < 4 ? "imprescindible" : "me-apetece"])),
-  huecos: dias.slice(0, 3).map((fecha) => ({ fecha, inicio: "11:00", fin: "01:00" })),
+  // El máximo de días: es lo que más tarda.
+  huecos: dias.slice(0, 7).map((fecha) => ({ fecha, inicio: "11:00", fin: "01:00" })),
 };
 const pedir = (origen, cabeceras) =>
   fetch(url, {

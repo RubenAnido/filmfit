@@ -64,7 +64,11 @@ FilmFit convierte una lista de películas y unos ratos libres en planes de cine 
 - **Cambio de cine:** 120 minutos desde el fin de la película, con cualquier perfil.
 - **Franja** (en el código, `hueco`)**:** el primer pase se anuncia dentro de la franja y la última película termina antes de que acabe o a la hora exacta. No se admiten franjas solapadas.
 - **Varias franjas el mismo día:** los márgenes, el cambio de cine y el máximo diario también se aplican entre ellas.
-- **Elegir una franja:** de 10:00 a 03:00, de 15 en 15 minutos y de una hora como mínimo. Un día nuevo empieza de 11:00 a 01:00; si es hoy y ya es más tarde, en el siguiente cuarto de hora. Solo se ofrecen los días con pases.
+- **Elegir una franja:** de 10:00 a 03:00, de 15 en 15 minutos y de una hora como mínimo. Una franja nueva va de 11:00 a 01:00; si es hoy y ya es más tarde, empieza en el siguiente cuarto de hora. Solo se ofrecen los días con pases.
+  - Cada franja es una barra en la fila de su día. Se arrastra entera o por sus extremos, también con el teclado.
+  - Se ven los cuatro primeros días. «Añadir otro día» añade el siguiente con todas las horas, y se puede cambiar por otro.
+  - En un día caben varias franjas, sin solaparse. Al arrastrar una entera salta las demás, y se encoge si no cabe; al mover un extremo, se detiene.
+  - Como máximo, 10 franjas en 7 días.
 - **Día de un pase:** el día en que empieza su franja, aunque el pase sea de madrugada.
 - **Prioridad:** más imprescindibles, después más "me apetece", después el criterio propio de cada alternativa y, por último, mejores cines.
 - **Criterios de las alternativas:**

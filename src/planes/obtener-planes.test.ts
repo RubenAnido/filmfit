@@ -169,11 +169,11 @@ describe("solicitudes que se rechazan", () => {
     ["sin huecos", { marcas, huecos: [] }, "Añade al menos una franja"],
     ["sin marcas", { marcas: {}, huecos: [viernes] }, "Marca al menos una película"],
     ["solapados", { marcas, huecos: [viernes, viernes] }, "se solapan"],
-    ["demasiados huecos", { marcas, huecos: Array(7).fill(viernes) }, "6 franjas como máximo"],
+    ["demasiados huecos", { marcas, huecos: Array(11).fill(viernes) }, "10 franjas como máximo"],
     [
       "demasiados días",
-      { marcas, huecos: ["08", "09", "10", "11"].map((d) => ({ ...viernes, fecha: `2027-01-${d}` })) },
-      "3 días como máximo",
+      { marcas, huecos: ["08", "09", "10", "11", "12", "13", "14", "15"].map((d) => ({ ...viernes, fecha: `2027-01-${d}` })) },
+      "7 días como máximo",
     ],
   ])("%s", (_, solicitud, mensaje) => {
     expect(obtenerPlanes(cartelera(FARO), solicitud)).toEqual({ ok: false, mensaje: expect.stringContaining(mensaje) });
