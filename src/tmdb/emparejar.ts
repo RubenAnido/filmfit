@@ -10,6 +10,10 @@ export interface FichaTmdb {
   paises: string[];
   /** AAAA-MM-DD, o vacío si TMDB no lo sabe. */
   estreno: string;
+  /** Lo mismo, del primer estreno en cines de España. */
+  estrenoEnEspana: string;
+  argumento: string;
+  generos: string[];
   directores: string[];
   /** Parte final de la dirección de su cartel, o null si no tiene. */
   cartel: string | null;

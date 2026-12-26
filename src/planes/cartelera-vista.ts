@@ -1,6 +1,6 @@
 import { CINES } from "@/data/cines";
 import { deMinutos } from "@/data/fechas";
-import { separarReposicion, type Cartelera, type PaseDeCartelera, type Version } from "@/data/horarios";
+import { tituloVisible, type Cartelera, type PaseDeCartelera, type Version } from "@/data/horarios";
 
 export interface Proyeccion {
   /** AAAA-MM-DD */
@@ -44,11 +44,12 @@ export function resumirPeliculas(
     else porPelicula.set(pase.peliculaId, [pase]);
   }
   return peliculas
-    .map(({ id, titulo, director }) => {
+    .map((pelicula) => {
+      const { id, director } = pelicula;
       const suyos = porPelicula.get(id) ?? [];
       return {
         id,
-        ...separarReposicion(titulo),
+        ...tituloVisible(pelicula),
         director,
         // Una proyección especial puede durar algún minuto más: se muestra la mayor.
         duracionMin: Math.max(0, ...suyos.map((pase) => pase.duracion)),

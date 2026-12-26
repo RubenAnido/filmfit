@@ -7,10 +7,14 @@ import { leerNumero, verFichas } from "./fichas";
 const HOY = "2027-01-10";
 const pelicula = (id: string, titulo: string) => ({ id, titulo, director: "Ana Ejemplo", fechaEstreno: "" });
 const FARO = pelicula("F1", "El faro");
-const guardado = (cambios: Partial<IdiomaGuardado> = {}): IdiomaGuardado => ({
-  titulo: "El faro", idioma: "es", tmdbId: 1, paises: ["US"], cartel: "/a.jpg", manual: false, consultado: "2027-01-01", ...cambios,
+const detalles = (titulo: string) => ({
+  titulo, argumento: "Un farero.", estreno: "2026-01-02", estrenoEnEspana: "2026-02-03", generos: ["Drama"],
 });
-const SIN_FICHA = { idioma: null, tmdbId: null, paises: [], cartel: null };
+const guardado = (cambios: Partial<IdiomaGuardado> = {}): IdiomaGuardado => ({
+  titulo: "El faro", idioma: "es", tmdbId: 1, paises: ["US"], cartel: "/a.jpg", manual: false, consultado: "2027-01-01",
+  detalles: detalles("El faro"), ...cambios,
+});
+const SIN_FICHA = { idioma: null, tmdbId: null, paises: [], cartel: null, detalles: null };
 
 function cliente(fichas: FichaTmdb[]) {
   return {
@@ -19,7 +23,7 @@ function cliente(fichas: FichaTmdb[]) {
   };
 }
 const ficha = (id: number, titulo: string, director = "Ana Ejemplo", idioma = "en"): FichaTmdb => ({
-  id, titulo, tituloOriginal: titulo, idioma, paises: ["US"], estreno: "", directores: [director], cartel: "/a.jpg",
+  ...detalles(titulo), id, tituloOriginal: titulo, idioma, paises: ["US"], directores: [director], cartel: "/a.jpg",
 });
 
 describe("qué se consulta", () => {
@@ -33,6 +37,7 @@ describe("qué se consulta", () => {
     ["con otro título", guardado({ titulo: "Otra" }), true],
     ["de antes de guardar los carteles", guardado({ cartel: undefined }), true],
     ["de antes de guardar los países", guardado({ paises: undefined }), true],
+    ["de antes de guardar los detalles", guardado({ detalles: undefined }), true],
     ["sin país en TMDB", guardado({ paises: [] }), false],
     ["elegida a mano y caducada", guardado({ manual: true, consultado: "2026-01-01" }), true],
     ["idioma escrito a mano, aunque sea antiguo", guardado({ manual: true, tmdbId: null, consultado: "2020-01-01" }), false],
@@ -43,7 +48,7 @@ describe("qué se consulta", () => {
 });
 
 describe("consultar", () => {
-  test("con una coincidencia segura guarda el idioma, los países y el cartel", async () => {
+  test("con una coincidencia segura guarda sus datos", async () => {
     const r = await consultar(FARO, undefined, cliente([ficha(1, "El faro")]), HOY);
     expect(r).toEqual({ guardado: guardado({ idioma: "en", consultado: HOY }), candidatas: [] });
   });
@@ -62,7 +67,16 @@ describe("consultar", () => {
     const c = cliente([ficha(8, "Otro título", "Otra Persona", "ko")]);
     const r = await consultar(FARO, guardado({ tmdbId: 8, manual: true }), c, HOY);
     expect(c.buscar).not.toHaveBeenCalled();
-    expect(r.guardado).toEqual(guardado({ tmdbId: 8, manual: true, idioma: "ko", consultado: HOY }));
+    expect(r.guardado).toEqual(guardado({ tmdbId: 8, manual: true, idioma: "ko", consultado: HOY, detalles: detalles("") }));
+  });
+  test.each([
+    ["el título en español, aunque el cine use otro", "Rebelión", "Animal Farm", "en", "Rebelión"],
+    ["el original, si es el que usa el cine", "EL FARO", "EL FARO", "en", "EL FARO"],
+    ["el del cine, si TMDB no lo tiene traducido", "灯台", "灯台", "ja", ""],
+    ["el original de una película en español", "La luz", "La luz", "es", "La luz"],
+  ])("título que se muestra: %s", async (_, titulo, tituloOriginal, idioma, esperado) => {
+    const r = await elegirAMano(FARO, 1, cliente([{ ...ficha(1, titulo), tituloOriginal, idioma }]), HOY);
+    expect(r).toMatchObject({ titulo: "El faro", detalles: { titulo: esperado } });
   });
   test("si su ficha ya no existe o el título ha cambiado, se busca de nuevo", async () => {
     const c = cliente([ficha(1, "El faro")]);
@@ -74,7 +88,7 @@ describe("consultar", () => {
 describe("elegir a mano", () => {
   test("una ficha, aunque no coincida el director", async () => {
     const r = await elegirAMano(FARO, 8, cliente([ficha(8, "X", "Otra", "fr")]), HOY);
-    expect(r).toEqual(guardado({ idioma: "fr", tmdbId: 8, manual: true, consultado: HOY }));
+    expect(r).toEqual(guardado({ idioma: "fr", tmdbId: 8, manual: true, consultado: HOY, detalles: detalles("") }));
   });
   test("ninguna: no hace falta TMDB", async () => {
     const c = cliente([]);

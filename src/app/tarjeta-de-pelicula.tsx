@@ -58,7 +58,7 @@ export function TarjetaDePelicula({ origen, pelicula, filtros, fecha, marca, lim
         </button>
         {/* Fuera del botón, para que lo lean los lectores de pantalla. Los clics pasan a la imagen. */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-black/70 p-2 text-white backdrop-blur-sm sm:p-3">
-          <h3 className="line-clamp-3 leading-snug font-semibold break-words sm:text-lg sm:leading-snug">{titulo}</h3>
+          <h3 className="line-clamp-2 leading-snug font-semibold break-words sm:text-lg sm:leading-snug">{titulo}</h3>
           <p className="mt-0.5 text-xs sm:text-sm">{datos.join(" · ")}</p>
         </div>
       </div>

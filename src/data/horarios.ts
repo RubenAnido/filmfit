@@ -19,7 +19,7 @@ type Columna = (typeof COLUMNAS)[number];
 
 /**
  * Los cines solo marcan VOSE y VO. Lo demás llega SIN_MARCA y, al conocer el origen de la película,
- * pasa a ESPAÑOLA, EN_ESPAÑOL (de otro país, sin doblar) o DOBLADA (ver `identificarVersiones`).
+ * pasa a ESPAÑOLA, EN_ESPAÑOL (de otro país, sin doblar) o DOBLADA (ver `aplicarFichas`).
  */
 export type Version = "VOSE" | "VO" | "SIN_MARCA" | "ESPAÑOLA" | "EN_ESPAÑOL" | "DOBLADA";
 
@@ -35,7 +35,10 @@ const VERSIONES: ReadonlyMap<string, Version> = new Map([
 
 export interface Pelicula {
   id: string;
+  /** El que le da el cine. */
   titulo: string;
+  /** El de su ficha, si la tiene (ver `aplicarFichas`). */
+  tituloTmdb?: string;
   /** Vacío si la fuente no lo indica. */
   director: string;
   /** AAAA-MM-DD, o vacío si la fuente no lo indica. */
@@ -121,10 +124,10 @@ export function leerHorarios(texto: string): LecturaDeHorarios {
   return { ok: true, cartelera: { peliculas: [...peliculas.values()], pases: [...pases.values()] } };
 }
 
-/** El cine añade "(re)" al título de las reposiciones: se separa para mostrarlo con palabras. */
-export function separarReposicion(titulo: string): { titulo: string; reposicion: boolean } {
+/** Título que se muestra. El cine añade "(re)" al de las reposiciones: se separa para decirlo con palabras. */
+export function tituloVisible({ titulo, tituloTmdb }: Pelicula): { titulo: string; reposicion: boolean } {
   const limpio = titulo.replace(/\s+\(re\)$/i, "");
-  return { titulo: limpio, reposicion: limpio !== titulo };
+  return { titulo: tituloTmdb || limpio, reposicion: limpio !== titulo };
 }
 
 /** Operación inversa de `leerHorarios`, para guardar horarios recién leídos. */
