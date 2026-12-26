@@ -21,7 +21,7 @@ export function Cartel({ cartel, pequeno = false }: Props) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      // El título está siempre al lado: repetirlo molestaría en un lector de pantalla.
+      // El título está siempre escrito encima o al lado: repetirlo molestaría en un lector de pantalla.
       alt=""
       src={tamano(pequeno ? 92 : 342)}
       srcSet={pequeno ? undefined : [185, 342, 500].map((ancho) => `${tamano(ancho)} ${ancho}w`).join(", ")}

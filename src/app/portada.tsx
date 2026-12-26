@@ -10,13 +10,12 @@ const COLORES = [
   "bg-slate-700",
 ];
 
-/** Portada de color con el título, para las películas sin cartel. Siempre es del mismo color. */
-export function Portada({ id, titulo, director }: { id: string; titulo: string; director: string }) {
+/** Portada de color con quien dirige, para las películas sin cartel. Siempre es del mismo color. */
+export function Portada({ id, director }: { id: string; director: string }) {
   const suma = [...id].reduce((total, letra) => total + letra.charCodeAt(0), 0);
   return (
-    <span className={`flex h-full flex-col justify-between p-3 text-left text-white ${COLORES[suma % COLORES.length]}`}>
-      <span className="line-clamp-5 text-xl leading-tight font-semibold break-words">{titulo}</span>
-      <span className="line-clamp-2 text-xs opacity-80">{director}</span>
+    <span className={`block h-full p-3 text-left text-white ${COLORES[suma % COLORES.length]}`}>
+      <span className="line-clamp-3 text-sm opacity-80">{director}</span>
     </span>
   );
 }

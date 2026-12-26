@@ -203,7 +203,8 @@ export function Planificador({ origen, peliculas, dias, ahora }: Props) {
           id="menu"
           className={`${menuAbierto ? "" : "hidden"} mb-6 space-y-6 lg:mb-0 lg:block lg:min-h-0 lg:overflow-y-auto lg:py-3 lg:pr-3`}
         >
-          <fieldset disabled={calculando}>
+          {/* Sin min-w-0 no se estrecha con la barra de desplazamiento, y aparece otra horizontal. */}
+          <fieldset disabled={calculando} className="min-w-0">
             <TuDisponibilidad franjas={franjas} cambiar={cambiarFranjas} dias={dias} ahora={ahora} />
           </fieldset>
           {/* Fuera del grupo: desactivarlos al recalcular haría perder el foco del teclado. */}

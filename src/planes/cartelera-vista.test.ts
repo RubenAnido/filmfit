@@ -23,7 +23,7 @@ test("resume cada película una vez, por orden alfabético y sin que influyan la
   expect(resumen.map((p) => p.titulo)).toEqual(["Ámbar", "Barco", "Zorro"]);
   expect(resumen[0]).toMatchObject({ cartel: null, paises: "" });
   expect(resumen[2]).toEqual({
-    id: "F1", titulo: "Zorro", director: "Ana", duracionMin: 151,
+    id: "F1", titulo: "Zorro", reposicion: false, director: "Ana", duracionMin: 151,
     paises: "Italia",
     cartel: "/z.jpg",
     proyecciones: [
@@ -33,6 +33,13 @@ test("resume cada película una vez, por orden alfabético y sin que influyan la
       { fecha: "2027-01-08", version: "VOSE", cineId: "manoteras" },
     ],
   });
+});
+
+test("separa la marca de reposición del título", () => {
+  const con = (titulo: string) => resumirPeliculas({ peliculas: [{ id: "F1", titulo, director: "", fechaEstreno: "" }], pases: [] })[0];
+  expect(con("Zorro (re)")).toMatchObject({ titulo: "Zorro", reposicion: true });
+  // Solo al final y como marca aparte.
+  for (const titulo of ["Zorro (remake)", "Zorro (re) dos", "(re)"]) expect(con(titulo)).toMatchObject({ titulo, reposicion: false });
 });
 
 test("agrupa los pases por día y cine, por orden de hora", () => {

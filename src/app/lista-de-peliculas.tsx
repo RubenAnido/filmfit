@@ -19,10 +19,9 @@ interface Props {
 
 export function ListaDePeliculas({ origen, peliculas, filtros, fecha, marcas, marcar, quitarTodas }: Props) {
   const marcadas = Object.keys(marcas).length;
-  // Las marcadas se ven siempre: cuentan para el máximo y hay que poder desmarcarlas.
-  const visibles = peliculas.filter(
-    (pelicula) => marcas[pelicula.id] || disponibilidad(pelicula, filtros, fecha).cines > 0,
-  );
+  const visibles = peliculas.filter((pelicula) => disponibilidad(pelicula, filtros, fecha).cines > 0);
+  // Siguen contando para el máximo: se avisa para que la cuenta se entienda.
+  const ocultas = marcadas - visibles.filter(({ id }) => marcas[id]).length;
 
   return (
     <section>
@@ -37,14 +36,13 @@ export function ListaDePeliculas({ origen, peliculas, filtros, fecha, marcas, ma
             ? `${peliculas.length} películas`
             : `${visibles.length} de ${peliculas.length} películas; tus filtros ocultan el resto`}
           {` · ${marcadas} de ${MAXIMO_MARCADAS} marcadas como máximo`}
+          {ocultas > 0 && ` (${ocultas === 1 ? "1 oculta" : `${ocultas} ocultas`} por los filtros)`}
         </p>
         {marcadas > 0 && (
           <button
             type="button"
             className={BOTON}
-            onClick={() => {
-              if (confirm("¿Quitar todas las marcas?")) quitarTodas();
-            }}
+            onClick={quitarTodas}
           >
             Quitar todas las marcas
           </button>
@@ -59,7 +57,6 @@ export function ListaDePeliculas({ origen, peliculas, filtros, fecha, marcas, ma
             filtros={filtros}
             fecha={fecha}
             marca={marcas[pelicula.id] ?? null}
-            atenuada={marcadas > 0 && !marcas[pelicula.id]}
             limiteAlcanzado={marcadas >= MAXIMO_MARCADAS}
             marcar={marcar}
           />

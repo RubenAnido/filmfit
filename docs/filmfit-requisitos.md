@@ -128,15 +128,15 @@ FilmFit convierte una lista de películas y unos ratos libres en planes de cine 
 **HU02. Marcar películas**
 - Cada película aparece una sola vez, aunque tenga varios pases o cines.
 - Puedo marcarla, cambiar la marca o quitarla pulsando otra vez.
-- Se ven en una cuadrícula. Al marcar alguna, las demás se atenúan. Los pases se abren en una ventana.
-- Cada una muestra su cartel de TMDB o, si no tiene, una portada de color con el título.
+- Se ven en una cuadrícula. Los pases se abren en una ventana.
+- Cada una muestra su cartel de TMDB o, si no tiene, una portada de color. Sobre la parte inferior van el título, el país, la duración y las versiones.
 - La lista se conserva al cerrar y volver a abrir.
 
 **HU05. Filtrar**
 - Por defecto se muestra todo menos lo doblado, en todos los cines. Los filtros de idioma y cine se conservan al cerrar y volver a abrir.
 - Ningún plan contiene pases que los filtros excluyan.
 - Puedo ver un solo día en la lista y en sus pases, con su fecha real; los planes no cambian.
-- Una película marcada sin pases por los filtros sigue en la lista, con un aviso; si es imprescindible, el plan explica por qué falta.
+- Una película sin pases por los filtros desaparece de la lista, aunque esté marcada. Conserva su marca y se indica cuántas marcadas hay ocultas; si es imprescindible, el plan explica por qué falta.
 - Si los filtros excluyen un pase fijado, se explica el motivo y conservo mis ajustes.
 
 **HU06. Ajustar el plan**
@@ -198,6 +198,7 @@ manoteras,2027-01-08,18:00,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE
   - Doblada: es de otro país y otro idioma. También si falta el país y el idioma no es ninguno de los de España.
   - En los demás casos no lleva etiqueta y en los filtros es «Sin identificar».
 - El país se muestra en cada película; si no se conoce, no se añade nada.
+- `titulo`: si termina en "(re)" es una reposición. Se muestra sin esa marca y con la palabra «Reposición».
 - `pelicula_id`: identificador de la fuente, si existe; si no, uno estable generado por el extractor.
 - Fechas y horas reales, en horario de Madrid. Una franja puede terminar pasada la medianoche.
 
