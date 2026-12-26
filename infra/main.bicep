@@ -1,0 +1,56 @@
+// Infraestructura mínima de un entorno (DEV y, más adelante, PRO con otros parámetros).
+// Todo entra en la cuota gratuita de Container Apps con un uso normal. Ver infra/README.md.
+
+@description('Nombre del entorno, por ejemplo dev.')
+@allowed(['dev', 'pro'])
+param entorno string
+
+@description('Imagen que se despliega, con su etiqueta.')
+param imagen string
+
+@description('Región. Por defecto, la del grupo de recursos.')
+param ubicacion string = resourceGroup().location
+
+// Sin red privada ni almacén de registros: son las partes que costarían dinero estando paradas.
+// Al no indicar destino, los registros solo se pueden ver en directo.
+resource entornoDeContenedores 'Microsoft.App/managedEnvironments@2025-07-01' = {
+  name: 'filmfit-${entorno}-entorno'
+  location: ubicacion
+  properties: {}
+}
+
+resource aplicacion 'Microsoft.App/containerApps@2025-07-01' = {
+  name: 'filmfit-${entorno}'
+  location: ubicacion
+  properties: {
+    environmentId: entornoDeContenedores.id
+    configuration: {
+      activeRevisionsMode: 'Single'
+      ingress: {
+        external: true
+        targetPort: 3000
+        allowInsecure: false
+      }
+    }
+    template: {
+      containers: [
+        {
+          name: 'web'
+          image: imagen
+          // El tamaño más pequeño que ofrece el plan de consumo.
+          resources: {
+            cpu: json('0.25')
+            memory: '0.5Gi'
+          }
+        }
+      ]
+      scale: {
+        // Se apaga sin visitas, y nunca hay más de una copia: limita el gasto.
+        minReplicas: 0
+        maxReplicas: 1
+      }
+    }
+  }
+}
+
+output url string = 'https://${aplicacion.properties.configuration.ingress.fqdn}'

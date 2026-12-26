@@ -1,0 +1,11 @@
+# Se excluye todo y se admite solo lo necesario. Así, un fichero nuevo (secretos, datos reales…)
+# queda fuera mientras nadie lo añada aquí a propósito.
+*
+!package.json
+!package-lock.json
+!next.config.ts
+!tsconfig.json
+!src
+!data
+data/*
+!data/demo
