@@ -71,6 +71,33 @@ describe("ajustes", () => {
   });
 });
 
+describe("preferencias", () => {
+  const cines = ["nassica", "manoteras", "mendez-alvaro", "parquesur"];
+  const pedir = (lineas: string[], marcas: object, preferencias: object) => {
+    const respuesta = obtenerPlanes(cartelera(...lineas), { marcas, huecos: [viernes], preferencias });
+    if (!respuesta.ok) throw new Error(respuesta.mensaje);
+    return respuesta.planes[0]!.dias[0]!.pases.map((p) => `${p.cine} ${p.inicio}`);
+  };
+
+  test("a igualdad de todo lo demás, se elige el cine favorito", () => {
+    const lineas = [FARO, FARO.replace("manoteras", "nassica")];
+    const marcas = { F1: "me-apetece" };
+    expect(pedir(lineas, marcas, { cines, perfil: "relajado" })).toEqual(["Nassica 18:00"]);
+    expect(pedir(lineas, marcas, { cines: [...cines].reverse(), perfil: "relajado" })).toEqual(["Manoteras 18:00"]);
+  });
+
+  test.each([
+    ["arriesgado", "20:13", 2],
+    ["relajado", "20:17", 1],
+    ["relajado", "20:18", 2],
+    ["muy-relajado", "20:37", 1],
+    ["muy-relajado", "20:38", 2],
+  ])("con perfil %s y otro pase a las %s caben %i películas", (perfil, hora, cuantas) => {
+    const lineas = [FARO, FARO.replace("18:00,F1", `${hora},F2`)];
+    expect(pedir(lineas, { F1: "me-apetece", F2: "me-apetece" }, { cines, perfil })).toHaveLength(cuantas);
+  });
+});
+
 test("las alternativas son los pases de la película que caben en los huecos", () => {
   const datos = cartelera(FARO, FARO.replace("18:00", "12:00"), FARO.replace("manoteras", "nassica"), TREN);
   const compacto = (huecos: unknown) =>
@@ -95,6 +122,7 @@ describe("solicitudes que se rechazan", () => {
     ["marca desconocida", { marcas: { F1: "otra" }, huecos: [viernes] }, "no es correcta"],
     ["pase fijado desconocido", { marcas, huecos: [viernes], fijados: ["X"] }, "no es correcta"],
     ["pases quitados que no son una lista", { marcas, huecos: [viernes], quitados: "X" }, "no es correcta"],
+    ["preferencias incompletas", { marcas, huecos: [viernes], preferencias: { cines: ["nassica"], perfil: "relajado" } }, "no es correcta"],
     ["hueco nulo", { marcas, huecos: [null] }, "no es correcta"],
     ["hora sin rellenar", { marcas, huecos: [{ ...viernes, inicio: "" }] }, "Completa la fecha"],
     ["misma hora", { marcas, huecos: [{ ...viernes, fin: "17:00" }] }, "misma hora"],

@@ -3,13 +3,16 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { deMarcadas, deshacer, fijar, idsDe, quitar, type Ajuste } from "@/planes/ajustes";
 import type { PeliculaVista } from "@/planes/cartelera-vista";
+import type { Preferencias } from "@/planes/preferencias";
 import { MAXIMO_HUECOS, type HuecoSolicitado, type Respuesta } from "@/planes/tipos";
 import { pedirPlanes } from "./acciones";
 import { BOTON } from "./estilos";
 import { ListaDePeliculas } from "./lista-de-peliculas";
 import { ListaDePlanes } from "./lista-de-planes";
 import { TusAjustes } from "./tus-ajustes";
+import { TusPreferencias } from "./tus-preferencias";
 import { useMarcas } from "./use-marcas";
+import { usePreferencias } from "./use-preferencias";
 
 interface Props {
   peliculas: PeliculaVista[];
@@ -25,16 +28,18 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
   ]);
   const siguienteClave = useRef(1);
   const { marcas, marcar, quitarTodas } = useMarcas(peliculas);
-  const [recibida, setRecibida] = useState<{ respuesta: Respuesta; marcas: string } | null>(null);
+  const { preferencias, guardarPreferencias } = usePreferencias();
+  const [recibida, setRecibida] = useState<{ respuesta: Respuesta; huella: string } | null>(null);
   const [calculando, iniciar] = useTransition();
   const [todosLosAjustes, setAjustes] = useState<Ajuste[]>([]);
   const ajustes = deMarcadas(todosLosAjustes, marcas);
   const resultado = useRef<HTMLDivElement>(null);
 
-  // Los planes solo se muestran si corresponden a las marcas actuales, que también pueden
-  // cambiar desde otra pestaña. Al cambiar un hueco se quitan directamente.
-  const huellaDeMarcas = JSON.stringify(Object.entries(marcas).sort());
-  const respuesta = recibida?.marcas === huellaDeMarcas ? recibida.respuesta : null;
+  // Los planes solo se muestran si corresponden a las marcas y preferencias actuales, que también
+  // pueden cambiar desde otra pestaña. Al cambiar un hueco se quitan directamente.
+  const huellaCon = ({ cines, perfil }: Preferencias) =>
+    JSON.stringify([Object.entries(marcas).sort(), cines, perfil]);
+  const respuesta = recibida?.huella === huellaCon(preferencias) ? recibida.respuesta : null;
 
   // Al recalcular puede desaparecer el botón pulsado. Sin esto, quien usa el teclado volvería
   // al principio de la página.
@@ -64,7 +69,10 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
 
   const solicitados = huecos.map(({ fecha, inicio, fin }) => ({ fecha, inicio, fin }));
 
-  function calcular(conAjustes: Ajuste[]) {
+  function calcular(conAjustes: Ajuste[], conPreferencias = preferencias) {
+    const huella = huellaCon(conPreferencias);
+    // Los planes a la vista se dejan, atenuados, hasta tener los nuevos.
+    setRecibida(respuesta && { respuesta, huella });
     iniciar(async () => {
       try {
         const respuesta = await pedirPlanes({
@@ -72,11 +80,12 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
           huecos: solicitados,
           fijados: idsDe(conAjustes, "fijado"),
           quitados: idsDe(conAjustes, "quitado"),
+          preferencias: conPreferencias,
         });
-        setRecibida({ respuesta, marcas: huellaDeMarcas });
+        setRecibida({ respuesta, huella });
       } catch {
         const mensaje = "No se han podido calcular los planes. Inténtalo de nuevo.";
-        setRecibida({ respuesta: { ok: false, mensaje }, marcas: huellaDeMarcas });
+        setRecibida({ respuesta: { ok: false, mensaje }, huella });
       }
     });
   }
@@ -86,6 +95,11 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
     setAjustes(nuevos);
     // Sin planes a la vista, el ajuste se aplicará al pedirlos.
     if (respuesta) calcular(nuevos);
+  }
+
+  function cambiarPreferencias(nuevas: Preferencias) {
+    guardarPreferencias(nuevas);
+    if (respuesta || calculando) calcular(ajustes, nuevas);
   }
 
   return (
@@ -170,17 +184,19 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
               setAjustes([]);
             }}
           />
-
-          <button
-            type="submit"
-            className="mt-6 rounded bg-foreground px-5 py-2 font-medium text-background disabled:opacity-50"
-          >
-            {calculando ? "Calculando…" : "Proponer planes"}
-          </button>
-          <p className="mt-2 text-sm opacity-70">
-            Margen relajado, 3 películas al día como máximo y pausas de comida y cena.
-          </p>
         </fieldset>
+
+        {/* Fuera del grupo anterior: desactivarlas al recalcular haría perder el foco del teclado. */}
+        <TusPreferencias preferencias={preferencias} cambiar={cambiarPreferencias} />
+
+        <button
+          type="submit"
+          disabled={calculando}
+          className="mt-6 rounded bg-foreground px-5 py-2 font-medium text-background disabled:opacity-50"
+        >
+          {calculando ? "Calculando…" : "Proponer planes"}
+        </button>
+        <p className="mt-2 text-sm opacity-70">3 películas al día como máximo y pausas de comida y cena.</p>
       </form>
 
       <div ref={resultado} tabIndex={-1} aria-busy={calculando} className={calculando ? "opacity-50" : ""}>

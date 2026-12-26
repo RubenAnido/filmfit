@@ -6,6 +6,7 @@ import { planificar, type Plan } from "@/engine/planificar";
 import { finDePelicula } from "@/engine/tiempos";
 import { REGLAS_POR_DEFECTO, type Hueco, type Marca, type Minutos } from "@/engine/tipos";
 import { pasesDePelicula, type DiaDePases } from "./cartelera-vista";
+import { PREFERENCIAS_POR_DEFECTO, validarPreferencias, type Preferencias } from "./preferencias";
 import { TEXTO_FUERA, TEXTO_SIN_PLANES } from "./textos";
 import { MAXIMO_DIAS, MAXIMO_HUECOS, MAXIMO_MARCADAS, type PlanVista, type Respuesta, type Tramo } from "./tipos";
 
@@ -24,13 +25,13 @@ export function obtenerPlanes(cartelera: Cartelera, solicitud: unknown): Respues
   const leida = leerSolicitud(solicitud, cartelera);
   if (typeof leida === "string") return { ok: false, mensaje: leida };
 
-  const { marcas, huecos, fijados, quitados } = leida;
+  const { marcas, huecos, fijados, quitados, preferencias } = leida;
   const resultado = planificar({
     pases: cartelera.pases,
     marcas,
     huecos,
-    cinesPreferidos: CINES.map((cine) => cine.id),
-    reglas: REGLAS_POR_DEFECTO,
+    cinesPreferidos: preferencias.cines,
+    reglas: { ...REGLAS_POR_DEFECTO, perfil: preferencias.perfil },
     fijados,
     quitados,
   });
@@ -53,6 +54,7 @@ interface SolicitudLeida {
   huecos: Hueco[];
   fijados: Set<string>;
   quitados: Set<string>;
+  preferencias: Preferencias;
 }
 
 /** Devuelve la solicitud validada o, si no es correcta, el mensaje para el usuario. */
@@ -73,8 +75,10 @@ function leerSolicitud(solicitud: unknown, cartelera: Cartelera): SolicitudLeida
   const pases = new Set(cartelera.pases.map((pase) => pase.id));
   const fijados = leerPases(solicitud.fijados, pases);
   const quitados = leerPases(solicitud.quitados, pases);
-  if (!fijados || !quitados) return INCORRECTA;
-  return { marcas, huecos, fijados, quitados };
+  const preferencias =
+    solicitud.preferencias === undefined ? PREFERENCIAS_POR_DEFECTO : validarPreferencias(solicitud.preferencias);
+  if (!fijados || !quitados || !preferencias) return INCORRECTA;
+  return { marcas, huecos, fijados, quitados, preferencias };
 }
 
 /** Huecos validados o, si no son correctos, el mensaje para el usuario. */
