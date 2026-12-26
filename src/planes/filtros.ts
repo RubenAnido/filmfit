@@ -2,7 +2,7 @@ import { CINES } from "@/data/cines";
 import type { Version } from "@/data/horarios";
 import type { DiaDePases, PeliculaVista } from "./cartelera-vista";
 
-/** Qué pases interesan. Cada lista tiene al menos un valor. */
+/** Qué pases interesan. Los que elige el usuario tienen al menos un valor en cada lista. */
 export interface Filtros {
   versiones: Version[];
   /** Identificadores de cines. */
@@ -56,6 +56,15 @@ export function validarFiltros(valor: unknown): Filtros | null {
   if (!versiones || !cines) return null;
   if (!todosConocidos(valor.versiones, VERSIONES) || !todosConocidos(valor.cines, IDS_DE_CINES)) return null;
   return { versiones, cines };
+}
+
+/** Idiomas y cines con algún pase: los demás no se ofrecen. No dependen de los filtros activos. */
+export function opcionesDisponibles(peliculas: PeliculaVista[]): Filtros {
+  const proyecciones = peliculas.flatMap((pelicula) => pelicula.proyecciones);
+  return {
+    versiones: VERSIONES.filter((version) => proyecciones.some((proyeccion) => proyeccion.version === version)),
+    cines: IDS_DE_CINES.filter((id) => proyecciones.some((proyeccion) => proyeccion.cineId === id)),
+  };
 }
 
 /** Activa o desactiva un valor, en el orden de `todos`. El último activo no se puede desactivar. */

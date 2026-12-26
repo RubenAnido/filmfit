@@ -36,9 +36,12 @@ const codigoDe = (nombre) => {
 const pedirPlanes = codigoDe("pedirPlanes");
 
 const ids = [...new Set(html.match(/name="marca-[^"]+"/g))].map((nombre) => nombre.slice(12, -1));
+// La demo se mueve sola al próximo fin de semana: sus días se leen de la página.
+const dias = [...html.matchAll(/<option value="(\d{4}-\d{2}-\d{2})"/g)].map(([, dia]) => dia);
+exigir(dias.length >= 3, "la demo no tiene un fin de semana entero por delante");
 const solicitud = {
   marcas: Object.fromEntries(ids.map((id, i) => [id, i < 4 ? "imprescindible" : "me-apetece"])),
-  huecos: ["08", "09", "10"].map((dia) => ({ fecha: `2027-01-${dia}`, inicio: "12:00", fin: "01:00" })),
+  huecos: dias.slice(0, 3).map((fecha) => ({ fecha, inicio: "12:00", fin: "01:00" })),
 };
 const pedir = (origen, cabeceras) =>
   fetch(url, {

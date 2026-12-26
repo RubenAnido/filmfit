@@ -22,11 +22,14 @@ function ejemplo(perfil: Perfil): string {
 
 interface Props {
   preferencias: Preferencias;
+  /** Cines con pases: los únicos que se muestran. */
+  disponibles: string[];
   cambiar: (nuevas: Preferencias) => void;
 }
 
-export function TusPreferencias({ preferencias, cambiar }: Props) {
+export function TusPreferencias({ preferencias, disponibles, cambiar }: Props) {
   const { cines, perfil } = preferencias;
+  const visibles = cines.filter((id) => disponibles.includes(id));
   const lista = useRef<HTMLOListElement>(null);
   const movido = useRef<{ id: string; paso: -1 | 1 } | null>(null);
 
@@ -42,7 +45,7 @@ export function TusPreferencias({ preferencias, cambiar }: Props) {
 
   function mover(id: string, paso: -1 | 1) {
     movido.current = { id, paso };
-    cambiar({ ...preferencias, cines: moverCine(cines, id, paso) });
+    cambiar({ ...preferencias, cines: moverCine(cines, id, paso, disponibles) });
   }
 
   return (
@@ -51,31 +54,34 @@ export function TusPreferencias({ preferencias, cambiar }: Props) {
       <p className="mt-1 text-sm opacity-70">Se guardan en este navegador.</p>
 
       <div className="mt-3 flex flex-wrap gap-x-16 gap-y-6">
-        <div>
-          <h3 className="font-medium" id="orden-de-cines">
-            Tus cines, de más a menos favorito
-          </h3>
-          <ol ref={lista} aria-labelledby="orden-de-cines" className="mt-2 list-decimal space-y-1 pl-5">
-            {cines.map((id, i) => (
-              <li key={id}>
-                <span className="inline-block w-36">{NOMBRES.get(id)}</span>
-                {([-1, 1] as const).map((paso) => (
-                  <button
-                    key={paso}
-                    type="button"
-                    data-mover={`${id}:${paso}`}
-                    className={`${BOTON} mr-2 text-sm`}
-                    aria-label={`${paso === -1 ? "Subir" : "Bajar"} ${NOMBRES.get(id)}, puesto ${i + 1}`}
-                    disabled={paso === -1 ? i === 0 : i === cines.length - 1}
-                    onClick={() => mover(id, paso)}
-                  >
-                    {paso === -1 ? "Subir" : "Bajar"}
-                  </button>
-                ))}
-              </li>
-            ))}
-          </ol>
-        </div>
+        {/* Con un solo cine no hay nada que ordenar. */}
+        {visibles.length > 1 && (
+          <div>
+            <h3 className="font-medium" id="orden-de-cines">
+              Tus cines, de más a menos favorito
+            </h3>
+            <ol ref={lista} aria-labelledby="orden-de-cines" className="mt-2 list-decimal space-y-1 pl-5">
+              {visibles.map((id, i) => (
+                <li key={id}>
+                  <span className="inline-block w-36">{NOMBRES.get(id)}</span>
+                  {([-1, 1] as const).map((paso) => (
+                    <button
+                      key={paso}
+                      type="button"
+                      data-mover={`${id}:${paso}`}
+                      className={`${BOTON} mr-2 text-sm`}
+                      aria-label={`${paso === -1 ? "Subir" : "Bajar"} ${NOMBRES.get(id)}, puesto ${i + 1}`}
+                      disabled={paso === -1 ? i === 0 : i === visibles.length - 1}
+                      onClick={() => mover(id, paso)}
+                    >
+                      {paso === -1 ? "Subir" : "Bajar"}
+                    </button>
+                  ))}
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
 
         <fieldset>
           <legend className="font-medium">Margen entre películas en el mismo cine</legend>

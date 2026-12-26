@@ -29,6 +29,8 @@ const planes = (origen: Origen, id: string) => pedirPlanes(origen, { marcas: { [
 
 // Una carpeta nueva por prueba, con una película distinta en cada cartelera.
 beforeEach(() => {
+  // Antes de los pases de las pruebas.
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-07T12:00:00Z") });
   carpeta = mkdtempSync(join(tmpdir(), "filmfit-"));
   mkdirSync(join(carpeta, "data/demo"), { recursive: true });
   mkdirSync(join(carpeta, "data/real"));
@@ -40,6 +42,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
@@ -101,4 +104,13 @@ test("en desarrollo se usan los datos reales sin entrar", async () => {
   vi.stubEnv("NODE_ENV", "development");
   expect((await carteleraDeLaPagina()).origen).toBe("real");
   expect(await pedirPases("real", "R1")).toHaveLength(1);
+});
+
+test("los pases empezados dejan de darse, y la demo pasa al fin de semana siguiente", async () => {
+  entrarComo("123");
+  vi.setSystemTime(new Date("2027-01-08T17:00:00Z")); // Las 18:00 en Madrid.
+  expect(await pedirPases("real", "R1")).toEqual([]);
+  expect(await pedirAlternativas("real", "R1", HUECOS)).toEqual([]);
+  expect(await planes("real", "R1")).toMatchObject({ ok: false, mensaje: expect.stringMatching(/no les quedan/) });
+  expect(await pedirPases("demo", "D1")).toMatchObject([{ fecha: "2027-01-15" }]);
 });

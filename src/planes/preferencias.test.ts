@@ -48,3 +48,9 @@ describe("validación en el servidor", () => {
     expect(validarPreferencias(valor)).toBeNull();
   });
 });
+
+test("al mover un cine se salta los ocultos, que no pierden su lugar", () => {
+  expect(moverCine(["a", "x", "b", "c"], "b", -1, ["a", "b", "c"])).toEqual(["b", "a", "x", "c"]);
+  expect(moverCine(["a", "x", "b", "c"], "a", 1, ["a", "b", "c"])).toEqual(["x", "b", "a", "c"]);
+  expect(moverCine(["x", "a", "b"], "a", -1, ["a", "b"])).toEqual(["x", "a", "b"]);
+});

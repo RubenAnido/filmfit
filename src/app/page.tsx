@@ -1,8 +1,9 @@
 import Image from "next/image";
 import { Suspense } from "react";
 import { carteleraDeLaPagina } from "@/acceso/cartelera-permitida";
-import { deMinutos } from "@/data/fechas";
+import { ahoraEnMadrid, deMinutos } from "@/data/fechas";
 import { resumirPeliculas } from "@/planes/cartelera-vista";
+import { soloPendientes } from "@/planes/pendientes";
 import { fechaYHora } from "./estilos";
 import { Planificador } from "./planificador";
 import { Sesion } from "./sesion";
@@ -22,7 +23,9 @@ export default function Home() {
 }
 
 async function Contenido() {
-  const { cartelera, datosReales, atrasados, huella, usaTmdb, acceso, origen, puedeCargar } = await carteleraDeLaPagina();
+  const { cartelera: completa, datosReales, atrasados, huella, usaTmdb, acceso, origen, puedeCargar } = await carteleraDeLaPagina();
+  const ahora = ahoraEnMadrid();
+  const cartelera = soloPendientes(completa, ahora);
   const inicios = cartelera.pases.map((pase) => pase.inicio);
 
   return (
@@ -35,14 +38,19 @@ async function Contenido() {
         {!datosReales && acceso.tipo === "propietario" && " Todavía no hay horarios reales cargados."}
       </p>
       <Sesion acceso={acceso} puedeCargar={puedeCargar} />
-      {/* Con otros datos se empieza de nuevo: los planes y pases a la vista ya no valdrían. */}
-      <Planificador
-        key={huella}
-        origen={origen}
-        peliculas={resumirPeliculas(cartelera)}
-        primeraFecha={deMinutos(Math.min(...inicios)).fecha}
-        ultimaFecha={deMinutos(Math.max(...inicios)).fecha}
-      />
+      {inicios.length === 0 ? (
+        <p className="mt-8">Estos horarios ya han pasado.{puedeCargar && " Carga unos nuevos para hacer planes."}</p>
+      ) : (
+        // Con otros datos se empieza de nuevo: los planes y pases a la vista ya no valdrían.
+        <Planificador
+          key={huella}
+          origen={origen}
+          peliculas={resumirPeliculas(cartelera)}
+          primeraFecha={deMinutos(Math.min(...inicios)).fecha}
+          ultimaFecha={deMinutos(Math.max(...inicios)).fecha}
+          ahora={deMinutos(ahora)}
+        />
+      )}
       {usaTmdb && (
         <footer className="mt-16 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-current/15 pt-4 text-sm">
           <Image src={logoTmdb} alt="TMDB" className="h-3 w-auto" />

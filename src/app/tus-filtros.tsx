@@ -13,6 +13,8 @@ const NOMBRES_DE_CINES = new Map(CINES.map(({ id, nombre }) => [id, nombre]));
 
 interface Props {
   filtros: Filtros;
+  /** Idiomas y cines con pases: los únicos que se ofrecen. */
+  disponibles: Filtros;
   cambiar: (nuevos: Filtros) => void;
   /** Días con pases. */
   fechas: string[];
@@ -21,7 +23,7 @@ interface Props {
   cambiarFecha: (fecha: string | null) => void;
 }
 
-export function TusFiltros({ filtros, cambiar, fechas, fecha, cambiarFecha }: Props) {
+export function TusFiltros({ filtros, disponibles, cambiar, fechas, fecha, cambiarFecha }: Props) {
   return (
     <section className="mt-8">
       <h2 className="text-xl font-semibold">Filtros</h2>
@@ -33,6 +35,7 @@ export function TusFiltros({ filtros, cambiar, fechas, fecha, cambiarFecha }: Pr
         <Casillas
           titulo="Idioma"
           todos={VERSIONES}
+          visibles={disponibles.versiones}
           activos={filtros.versiones}
           nombre={(version) => NOMBRE_VERSION[version]}
           cambiar={(versiones) => cambiar({ ...filtros, versiones })}
@@ -40,6 +43,7 @@ export function TusFiltros({ filtros, cambiar, fechas, fecha, cambiarFecha }: Pr
         <Casillas
           titulo="Cine"
           todos={CINES.map((cine) => cine.id)}
+          visibles={disponibles.cines}
           activos={filtros.cines}
           nombre={(id) => NOMBRES_DE_CINES.get(id) ?? id}
           cambiar={(cines) => cambiar({ ...filtros, cines })}
@@ -56,9 +60,11 @@ export function TusFiltros({ filtros, cambiar, fechas, fecha, cambiarFecha }: Pr
           </select>
         </label>
       </div>
-      <p className="mt-2 text-sm opacity-70">
-        «Castellano, sin confirmar» puede ser cine español o doblado: no se conoce su idioma original.
-      </p>
+      {disponibles.versiones.includes("CASTELLANO") && (
+        <p className="mt-2 text-sm opacity-70">
+          «Castellano, sin confirmar» puede ser cine español o doblado: no se conoce su idioma original.
+        </p>
+      )}
     </section>
   );
 }
@@ -66,16 +72,19 @@ export function TusFiltros({ filtros, cambiar, fechas, fecha, cambiarFecha }: Pr
 interface PropsDeCasillas<T extends string> {
   titulo: string;
   todos: T[];
+  /** Los ocultos conservan lo elegido, para cuando vuelvan a tener pases. */
+  visibles: T[];
   activos: T[];
   nombre: (valor: T) => string;
   cambiar: (activos: T[]) => void;
 }
 
-function Casillas<T extends string>({ titulo, todos, activos, nombre, cambiar }: PropsDeCasillas<T>) {
+function Casillas<T extends string>({ titulo, todos, visibles, activos, nombre, cambiar }: PropsDeCasillas<T>) {
+  const activosVisibles = visibles.filter((valor) => activos.includes(valor)).length;
   return (
     <fieldset className="flex flex-wrap items-center gap-x-5 gap-y-1">
       <legend className="float-left w-16 font-medium">{titulo}</legend>
-      {todos.map((valor) => {
+      {visibles.map((valor) => {
         const activo = activos.includes(valor);
         return (
           <label key={valor} className="flex items-center gap-1.5">
@@ -83,7 +92,7 @@ function Casillas<T extends string>({ titulo, todos, activos, nombre, cambiar }:
               type="checkbox"
               checked={activo}
               // Siempre queda uno: sin ninguno no habría nada que mostrar.
-              disabled={activo && activos.length === 1}
+              disabled={activo && activosVisibles === 1}
               onChange={() => cambiar(alternar(activos, valor, todos))}
             />
             {nombre(valor)}
