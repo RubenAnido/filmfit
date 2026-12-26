@@ -6,106 +6,74 @@ import { elegirFicha, tituloParaBuscar, type FichaTmdb } from "./emparejar";
 /** TMDB permite guardar sus datos seis meses como máximo; se renuevan con margen. */
 const DIAS_VALIDOS = 150;
 
-export interface Dudosa {
-  pelicula: Pelicula;
-  /** Lo encontrado en TMDB, para elegir a mano. */
-  candidatas: FichaTmdb[];
+/** Si hay que preguntar a TMDB por ella: es nueva, le faltan datos o los que hay son antiguos. */
+export function hayQueConsultar({ titulo }: Pelicula, guardado: IdiomaGuardado | undefined, hoy: string): boolean {
+  if (!guardado || guardado.titulo !== titulo) return true;
+  // Lo decidido a mano sin TMDB no caduca: ni el idioma escrito ni «ninguna».
+  if (guardado.manual && guardado.tmdbId === null) return false;
+  if (guardado.tmdbId === null) return guardado.consultado !== hoy; // Dudosa: se prueba una vez al día.
+  // Lo guardado antes de usar los carteles no indica si lo tiene.
+  return guardado.cartel === undefined || caducado(guardado, hoy);
 }
 
-export interface Actualizacion {
-  idiomas: Idiomas;
-  /** Películas consultadas ahora con una coincidencia segura. */
-  nuevas: { pelicula: Pelicula; ficha: FichaTmdb }[];
-  dudosas: Dudosa[];
-}
-
-/**
- * Completa los idiomas de las películas de la cartelera. Solo consulta las que faltan, las
- * dudosas y las caducadas. Las que han salido de la cartelera se olvidan al caducar.
- */
-export async function actualizarIdiomas(
-  peliculas: Pelicula[],
-  guardados: Idiomas,
+/** Busca la ficha de una película. Si no hay una segura, devuelve lo encontrado para elegir a mano. */
+export async function consultar(
+  pelicula: Pelicula,
+  guardado: IdiomaGuardado | undefined,
   cliente: ClienteTmdb,
   hoy: string,
-): Promise<Actualizacion> {
-  const enCartelera = new Set(peliculas.map(({ id }) => id));
-  const idiomas: Record<string, IdiomaGuardado> = Object.fromEntries(
-    Object.entries(guardados).filter(([id, guardado]) => enCartelera.has(id) || !caducado(guardado, hoy)),
-  );
-  const nuevas: Actualizacion["nuevas"] = [];
-  const dudosas: Dudosa[] = [];
-
-  // De una en una, para no cargar a TMDB.
-  for (const pelicula of peliculas) {
-    const guardado = idiomas[pelicula.id];
-    const mismaPelicula = guardado?.titulo === pelicula.titulo;
-    if (guardado && mismaPelicula) {
-      // El idioma escrito a mano no viene de TMDB: no caduca.
-      if (guardado.manual && guardado.tmdbId === null) continue;
-      if (guardado.idioma !== null && !caducado(guardado, hoy)) continue;
-    }
-
-    const elegidaAMano = guardado?.manual && mismaPelicula ? guardado.tmdbId : null;
-    const candidatas = elegidaAMano ? await fichas([elegidaAMano], cliente) : await buscar(pelicula, cliente);
-    const ficha = elegidaAMano ? candidatas[0] : elegirFicha(pelicula, candidatas);
+): Promise<{ guardado: IdiomaGuardado; candidatas: FichaTmdb[] }> {
+  // Si ya se sabía cuál es, se renueva la misma en lugar de volver a buscar.
+  if (guardado?.titulo === pelicula.titulo && guardado.tmdbId !== null) {
+    const ficha = await cliente.ficha(guardado.tmdbId);
     if (ficha && esCodigoDeIdioma(ficha.idioma)) {
-      idiomas[pelicula.id] = guardar(pelicula, ficha.idioma, ficha.id, elegidaAMano !== null, hoy);
-      nuevas.push({ pelicula, ficha });
-    } else {
-      idiomas[pelicula.id] = guardar(pelicula, null, null, false, hoy);
-      dudosas.push({ pelicula, candidatas });
+      return { guardado: deFicha(pelicula, ficha, guardado.manual, hoy), candidatas: [] };
     }
   }
-  return { idiomas, nuevas, dudosas };
+  const candidatas = await buscarCandidatas(pelicula, cliente);
+  const ficha = elegirFicha(pelicula, candidatas);
+  if (ficha && esCodigoDeIdioma(ficha.idioma)) return { guardado: deFicha(pelicula, ficha, false, hoy), candidatas: [] };
+  return { guardado: { ...sinFicha(pelicula, hoy), manual: false }, candidatas };
 }
 
-/** Corrige una película a mano, con su número de TMDB o con el código del idioma. Devuelve el error, si lo hay. */
-export async function corregir(
-  pelicula: Pelicula,
-  valor: string,
-  guardados: Idiomas,
-  cliente: () => ClienteTmdb,
-  hoy: string,
-): Promise<{ idiomas: Idiomas; ficha: FichaTmdb | null } | { error: string }> {
-  if (esCodigoDeIdioma(valor)) {
-    return { idiomas: { ...guardados, [pelicula.id]: guardar(pelicula, valor, null, true, hoy) }, ficha: null };
-  }
-  if (!/^[1-9]\d{0,8}$/.test(valor)) {
-    return { error: `"${valor}" no es un número de TMDB ni un idioma de dos letras, como es o en.` };
-  }
-  const ficha = await cliente().ficha(Number(valor));
-  if (!ficha) return { error: `TMDB no tiene ninguna película con el número ${valor}.` };
-  if (!esCodigoDeIdioma(ficha.idioma)) return { error: "TMDB no indica el idioma de esa película. Escríbelo tú." };
-  return { idiomas: { ...guardados, [pelicula.id]: guardar(pelicula, ficha.idioma, ficha.id, true, hoy) }, ficha };
-}
-
-async function buscar(pelicula: Pelicula, cliente: ClienteTmdb): Promise<FichaTmdb[]> {
+/** Películas de TMDB con un título parecido. */
+export async function buscarCandidatas(pelicula: Pelicula, cliente: ClienteTmdb): Promise<FichaTmdb[]> {
   const titulo = tituloParaBuscar(pelicula.titulo);
   let ids = await cliente.buscar(titulo);
   // A veces el cine añade un subtítulo que TMDB no tiene.
   const corto = titulo.split(":")[0]!.trim();
   if (ids.length === 0 && corto && corto !== titulo) ids = await cliente.buscar(corto);
-  return fichas(ids, cliente);
+  return (await Promise.all(ids.map((id) => cliente.ficha(id)))).filter((ficha) => ficha !== null);
 }
 
-async function fichas(ids: number[], cliente: ClienteTmdb): Promise<FichaTmdb[]> {
-  const encontradas: FichaTmdb[] = [];
-  for (const id of ids) {
-    const ficha = await cliente.ficha(id);
-    if (ficha) encontradas.push(ficha);
-  }
-  return encontradas;
+/** Lo que elige el usuario: una película de TMDB por su número o, con null, ninguna. Devuelve el error, si lo hay. */
+export async function elegirAMano(
+  pelicula: Pelicula,
+  numero: number | null,
+  cliente: ClienteTmdb,
+  hoy: string,
+): Promise<IdiomaGuardado | string> {
+  if (numero === null) return { ...sinFicha(pelicula, hoy), manual: true };
+  const ficha = await cliente.ficha(numero);
+  if (!ficha) return `TMDB no tiene ninguna película con el número ${numero}.`;
+  if (!esCodigoDeIdioma(ficha.idioma)) return "TMDB no indica el idioma de esa película.";
+  return deFicha(pelicula, ficha, true, hoy);
 }
 
-function guardar(
-  { titulo }: Pelicula,
-  idioma: string | null,
-  tmdbId: number | null,
-  manual: boolean,
-  consultado: string,
-): IdiomaGuardado {
-  return { titulo, idioma, tmdbId, manual, consultado };
+/** Quita lo caducado de las películas que ya no están en cartelera, como exige TMDB. */
+export function olvidarCaducadas(idiomas: Idiomas, peliculas: Pelicula[], hoy: string): Idiomas {
+  const enCartelera = new Set(peliculas.map(({ id }) => id));
+  return Object.fromEntries(
+    Object.entries(idiomas).filter(([id, guardado]) => enCartelera.has(id) || !caducado(guardado, hoy)),
+  );
+}
+
+function deFicha({ titulo }: Pelicula, ficha: FichaTmdb, manual: boolean, hoy: string): IdiomaGuardado {
+  return { titulo, idioma: ficha.idioma, tmdbId: ficha.id, cartel: ficha.cartel, manual, consultado: hoy };
+}
+
+function sinFicha({ titulo }: Pelicula, hoy: string) {
+  return { titulo, idioma: null, tmdbId: null, cartel: null, consultado: hoy };
 }
 
 function caducado({ consultado }: IdiomaGuardado, hoy: string): boolean {

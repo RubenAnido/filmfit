@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import type { ResumenDeCarga } from "@/data/guardado";
+import type { FichaVista } from "@/tmdb/fichas";
 import { fechaLarga, fechaYHora } from "../estilos";
 import { VolverAEntrar } from "../sesion";
 import { cargarHorarios, type ResultadoDeCarga } from "./acciones";
@@ -12,29 +13,36 @@ const FICHERO =
 /** El servidor rechaza las peticiones de más de 1 MB, sin explicar el motivo. */
 const MAXIMO_BYTES = 900_000;
 
-export function Formulario() {
-  const [resultado, setResultado] = useState<ResultadoDeCarga | "sin-respuesta" | null>(null);
-  const [cargando, iniciar] = useTransition();
+interface Props {
+  /** Hay otra tarea en marcha: no se puede cargar. */
+  ocupado: boolean;
+  alCargar: (fichas: FichaVista[]) => void;
+}
 
-  function enviar(datos: FormData) {
-    // Sin elegir fichero, el navegador envía uno vacío, que el servidor tomaría por incorrecto.
-    const idiomas = datos.get("idiomas");
-    if (idiomas instanceof File && idiomas.name === "") datos.delete("idiomas");
-    const ficheros = [datos.get("horarios"), datos.get("idiomas")].filter((dato) => dato instanceof File);
-    if (ficheros.reduce((total, { size }) => total + size, 0) > MAXIMO_BYTES) {
-      setResultado({ ok: false, errores: ["Los ficheros ocupan demasiado: entre los dos, 0,9 MB como máximo."] });
+export function Formulario({ ocupado, alCargar }: Props) {
+  const [resultado, setResultado] = useState<ResultadoDeCarga | "sin-respuesta" | null>(null);
+  // Sin useTransition: seguiría en marcha durante la búsqueda en TMDB, que empieza al terminar.
+  const [cargando, setCargando] = useState(false);
+
+  async function enviar(datos: FormData) {
+    const fichero = datos.get("horarios");
+    if (fichero instanceof File && fichero.size > MAXIMO_BYTES) {
+      setResultado({ ok: false, errores: ["El fichero ocupa demasiado: 0,9 MB como máximo."] });
       return;
     }
-    datos.set("recogido", String(ficheros[0]?.lastModified ?? ""));
+    datos.set("recogido", String(fichero instanceof File ? fichero.lastModified : ""));
     setResultado(null);
-    iniciar(async () => {
-      try {
-        setResultado(await cargarHorarios(datos));
-      } catch {
-        // Puede haberse cortado después de guardar: no se afirma que no haya cambiado nada.
-        setResultado("sin-respuesta");
-      }
-    });
+    setCargando(true);
+    try {
+      const nuevo = await cargarHorarios(datos);
+      setResultado(nuevo);
+      if (nuevo.ok) alCargar(nuevo.fichas);
+    } catch {
+      // Puede haberse cortado después de guardar: no se afirma que no haya cambiado nada.
+      setResultado("sin-respuesta");
+    } finally {
+      setCargando(false);
+    }
   }
 
   return (
@@ -42,25 +50,18 @@ export function Formulario() {
       <form
         className="mt-8"
         onSubmit={(evento) => {
-          // Sin `action`, para que un error no vacíe los ficheros elegidos.
+          // Sin `action`, para que un error no quite el fichero elegido.
           evento.preventDefault();
-          enviar(new FormData(evento.currentTarget));
+          void enviar(new FormData(evento.currentTarget));
         }}
       >
         <label className="block">
           Horarios (CSV del extractor)
           <input type="file" name="horarios" accept=".csv" required className={FICHERO} />
         </label>
-        <label className="mt-5 block">
-          Idiomas (<code>idiomas.json</code>), opcional
-          <input type="file" name="idiomas" accept=".json" className={FICHERO} />
-        </label>
-        <p className="mt-1 text-sm opacity-70">
-          Lo genera <code>npm run tmdb</code> y permite distinguir el cine español del doblado.
-        </p>
         <button
           type="submit"
-          disabled={cargando}
+          disabled={cargando || ocupado}
           className="mt-6 rounded bg-foreground px-5 py-2 font-medium text-background disabled:opacity-50"
         >
           {cargando ? "Cargando…" : "Cargar"}
@@ -89,7 +90,7 @@ export function Formulario() {
   );
 }
 
-function Resumen({ resumen: { cines, sinDatos, peliculas, sinConfirmar } }: { resumen: ResumenDeCarga }) {
+function Resumen({ resumen: { cines, sinDatos, peliculas } }: { resumen: ResumenDeCarga }) {
   return (
     <div className="rounded border border-current/30 p-4">
       <p className="font-medium">Horarios cargados: {peliculas} películas.</p>
@@ -102,12 +103,6 @@ function Resumen({ resumen: { cines, sinDatos, peliculas, sinConfirmar } }: { re
           </li>
         ))}
         {sinDatos.length > 0 && <li>Sin horarios: {LISTA.format(sinDatos)}.</li>}
-        {sinConfirmar > 0 && (
-          <li>
-            Películas en castellano sin confirmar: {sinConfirmar}. Para distinguirlas, ejecuta{" "}
-            <code>npm run tmdb</code> y repite la carga con <code>idiomas.json</code>.
-          </li>
-        )}
       </ul>
     </div>
   );

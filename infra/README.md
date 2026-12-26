@@ -43,6 +43,9 @@ La aplicación reconoce al propietario por las cabeceras que añade la autentica
 
 Para cambiar la clave: generar otra en GitHub, sustituir el secreto, volver a desplegar y borrar la antigua.
 
+## Fichas de TMDB
+El secreto `TMDB_CLAVE` del entorno `dev` de GitHub llega a la aplicación como secreto de Container Apps. Si falta, los horarios se pueden cargar igual, pero no se buscan las fichas. Para cambiarla, basta con sustituirlo y volver a desplegar.
+
 ## Horarios reales
 ```bash
 az provider register --namespace Microsoft.Storage --wait

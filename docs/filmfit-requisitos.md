@@ -160,7 +160,8 @@ FilmFit convierte una lista de películas y unos ratos libres en planes de cine 
 - Cargar dos veces el mismo fichero no duplica pases.
 - Si falta un cine, se avisa y se conservan sus datos anteriores.
 - Los pases de cada cine que trae el fichero sustituyen a los que tenía, para que desaparezcan los anulados.
-- Puedo añadir el fichero de idiomas de `npm run tmdb`. Si no lo hago, se conservan los idiomas ya conocidos.
+- Después de guardar los horarios se buscan solas en TMDB las películas nuevas, dudosas o con datos de más de 150 días, y se ve el avance. Si TMDB falla, los horarios siguen cargados y puedo repetir la búsqueda.
+- Elijo a mano las que no tienen una coincidencia segura, y puedo cambiar cualquier otra o dejarla sin ficha. Mis decisiones se conservan.
 - Un visitante no puede cargar ficheros.
 
 **HU04. Entrar con mi cuenta**

@@ -9,6 +9,8 @@ export interface FichaTmdb {
   /** AAAA-MM-DD, o vacío si TMDB no lo sabe. */
   estreno: string;
   directores: string[];
+  /** Parte final de la dirección de su cartel, o null si no tiene. */
+  cartel: string | null;
 }
 
 /** Letras que no se separan en letra y tilde al normalizar. */

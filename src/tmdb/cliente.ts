@@ -1,3 +1,4 @@
+import { esCartel } from "@/data/idiomas";
 import type { FichaTmdb } from "./emparejar";
 
 export interface ClienteTmdb {
@@ -39,7 +40,7 @@ export function crearCliente(clave: string, pedir: typeof fetch = fetch): Client
       }
       if (respuesta.ok) return respuesta.json();
       if (respuesta.status === 404) return null;
-      if (respuesta.status === 401) throw new ErrorDeTmdb("TMDB rechaza la clave. Revisa TMDB_CLAVE en .env.local.");
+      if (respuesta.status === 401) throw new ErrorDeTmdb("TMDB rechaza la clave. Revisa TMDB_CLAVE.");
       if (respuesta.status === 429 && intento < 3) {
         // TMDB pide ir más despacio e indica cuánto esperar.
         const segundos = Math.min(Number(respuesta.headers.get("Retry-After")) || 1, 30);
@@ -63,6 +64,7 @@ export function crearCliente(clave: string, pedir: typeof fetch = fetch): Client
         original_title?: string;
         original_language?: string;
         release_date?: string;
+        poster_path?: string | null;
         credits?: { crew?: { job: string; name: string }[] };
       } | null;
       if (!datos) return null;
@@ -73,6 +75,7 @@ export function crearCliente(clave: string, pedir: typeof fetch = fetch): Client
         idioma: datos.original_language ?? "",
         estreno: datos.release_date ?? "",
         directores: (datos.credits?.crew ?? []).filter(({ job }) => job === "Director").map(({ name }) => name),
+        cartel: esCartel(datos.poster_path) ? datos.poster_path : null,
       };
     },
   };

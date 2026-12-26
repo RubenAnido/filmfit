@@ -17,7 +17,9 @@ function leer(...lineas: string[]) {
 const linea = (cine: string, hora: string, id: string, titulo = id, version = "VOSE") =>
   `${cine},2027-01-08,${hora},${id},${titulo},,,120,${version},`;
 const cargar = (anterior: Guardado | null, lineas: string[], recogido: Date, idiomas: Idiomas = {}) =>
-  combinar(anterior, { cartelera: leer(...lineas), idiomas, recogido }, recogido);
+  // Los idiomas se añaden después de cargar, al buscar las fichas.
+  conIdiomas(combinar(anterior, { cartelera: leer(...lineas), recogido }, recogido), idiomas);
+const conIdiomas = (guardado: Guardado, idiomas: Idiomas) => ({ ...guardado, idiomas: { ...guardado.idiomas, ...idiomas } });
 const pasesDe = ({ cartelera }: Guardado) => cartelera.pases.map(({ cineId, peliculaId }) => `${cineId} ${peliculaId}`);
 const idioma = (titulo: string, codigo: string) => ({ titulo, idioma: codigo, tmdbId: 1, manual: false, consultado: "2027-01-01" });
 
@@ -57,7 +59,6 @@ test("un cine que falta conserva sus datos y su fecha; uno que viene se sustituy
     ],
     sinDatos: ["Méndez Álvaro", "Parquesur"],
     peliculas: 2,
-    sinConfirmar: 0,
   });
 });
 
@@ -71,10 +72,8 @@ test("una película repetida en la carga anterior usa los datos nuevos", () => {
 test("los idiomas conocidos se conservan aunque no se vuelvan a cargar", () => {
   const lineas = ["F1", "F2"].map((id) => linea("nassica", "18:00", id, id, "CASTELLANO"));
   const antes = cargar(null, lineas, AYER, { F1: idioma("F1", "es") });
-  expect(resumir(antes, new Set()).sinConfirmar).toBe(1);
   const ahora = cargar(antes, lineas, HOY, { F2: idioma("F2", "en") });
   expect(prepararGuardado(ahora).cartelera.pases.map(({ version }) => version)).toEqual(["ESPAÑOLA", "DOBLADA"]);
-  expect(resumir(ahora, new Set()).sinConfirmar).toBe(0);
 });
 
 test("lo guardado se recupera igual", () => {

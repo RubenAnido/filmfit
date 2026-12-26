@@ -34,7 +34,7 @@ export function cargarCartelera(
   // Sin estas marcas, Next.js empaquetaría todo el proyecto al desplegar. No bastan para dejar
   // fuera data/real: eso lo garantiza la exclusión de next.config.ts.
   const modificado = statSync(/* turbopackIgnore: true */ ruta).mtimeMs;
-  // Lo escribe `npm run tmdb`. Es opcional: sin él, no se distingue el cine español del doblado.
+  // Es opcional: sin él, no se distingue el cine español del doblado.
   const rutaIdiomas = join(dirname(ruta), "idiomas.json");
   const idiomasModificado = statSync(/* turbopackIgnore: true */ rutaIdiomas, { throwIfNoEntry: false })?.mtimeMs ?? 0;
 
