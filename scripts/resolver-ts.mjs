@@ -12,7 +12,9 @@ registerHooks({
     if (propio) {
       const base = modulo.startsWith("@/") ? new URL(modulo.slice(2), SRC) : new URL(modulo, contexto.parentURL);
       const conExtension = `${base.href}.ts`;
-      if (existsSync(fileURLToPath(conExtension))) return siguiente(conExtension, contexto);
+      if (existsSync(fileURLToPath(conExtension))) {
+        return { ...siguiente(conExtension, contexto), format: "module-typescript" };
+      }
     }
     return siguiente(modulo, contexto);
   },
