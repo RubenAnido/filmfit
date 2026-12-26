@@ -174,10 +174,12 @@ jobs:
           PROPIETARIO: ${{ vars.PROPIETARIO }}
           ENTRADA_CLIENT_ID: ${{ vars.ENTRADA_CLIENT_ID }}
           ENTRADA_CLIENT_SECRET: ${{ secrets.ENTRADA_CLIENT_SECRET }}
+          ALMACEN: ${{ vars.ALMACEN }}
         run: |
           url=$(az deployment group create --resource-group filmfit-dev --name "filmfit-$GITHUB_RUN_ID" \
             --template-file infra/main.bicep --parameters entorno=dev imagen="$IMAGEN:$GITHUB_SHA" \
               propietario="$PROPIETARIO" githubClientId="$ENTRADA_CLIENT_ID" githubClientSecret="$ENTRADA_CLIENT_SECRET" \
+              almacen="$ALMACEN" \
             --query properties.outputs.url.value --output tsv)
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
