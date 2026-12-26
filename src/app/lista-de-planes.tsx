@@ -16,13 +16,11 @@ export function ListaDePlanes({ planes, control }: { planes: PlanVista[]; contro
   const eje = calcularEje(planes.flatMap((plan) => plan.dias));
 
   return (
-    <section className="mt-10">
-      <h2 className="text-xl font-semibold">
-        {planes.length === 1 ? "Un plan" : `${planes.length} planes`}
-      </h2>
-      <p className="mt-1 text-sm opacity-70">
+    <section>
+      <h2 className="sr-only">Planes</h2>
+      <p className="text-sm opacity-70">
         Cada bloque va desde la hora anunciada, con 20 minutos de anuncios, hasta los créditos. El fondo gris
-        son tus huecos.
+        es tu disponibilidad.
       </p>
       <ol className="mt-3 space-y-4">
         {planes.map((plan) => (
