@@ -199,9 +199,10 @@ export function Planificador({ origen, peliculas, dias, ahora }: Props) {
         >
           {menuAbierto ? "Ocultar disponibilidad y filtros" : "Cambiar disponibilidad y filtros"}
         </button>
+        {/* Al desplazarse recorta lo que sobresale: el margen a la izquierda deja sitio al contorno del foco. */}
         <div
           id="menu"
-          className={`${menuAbierto ? "" : "hidden"} mb-6 space-y-6 lg:mb-0 lg:block lg:min-h-0 lg:overflow-y-auto lg:py-3 lg:pr-3`}
+          className={`${menuAbierto ? "" : "hidden"} mb-6 space-y-6 lg:mb-0 lg:block lg:min-h-0 lg:-ml-2 lg:overflow-y-auto lg:py-3 lg:pr-3 lg:pl-2`}
         >
           {/* Sin min-w-0 no se estrecha con la barra de desplazamiento, y aparece otra horizontal. */}
           <fieldset disabled={calculando} className="min-w-0">

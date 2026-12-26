@@ -12,7 +12,7 @@ import {
 } from "@/planes/franjas";
 import { situar } from "@/planes/linea-de-tiempo";
 import type { Tramo } from "@/planes/tipos";
-import { BOTON, CAMPO, fechaLarga } from "./estilos";
+import { BOTON, fechaLarga } from "./estilos";
 
 export type FranjaConClave = Franja & { clave: number };
 
@@ -86,7 +86,7 @@ function UnaFranja({ nombre, franja, otras, dias, ahora, cambiar, quitar }: Prop
     <li className="rounded border border-current/30 p-3">
       <select
         aria-label={`Día de la ${nombre}`}
-        className={`${CAMPO} max-w-full`}
+        className="desplegable w-full"
         value={franja.fecha}
         onChange={(e) => cambiar(cambiarDia(franja, e.target.value, otras, ahora))}
       >

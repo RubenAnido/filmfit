@@ -4,7 +4,7 @@ import { deMinutos } from "@/data/fechas";
 import { inicioMinimoSiguiente } from "@/engine/tiempos";
 import { REGLAS_POR_DEFECTO, type NombrePausa, type Perfil } from "@/engine/tipos";
 import { MAXIMOS_POR_DIA, MINUTOS_DE_PAUSA, moverCine, PERFILES, type Preferencias } from "@/planes/preferencias";
-import { BOTON, CAMPO } from "./estilos";
+import { BOTON } from "./estilos";
 
 const NOMBRES = new Map(CINES.map(({ id, nombre }) => [id, nombre]));
 
@@ -117,7 +117,7 @@ export function TusPreferencias({ preferencias, disponibles, cambiar }: Props) {
         <label className="flex items-center justify-between gap-2">
           Películas al día como máximo
           <select
-            className={CAMPO}
+            className="desplegable"
             value={maximoPorDia}
             onChange={(e) => cambiar({ ...preferencias, maximoPorDia: Number(e.target.value) })}
           >
@@ -130,7 +130,7 @@ export function TusPreferencias({ preferencias, disponibles, cambiar }: Props) {
           <label key={nombre} className="flex items-center justify-between gap-2">
             {TEXTO_PAUSA[nombre]}
             <select
-              className={CAMPO}
+              className="desplegable"
               value={pausas[nombre]}
               onChange={(e) => cambiar({ ...preferencias, pausas: { ...pausas, [nombre]: Number(e.target.value) } })}
             >

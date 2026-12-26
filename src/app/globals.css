@@ -71,3 +71,65 @@ body {
 .tirador:focus-visible::-moz-range-thumb {
   outline: 2px solid var(--foreground);
 }
+
+/* Lista desplegable del menú, con su propia flecha. */
+.desplegable {
+  appearance: none;
+  padding: 0.5rem 2.5rem 0.5rem 0.75rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 0.5rem;
+  background: var(--background)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23808080' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 7.5 5 5 5-5'/%3E%3C/svg%3E")
+    no-repeat right 0.75rem center / 1.25rem;
+  color: var(--foreground);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.desplegable:hover:not(:disabled) {
+  border-color: var(--color-sky-700, #0069a8);
+}
+
+.desplegable:focus-visible {
+  outline: 2px solid var(--color-sky-600, #0084d1);
+  outline-offset: 1px;
+}
+
+/* La lista abierta solo se puede cambiar en los navegadores recientes; los demás muestran la suya. */
+@supports (appearance: base-select) {
+  .desplegable,
+  .desplegable::picker(select) {
+    appearance: base-select;
+  }
+
+  .desplegable::picker-icon {
+    display: none;
+  }
+
+  .desplegable::picker(select) {
+    margin-block: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent);
+    border-radius: 0.5rem;
+    background: var(--background);
+    color: var(--foreground);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+  }
+
+  .desplegable option {
+    padding: 0.375rem 0.5rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+  }
+
+  .desplegable option:hover,
+  .desplegable option:focus-visible {
+    outline: none;
+    background: color-mix(in srgb, var(--foreground) 10%, transparent);
+  }
+
+  .desplegable option:checked {
+    background: var(--color-sky-700, #0069a8);
+    color: #fff;
+  }
+}
