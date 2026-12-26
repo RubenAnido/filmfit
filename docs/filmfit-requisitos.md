@@ -97,7 +97,7 @@ FilmFit convierte una lista de películas y unos ratos libres en planes de cine 
 - **Entornos:** local para desarrollar; DEV y PRO en Azure. El pipeline despliega en DEV y promociona a PRO con aprobación. Local y DEV usan datos ficticios.
 - **Seguridad:** los datos reales y la carga se protegen en el servidor. Los visitantes ven datos ficticios, salvo que el propietario elija compartir los reales.
 - **Privacidad:** sin cuentas de visitantes ni analítica con cookies *(S)*. Revisar el RGPD antes de la fase B.
-- **Uso:** diseño para escritorio primero; la adaptación al móvil, después.
+- **Uso:** diseño para escritorio primero. Disponibilidad, filtros y preferencias van en un menú a la izquierda, que en el móvil se despliega con un botón; películas y planes, en dos pestañas.
 - **Rendimiento:** planes en menos de 5 s con la aplicación activa *(S)*; se admite arranque en frío.
 - **Fiabilidad:** si la extracción o la carga fallan, se conservan los datos anteriores y se avisa.
 - **Mantenibilidad:** motor probado y separado del origen de datos; extractor independiente, programable en el futuro; almacén de datos sustituible; configuración por entorno.

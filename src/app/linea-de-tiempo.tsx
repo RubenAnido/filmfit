@@ -2,10 +2,10 @@ import { esperas, horasDelEje, situar } from "@/planes/linea-de-tiempo";
 import type { DiaVista, Tramo } from "@/planes/tipos";
 
 /**
- * Ancho mínimo por hora. En escritorio cabe un día de 10:00 a 01:00; en pantallas estrechas
+ * Ancho mínimo por hora. En escritorio, junto al menú, cabe un día de 11:00 a 01:00; en pantallas estrechas
  * se desplaza en horizontal en vez de encogerse.
  */
-const REM_POR_HORA = 3.75;
+const REM_POR_HORA = 3.25;
 
 export function LineaDeTiempo({ dia, eje }: { dia: DiaVista; eje: Tramo }) {
   const horas = horasDelEje(eje);

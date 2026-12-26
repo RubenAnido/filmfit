@@ -35,9 +35,9 @@ export function TuDisponibilidad({ franjas, cambiar, dias, ahora }: Props) {
   const siguiente = siguienteFranja(franjas, dias, ahora);
 
   return (
-    <section className="mt-8">
+    <section>
       <h2 className="text-xl font-semibold">Tu disponibilidad</h2>
-      <ul className="mt-3 max-w-md space-y-3">
+      <ul className="mt-3 space-y-3">
         {franjas.map((franja, i) => {
           const otras = franjas.filter(({ clave }) => clave !== franja.clave);
           return (

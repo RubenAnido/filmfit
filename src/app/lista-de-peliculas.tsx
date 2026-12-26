@@ -36,9 +36,9 @@ export function ListaDePeliculas({ origen, peliculas, filtros, fecha, marcas, ma
   );
 
   return (
-    <section className="mt-8">
-      <h2 className="text-xl font-semibold">Películas</h2>
-      <p className="mt-1 text-sm opacity-70">
+    <section>
+      <h2 className="sr-only">Películas</h2>
+      <p className="text-sm opacity-70">
         {marcadas} de {MAXIMO_MARCADAS} marcadas como máximo. Las que no marques no entran en los planes. Las
         marcas se guardan en este navegador.
       </p>

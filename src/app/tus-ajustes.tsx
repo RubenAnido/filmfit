@@ -11,7 +11,7 @@ export function TusAjustes({ ajustes, deshacer, deshacerTodos }: Props) {
   if (ajustes.length === 0) return null;
 
   return (
-    <section className="mt-10">
+    <section className="mb-6">
       <h2 className="text-xl font-semibold">Tus ajustes</h2>
       <ul className="mt-2 space-y-1 text-sm">
         {ajustes.map(({ tipo, pase }) => {

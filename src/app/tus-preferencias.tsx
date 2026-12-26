@@ -51,11 +51,13 @@ export function TusPreferencias({ preferencias, disponibles, cambiar }: Props) {
   }
 
   return (
-    <section className="mt-8">
-      <h2 className="text-xl font-semibold">Preferencias</h2>
+    <details>
+      <summary className="cursor-pointer">
+        <h2 className="inline text-xl font-semibold">Preferencias</h2>
+      </summary>
       <p className="mt-1 text-sm opacity-70">Se guardan en este navegador.</p>
 
-      <div className="mt-3 flex flex-wrap gap-x-16 gap-y-6">
+      <div className="mt-3 space-y-6">
         {/* Con un solo cine no hay nada que ordenar. */}
         {visibles.length > 1 && (
           <div>
@@ -65,7 +67,7 @@ export function TusPreferencias({ preferencias, disponibles, cambiar }: Props) {
             <ol ref={lista} aria-labelledby="orden-de-cines" className="mt-2 list-decimal space-y-1 pl-5">
               {visibles.map((id, i) => (
                 <li key={id}>
-                  <span className="inline-block w-36">{NOMBRES.get(id)}</span>
+                  <span className="inline-block w-28">{NOMBRES.get(id)}</span>
                   {([-1, 1] as const).map((paso) => (
                     <button
                       key={paso}
@@ -111,8 +113,8 @@ export function TusPreferencias({ preferencias, disponibles, cambiar }: Props) {
         </fieldset>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-baseline gap-x-8 gap-y-3">
-        <label className="flex items-center gap-2">
+      <div className="mt-6 space-y-3">
+        <label className="flex items-center justify-between gap-2">
           Películas al día como máximo
           <select
             className={CAMPO}
@@ -125,7 +127,7 @@ export function TusPreferencias({ preferencias, disponibles, cambiar }: Props) {
           </select>
         </label>
         {REGLAS_POR_DEFECTO.pausas.map(({ nombre }) => (
-          <label key={nombre} className="flex items-center gap-2">
+          <label key={nombre} className="flex items-center justify-between gap-2">
             {TEXTO_PAUSA[nombre]}
             <select
               className={CAMPO}
@@ -147,6 +149,6 @@ export function TusPreferencias({ preferencias, disponibles, cambiar }: Props) {
           .join(". ")}
         . Solo cuenta si ves una película antes y otra después.
       </p>
-    </section>
+    </details>
   );
 }

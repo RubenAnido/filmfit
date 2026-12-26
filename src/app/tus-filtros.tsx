@@ -25,13 +25,12 @@ interface Props {
 
 export function TusFiltros({ filtros, disponibles, cambiar, fechas, fecha, cambiarFecha }: Props) {
   return (
-    <section className="mt-8">
+    <section>
       <h2 className="text-xl font-semibold">Filtros</h2>
       <p className="mt-1 text-sm opacity-70">
-        Idioma y cine se aplican a la lista y a los planes, y se guardan en este navegador. El día solo afecta a la
-        lista: los días de los planes son los de tu disponibilidad.
+        Idioma y cine se aplican a las películas y a los planes, y se guardan en este navegador.
       </p>
-      <div className="mt-3 space-y-2">
+      <div className="mt-3 space-y-4">
         <Casillas
           titulo="Idioma"
           todos={VERSIONES}
@@ -48,9 +47,10 @@ export function TusFiltros({ filtros, disponibles, cambiar, fechas, fecha, cambi
           nombre={(id) => NOMBRES_DE_CINES.get(id) ?? id}
           cambiar={(cines) => cambiar({ ...filtros, cines })}
         />
-        <label className="flex items-center">
-          <span className="w-16 font-medium">Día</span>
-          <select className={CAMPO} value={fecha ?? ""} onChange={(e) => cambiarFecha(e.target.value || null)}>
+        <label className="block">
+          <span className="font-medium">Día</span>{" "}
+          <span className="text-sm opacity-70">solo para la lista de películas</span>
+          <select className={`${CAMPO} mt-1 block`} value={fecha ?? ""} onChange={(e) => cambiarFecha(e.target.value || null)}>
             <option value="">Todos los días</option>
             {fechas.map((dia) => (
               <option key={dia} value={dia}>
@@ -82,8 +82,8 @@ interface PropsDeCasillas<T extends string> {
 function Casillas<T extends string>({ titulo, todos, visibles, activos, nombre, cambiar }: PropsDeCasillas<T>) {
   const activosVisibles = visibles.filter((valor) => activos.includes(valor)).length;
   return (
-    <fieldset className="flex flex-wrap items-center gap-x-5 gap-y-1">
-      <legend className="float-left w-16 font-medium">{titulo}</legend>
+    <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <legend className="mb-1 font-medium">{titulo}</legend>
       {visibles.map((valor) => {
         const activo = activos.includes(valor);
         return (
