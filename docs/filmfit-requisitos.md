@@ -72,6 +72,7 @@ FilmFit convierte una lista de películas y unos huecos libres en planes de cine
   - *Cines favoritos:* menor suma de las posiciones de los cines en la lista de preferencia.
 - El orden de los cines no excluye ninguno; excluir cines es un filtro (HU05).
 - El orden de los cines y el perfil se conservan en el navegador.
+- **Filtros:** idioma y cine se aplican a la lista y a los planes; la fecha, solo a la lista, porque los días de los planes los marcan los huecos. Siempre queda activo al menos un idioma y un cine.
 - **Planes iguales:** si varios criterios eligen el mismo plan, se muestra una vez con todas sus etiquetas.
 - **Pase fijado:** está en todos los planes y pasa por delante de cualquier marca; si deja fuera una imprescindible, el plan avisa.
 - Si los pases fijados no se pueden ver juntos o no caben en los huecos, no hay planes y se explica el motivo.
@@ -123,6 +124,12 @@ FilmFit convierte una lista de películas y unos huecos libres en planes de cine
 - Cada película aparece una sola vez, aunque tenga varios pases o cines.
 - Puedo marcarla, cambiar la marca o quitarla.
 - La lista se conserva al cerrar y volver a abrir.
+
+**HU05. Filtrar**
+- Por defecto se muestran VOSE y castellano, en todos los cines. Los filtros de idioma y cine se conservan al cerrar y volver a abrir.
+- Ningún plan contiene pases que los filtros excluyan.
+- Una película marcada sin pases por los filtros sigue en la lista, con un aviso; si es imprescindible, el plan explica por qué falta.
+- Si los filtros excluyen un pase fijado, se explica el motivo y conservo mis ajustes.
 
 **HU06. Ajustar el plan**
 - Al fijar un pase, todos los planes lo incluyen.

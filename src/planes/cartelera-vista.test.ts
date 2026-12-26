@@ -22,7 +22,12 @@ test("resume cada película una vez, por orden alfabético y sin que influyan la
   const resumen = resumirPeliculas(cartelera);
   expect(resumen.map((p) => p.titulo)).toEqual(["Ámbar", "Barco", "Zorro"]);
   expect(resumen[2]).toEqual({
-    id: "F1", titulo: "Zorro", director: "Ana", duracionMin: 151, versiones: ["VOSE", "CASTELLANO"], cines: 2,
+    id: "F1", titulo: "Zorro", director: "Ana", duracionMin: 151,
+    proyecciones: [
+      { version: "VOSE", cineId: "nassica" },
+      { version: "CASTELLANO", cineId: "nassica" },
+      { version: "VOSE", cineId: "manoteras" },
+    ],
   });
 });
 

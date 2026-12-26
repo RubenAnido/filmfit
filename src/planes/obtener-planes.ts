@@ -6,16 +6,10 @@ import { planificar, type Plan } from "@/engine/planificar";
 import { finDePelicula } from "@/engine/tiempos";
 import { REGLAS_POR_DEFECTO, type Hueco, type Marca, type Minutos } from "@/engine/tipos";
 import { pasesDePelicula, type DiaDePases } from "./cartelera-vista";
+import { cumpleFiltros, FILTROS_POR_DEFECTO, validarFiltros, type Filtros } from "./filtros";
 import { PREFERENCIAS_POR_DEFECTO, validarPreferencias, type Preferencias } from "./preferencias";
-import { TEXTO_FUERA, TEXTO_SIN_PLANES } from "./textos";
+import { TEXTO_FIJADO_FILTRADO, TEXTO_FUERA, TEXTO_SIN_PLANES } from "./textos";
 import { MAXIMO_DIAS, MAXIMO_HUECOS, MAXIMO_MARCADAS, type PlanVista, type Respuesta, type Tramo } from "./tipos";
-
-/** Quita los pases doblados y las películas que se quedan sin pases. Provisional hasta la HU05. */
-export function sinDobladas({ peliculas, pases }: Cartelera): Cartelera {
-  const restantes = pases.filter((pase) => pase.version !== "DOBLADA");
-  const conPases = new Set(restantes.map((pase) => pase.peliculaId));
-  return { peliculas: peliculas.filter((pelicula) => conPases.has(pelicula.id)), pases: restantes };
-}
 
 /**
  * Une la pantalla con el motor: valida la solicitud, planifica y prepara el resultado.
@@ -25,9 +19,16 @@ export function obtenerPlanes(cartelera: Cartelera, solicitud: unknown): Respues
   const leida = leerSolicitud(solicitud, cartelera);
   if (typeof leida === "string") return { ok: false, mensaje: leida };
 
-  const { marcas, huecos, fijados, quitados, preferencias } = leida;
+  const { marcas, huecos, fijados, quitados, preferencias, filtros } = leida;
+  // El motor no conoce los filtros: recibe solo los pases que los cumplen.
+  const pases = cartelera.pases.filter((pase) => cumpleFiltros(pase, filtros));
+  const fijadoFiltrado = cartelera.pases.some(
+    (pase) => fijados.has(pase.id) && marcas.has(pase.peliculaId) && !cumpleFiltros(pase, filtros),
+  );
+  if (fijadoFiltrado) return { ok: false, mensaje: TEXTO_FIJADO_FILTRADO };
+
   const resultado = planificar({
-    pases: cartelera.pases,
+    pases,
     marcas,
     huecos,
     cinesPreferidos: preferencias.cines,
@@ -55,6 +56,7 @@ interface SolicitudLeida {
   fijados: Set<string>;
   quitados: Set<string>;
   preferencias: Preferencias;
+  filtros: Filtros;
 }
 
 /** Devuelve la solicitud validada o, si no es correcta, el mensaje para el usuario. */
@@ -77,8 +79,9 @@ function leerSolicitud(solicitud: unknown, cartelera: Cartelera): SolicitudLeida
   const quitados = leerPases(solicitud.quitados, pases);
   const preferencias =
     solicitud.preferencias === undefined ? PREFERENCIAS_POR_DEFECTO : validarPreferencias(solicitud.preferencias);
-  if (!fijados || !quitados || !preferencias) return INCORRECTA;
-  return { marcas, huecos, fijados, quitados, preferencias };
+  const filtros = solicitud.filtros === undefined ? FILTROS_POR_DEFECTO : validarFiltros(solicitud.filtros);
+  if (!fijados || !quitados || !preferencias || !filtros) return INCORRECTA;
+  return { marcas, huecos, fijados, quitados, preferencias, filtros };
 }
 
 /** Huecos validados o, si no son correctos, el mensaje para el usuario. */

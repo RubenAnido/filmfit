@@ -1,5 +1,6 @@
 import type { Marca } from "@/engine/tipos";
 import type { PeliculaVista } from "@/planes/cartelera-vista";
+import { disponibilidad, filtrarDias, type Filtros } from "@/planes/filtros";
 import { formatearDuracion } from "@/planes/linea-de-tiempo";
 import { MAXIMO_MARCADAS } from "@/planes/tipos";
 import { pedirPases } from "./acciones";
@@ -9,6 +10,7 @@ import { usePasesAlAbrir } from "./use-pases-al-abrir";
 
 interface Props {
   peliculas: PeliculaVista[];
+  filtros: Filtros;
   marcas: Record<string, Marca>;
   marcar: (id: string, marca: Marca | null) => void;
   quitarTodas: () => void;
@@ -20,8 +22,14 @@ const OPCIONES: { valor: Marca | null; texto: string }[] = [
   { valor: "imprescindible", texto: "Imprescindible" },
 ];
 
-export function ListaDePeliculas({ peliculas, marcas, marcar, quitarTodas }: Props) {
+const LISTA = new Intl.ListFormat("es", { type: "conjunction" });
+
+export function ListaDePeliculas({ peliculas, filtros, marcas, marcar, quitarTodas }: Props) {
   const marcadas = Object.keys(marcas).length;
+  // Las marcadas se ven siempre: cuentan para el máximo y hay que poder desmarcarlas.
+  const visibles = peliculas.filter(
+    (pelicula) => marcas[pelicula.id] || disponibilidad(pelicula, filtros).cines > 0,
+  );
 
   return (
     <section className="mt-8">
@@ -41,11 +49,17 @@ export function ListaDePeliculas({ peliculas, marcas, marcar, quitarTodas }: Pro
           Quitar todas las marcas
         </button>
       )}
+      <p className="mt-2 text-sm" role="status">
+        {visibles.length === peliculas.length
+          ? `${peliculas.length} películas.`
+          : `${visibles.length} de ${peliculas.length} películas; tus filtros ocultan el resto.`}
+      </p>
       <ul className="mt-3 divide-y divide-current/15">
-        {peliculas.map((pelicula) => (
+        {visibles.map((pelicula) => (
           <Pelicula
             key={pelicula.id}
             pelicula={pelicula}
+            filtros={filtros}
             marca={marcas[pelicula.id] ?? null}
             limiteAlcanzado={marcadas >= MAXIMO_MARCADAS}
             marcar={marcar}
@@ -58,13 +72,15 @@ export function ListaDePeliculas({ peliculas, marcas, marcar, quitarTodas }: Pro
 
 interface PropsDePelicula {
   pelicula: PeliculaVista;
+  filtros: Filtros;
   marca: Marca | null;
   limiteAlcanzado: boolean;
   marcar: (id: string, marca: Marca | null) => void;
 }
 
-function Pelicula({ pelicula, marca, limiteAlcanzado, marcar }: PropsDePelicula) {
-  const { id, titulo, director, duracionMin, versiones, cines } = pelicula;
+function Pelicula({ pelicula, filtros, marca, limiteAlcanzado, marcar }: PropsDePelicula) {
+  const { id, titulo, director, duracionMin } = pelicula;
+  const { versiones, cines } = disponibilidad(pelicula, filtros);
   const pases = usePasesAlAbrir(() => pedirPases(id));
 
   return (
@@ -90,21 +106,26 @@ function Pelicula({ pelicula, marca, limiteAlcanzado, marcar }: PropsDePelicula)
       </fieldset>
       <p className="text-sm">
         <span className="opacity-70">
-          {formatearDuracion(duracionMin)} · {versiones.join(" y ")} · {cines === 1 ? "1 cine" : `${cines} cines`} ·{" "}
+          {formatearDuracion(duracionMin)} ·{" "}
+          {cines > 0 && `${LISTA.format(versiones)} · ${cines === 1 ? "1 cine" : `${cines} cines`} · `}
         </span>
-        <button
-          type="button"
-          className="underline underline-offset-2"
-          aria-expanded={pases.abierto}
-          aria-controls={`pases-${id}`}
-          aria-label={`${pases.abierto ? "Ocultar" : "Ver"} pases de ${titulo}`}
-          onClick={pases.alternar}
-        >
-          {pases.abierto ? "Ocultar pases" : "Ver pases"}
-        </button>
+        {cines === 0 ? (
+          <strong className="font-medium">Sin pases con estos filtros</strong>
+        ) : (
+          <button
+            type="button"
+            className="underline underline-offset-2"
+            aria-expanded={pases.abierto}
+            aria-controls={`pases-${id}`}
+            aria-label={`${pases.abierto ? "Ocultar" : "Ver"} pases de ${titulo}`}
+            onClick={pases.alternar}
+          >
+            {pases.abierto ? "Ocultar pases" : "Ver pases"}
+          </button>
+        )}
       </p>
-      <div id={`pases-${id}`} hidden={!pases.abierto} aria-live="polite">
-        <TablaDePases {...pases} />
+      <div id={`pases-${id}`} hidden={!pases.abierto || cines === 0} aria-live="polite">
+        <TablaDePases {...pases} dias={pases.dias && filtrarDias(pases.dias, filtros)} />
       </div>
     </li>
   );

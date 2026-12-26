@@ -1,0 +1,96 @@
+import { CINES } from "@/data/cines";
+import type { Version } from "@/data/horarios";
+import type { DiaDePases, PeliculaVista } from "./cartelera-vista";
+
+/** Qué pases interesan. Cada lista tiene al menos un valor. */
+export interface Filtros {
+  versiones: Version[];
+  /** Identificadores de cines. */
+  cines: string[];
+}
+
+/** En el orden en que se muestran. */
+export const VERSIONES: Version[] = ["VOSE", "CASTELLANO", "DOBLADA"];
+
+const IDS_DE_CINES = CINES.map((cine) => cine.id);
+
+export const FILTROS_POR_DEFECTO: Filtros = { versiones: ["VOSE", "CASTELLANO"], cines: IDS_DE_CINES };
+
+/** Permite cambiar el formato en el futuro sin interpretar mal lo guardado. */
+const VERSION_DEL_FORMATO = 1;
+
+/** Interpreta lo guardado en el navegador. Lo que falte o esté dañado toma su valor por defecto. */
+export function leerFiltros(texto: string | null): Filtros {
+  let datos: unknown;
+  try {
+    datos = JSON.parse(texto ?? "null");
+  } catch {
+    return FILTROS_POR_DEFECTO;
+  }
+  if (!esObjeto(datos) || datos.version !== VERSION_DEL_FORMATO) return FILTROS_POR_DEFECTO;
+  return {
+    versiones: conocidos(datos.versiones, VERSIONES) ?? FILTROS_POR_DEFECTO.versiones,
+    cines: conocidos(datos.cines, IDS_DE_CINES) ?? FILTROS_POR_DEFECTO.cines,
+  };
+}
+
+export function escribirFiltros({ versiones, cines }: Filtros): string {
+  return JSON.stringify({ version: VERSION_DEL_FORMATO, versiones, cines });
+}
+
+/** Comprueba unos filtros llegados del navegador: valores conocidos y al menos uno de cada. */
+export function validarFiltros(valor: unknown): Filtros | null {
+  if (!esObjeto(valor)) return null;
+  const versiones = conocidos(valor.versiones, VERSIONES);
+  const cines = conocidos(valor.cines, IDS_DE_CINES);
+  const todosConocidos = (lista: unknown, validos: unknown[]) =>
+    Array.isArray(lista) && lista.every((elemento) => validos.includes(elemento));
+  if (!versiones || !cines) return null;
+  if (!todosConocidos(valor.versiones, VERSIONES) || !todosConocidos(valor.cines, IDS_DE_CINES)) return null;
+  return { versiones, cines };
+}
+
+/** Activa o desactiva un valor, en el orden de `todos`. El último activo no se puede desactivar. */
+export function alternar<T>(activos: T[], valor: T, todos: T[]): T[] {
+  const nuevos = todos.filter((otro) => (otro === valor ? !activos.includes(otro) : activos.includes(otro)));
+  return nuevos.length > 0 ? nuevos : activos;
+}
+
+export function cumpleFiltros(pase: { version: Version; cineId: string }, { versiones, cines }: Filtros): boolean {
+  return versiones.includes(pase.version) && cines.includes(pase.cineId);
+}
+
+/** Versiones y número de cines en los que se puede ver una película con estos filtros. */
+export function disponibilidad({ proyecciones }: PeliculaVista, filtros: Filtros): { versiones: Version[]; cines: number } {
+  const visibles = proyecciones.filter((proyeccion) => cumpleFiltros(proyeccion, filtros));
+  return {
+    versiones: VERSIONES.filter((version) => visibles.some((proyeccion) => proyeccion.version === version)),
+    cines: new Set(visibles.map((proyeccion) => proyeccion.cineId)).size,
+  };
+}
+
+/** Deja solo los pases que cumplen los filtros, sin días ni cines vacíos. */
+export function filtrarDias(dias: DiaDePases[], filtros: Filtros): DiaDePases[] {
+  return dias
+    .map(({ fecha, cines }) => ({
+      fecha,
+      cines: cines
+        .map((cine) => ({
+          ...cine,
+          pases: cine.pases.filter(({ version }) => cumpleFiltros({ version, cineId: cine.id }, filtros)),
+        }))
+        .filter((cine) => cine.pases.length > 0),
+    }))
+    .filter((dia) => dia.cines.length > 0);
+}
+
+/** Valores conocidos de una lista, en su orden habitual y sin repetir; null si no hay ninguno. */
+function conocidos<T>(lista: unknown, validos: T[]): T[] | null {
+  if (!Array.isArray(lista)) return null;
+  const encontrados = validos.filter((valido) => lista.includes(valido));
+  return encontrados.length > 0 ? encontrados : null;
+}
+
+function esObjeto(valor: unknown): valor is Record<string, unknown> {
+  return typeof valor === "object" && valor !== null;
+}

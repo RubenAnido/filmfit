@@ -1,0 +1,76 @@
+import { CINES } from "@/data/cines";
+import type { Version } from "@/data/horarios";
+import { alternar, VERSIONES, type Filtros } from "@/planes/filtros";
+
+const NOMBRE_VERSION: Record<Version, string> = {
+  VOSE: "VOSE",
+  CASTELLANO: "Castellano",
+  DOBLADA: "Doblada",
+};
+const NOMBRES_DE_CINES = new Map(CINES.map(({ id, nombre }) => [id, nombre]));
+
+interface Props {
+  filtros: Filtros;
+  cambiar: (nuevos: Filtros) => void;
+}
+
+export function TusFiltros({ filtros, cambiar }: Props) {
+  return (
+    <section className="mt-8">
+      <h2 className="text-xl font-semibold">Filtros</h2>
+      <p className="mt-1 text-sm opacity-70">
+        Se aplican a la lista y a los planes, y se guardan en este navegador.
+      </p>
+      <div className="mt-3 space-y-2">
+        <Casillas
+          titulo="Idioma"
+          todos={VERSIONES}
+          activos={filtros.versiones}
+          nombre={(version) => NOMBRE_VERSION[version]}
+          cambiar={(versiones) => cambiar({ ...filtros, versiones })}
+        />
+        <Casillas
+          titulo="Cine"
+          todos={CINES.map((cine) => cine.id)}
+          activos={filtros.cines}
+          nombre={(id) => NOMBRES_DE_CINES.get(id) ?? id}
+          cambiar={(cines) => cambiar({ ...filtros, cines })}
+        />
+      </div>
+      <p className="mt-2 text-sm opacity-70">
+        «Castellano» puede ser cine español o una película doblada: los horarios no lo distinguen.
+      </p>
+    </section>
+  );
+}
+
+interface PropsDeCasillas<T extends string> {
+  titulo: string;
+  todos: T[];
+  activos: T[];
+  nombre: (valor: T) => string;
+  cambiar: (activos: T[]) => void;
+}
+
+function Casillas<T extends string>({ titulo, todos, activos, nombre, cambiar }: PropsDeCasillas<T>) {
+  return (
+    <fieldset className="flex flex-wrap items-center gap-x-5 gap-y-1">
+      <legend className="float-left w-16 font-medium">{titulo}</legend>
+      {todos.map((valor) => {
+        const activo = activos.includes(valor);
+        return (
+          <label key={valor} className="flex items-center gap-1.5">
+            <input
+              type="checkbox"
+              checked={activo}
+              // Siempre queda uno: sin ninguno no habría nada que mostrar.
+              disabled={activo && activos.length === 1}
+              onChange={() => cambiar(alternar(activos, valor, todos))}
+            />
+            {nombre(valor)}
+          </label>
+        );
+      })}
+    </fieldset>
+  );
+}

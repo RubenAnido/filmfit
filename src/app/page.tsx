@@ -1,7 +1,6 @@
 import { cargarCartelera } from "@/data/cartelera";
 import { deMinutos } from "@/data/fechas";
 import { resumirPeliculas } from "@/planes/cartelera-vista";
-import { sinDobladas } from "@/planes/obtener-planes";
 import { Planificador } from "./planificador";
 
 const FORMATO_FECHA = new Intl.DateTimeFormat("es-ES", {
@@ -12,8 +11,7 @@ const FORMATO_FECHA = new Intl.DateTimeFormat("es-ES", {
 
 export default function Home() {
   const { cartelera, datosReales } = cargarCartelera();
-  const visible = sinDobladas(cartelera);
-  const inicios = visible.pases.map((pase) => pase.inicio);
+  const inicios = cartelera.pases.map((pase) => pase.inicio);
 
   return (
     <main className="mx-auto max-w-5xl px-6 py-10">
@@ -25,7 +23,7 @@ export default function Home() {
           : "Los datos son ficticios."}
       </p>
       <Planificador
-        peliculas={resumirPeliculas(visible)}
+        peliculas={resumirPeliculas(cartelera)}
         primeraFecha={deMinutos(Math.min(...inicios)).fecha}
         ultimaFecha={deMinutos(Math.max(...inicios)).fecha}
       />

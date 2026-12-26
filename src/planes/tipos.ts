@@ -1,5 +1,6 @@
 import type { Version } from "@/data/horarios";
 import type { Criterio, Marca } from "@/engine/tipos";
+import type { Filtros } from "./filtros";
 import type { Preferencias } from "./preferencias";
 
 /** Límites con los que el motor responde en pocos segundos y con resultado exacto (ver T5). */
@@ -25,6 +26,8 @@ export interface Solicitud {
   quitados?: string[];
   /** Si faltan, se usan las de por defecto. */
   preferencias?: Preferencias;
+  /** Si faltan, se usan los de por defecto. */
+  filtros?: Filtros;
 }
 
 /** Plan listo para mostrar. */
