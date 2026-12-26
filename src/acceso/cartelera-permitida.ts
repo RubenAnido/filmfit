@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { headers } from "next/headers";
 import { obtenerAlmacen } from "@/almacen/almacen";
 import { cargarCartelera, prepararGuardado, type CarteleraCargada } from "@/data/cartelera";
@@ -24,6 +25,9 @@ const ESPERA_DE_VISITANTE_MS = 4000;
 export async function obtenerAcceso(): Promise<{ acceso: Acceso; permitido: boolean }> {
   // Primero las cabeceras: así la configuración se lee en cada petición, no al compilar.
   const cabeceras = await headers();
+  // Tras responder, Next.js prepara otra copia de la página para navegar más rápido, con las cabeceras
+  // ya leídas. Esto la detiene aquí: ni el reloj ni el almacén se pueden leer en esa copia.
+  await io();
   const acceso = leerAcceso(cabeceras, process.env.FILMFIT_PROPIETARIO);
   return { acceso, permitido: puedeVerReales(acceso, process.env.NODE_ENV) };
 }
