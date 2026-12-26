@@ -134,6 +134,7 @@ FilmFit convierte una lista de películas y unos ratos libres en planes de cine 
 - Puedo marcarla, cambiar la marca o quitarla pulsando otra vez.
 - Se ven en una cuadrícula. Los pases se abren en una ventana.
 - Cada una muestra su cartel de TMDB o, si no tiene, una portada de color. Sobre la parte inferior van el título, el país, la duración y las versiones.
+- El título es el de TMDB, también en los planes. Si no hay ficha o TMDB no lo tiene en español, es el del cine. En la cuadrícula ocupa dos líneas como máximo y se corta con «…».
 - La lista se conserva al cerrar y volver a abrir.
 
 **HU05. Filtrar**
@@ -196,6 +197,7 @@ manoteras,2027-01-08,18:00,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE
 - `cine_id`: `manoteras`, `mendez-alvaro`, `nassica` o `parquesur`.
 - Pueden ir vacíos `director`, `fecha_estreno_es`, `version` y `formato`; el resto es obligatorio.
 - `version`: VOSE, VO o vacía si el cine no la marca. Se siguen leyendo CASTELLANO, que equivale a vacía, y DOBLADA, de ficheros anteriores.
+- **Datos de TMDB:** título, argumento, géneros, estreno original y primer estreno en cines de España, sin preestrenos ni festivales. Lo que TMDB no sabe no se muestra.
 - **Pases sin marca:** se identifican con el país de origen y el idioma original de TMDB. No se usan los países de producción, que incluyen coproductores.
   - Española: el origen incluye España, sea cual sea el idioma.
   - En español: es de otro país y su idioma original es el español.

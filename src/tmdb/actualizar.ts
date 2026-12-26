@@ -1,7 +1,7 @@
 import type { Pelicula } from "@/data/horarios";
 import { esCodigoDeIdioma, type IdiomaGuardado, type Idiomas } from "@/data/idiomas";
 import type { ClienteTmdb } from "./cliente";
-import { elegirFicha, tituloParaBuscar, type FichaTmdb } from "./emparejar";
+import { elegirFicha, normalizar, tituloParaBuscar, type FichaTmdb } from "./emparejar";
 
 /** TMDB permite guardar sus datos seis meses como máximo; se renuevan con margen. */
 const DIAS_VALIDOS = 150;
@@ -12,8 +12,9 @@ export function hayQueConsultar({ titulo }: Pelicula, guardado: IdiomaGuardado |
   // Lo decidido a mano sin TMDB no caduca: ni el idioma escrito ni «ninguna».
   if (guardado.manual && guardado.tmdbId === null) return false;
   if (guardado.tmdbId === null) return guardado.consultado !== hoy; // Dudosa: se prueba una vez al día.
-  // En lo guardado antes de usar los carteles o los países no se sabe si los tiene.
-  return guardado.cartel === undefined || guardado.paises === undefined || caducado(guardado, hoy);
+  // En lo guardado antes de usar alguno de estos datos no se sabe si los tiene.
+  const incompleto = [guardado.cartel, guardado.paises, guardado.detalles].includes(undefined);
+  return incompleto || caducado(guardado, hoy);
 }
 
 /** Busca la ficha de una película. Si no hay una segura, devuelve lo encontrado para elegir a mano. */
@@ -69,12 +70,22 @@ export function olvidarCaducadas(idiomas: Idiomas, peliculas: Pelicula[], hoy: s
 }
 
 function deFicha({ titulo }: Pelicula, ficha: FichaTmdb, manual: boolean, hoy: string): IdiomaGuardado {
-  const { id, idioma, paises, cartel } = ficha;
-  return { titulo, idioma, tmdbId: id, paises, cartel, manual, consultado: hoy };
+  const { id, idioma, paises, cartel, argumento, estreno, estrenoEnEspana, generos } = ficha;
+  const detalles = { titulo: tituloEnEspana(titulo, ficha), argumento, estreno, estrenoEnEspana, generos };
+  return { titulo, idioma, tmdbId: id, paises, cartel, detalles, manual, consultado: hoy };
+}
+
+/**
+ * Si TMDB no tiene el título en español, da el original. Es el caso cuando son iguales y el cine usa
+ * otro: entonces se deja vacío, para mostrar el del cine.
+ */
+function tituloEnEspana(delCine: string, { titulo, tituloOriginal, idioma }: FichaTmdb): string {
+  const sinTraducir = titulo === tituloOriginal && idioma !== "es";
+  return sinTraducir && normalizar(titulo) !== normalizar(tituloParaBuscar(delCine)) ? "" : titulo.trim();
 }
 
 function sinFicha({ titulo }: Pelicula, hoy: string) {
-  return { titulo, idioma: null, tmdbId: null, paises: [], cartel: null, consultado: hoy };
+  return { titulo, idioma: null, tmdbId: null, paises: [], cartel: null, detalles: null, consultado: hoy };
 }
 
 function caducado({ consultado }: IdiomaGuardado, hoy: string): boolean {

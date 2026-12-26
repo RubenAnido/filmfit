@@ -1,3 +1,4 @@
+import { esFecha } from "@/data/fechas";
 import { esCartel, esCodigoDePais } from "@/data/idiomas";
 import type { FichaTmdb } from "./emparejar";
 
@@ -59,12 +60,15 @@ export function crearCliente(clave: string, pedir: typeof fetch = fetch): Client
       return (datos?.results ?? []).slice(0, MAXIMO_CANDIDATAS).map(({ id }) => id);
     },
     async ficha(id) {
-      const datos = (await consultar(`/movie/${id}`, { append_to_response: "credits" })) as {
+      const datos = (await consultar(`/movie/${id}`, { append_to_response: "credits,release_dates" })) as {
         title?: string;
         original_title?: string;
         original_language?: string;
         origin_country?: string[];
         release_date?: string;
+        release_dates?: EstrenosPorPais;
+        overview?: string;
+        genres?: { name: string }[];
         poster_path?: string | null;
         credits?: { crew?: { job: string; name: string }[] };
       } | null;
@@ -76,10 +80,39 @@ export function crearCliente(clave: string, pedir: typeof fetch = fetch): Client
         idioma: datos.original_language ?? "",
         // No los de producción: incluyen a quien solo pone dinero.
         paises: (datos.origin_country ?? []).filter(esCodigoDePais),
-        estreno: datos.release_date ?? "",
+        estreno: fechaOVacia(datos.release_date),
+        estrenoEnEspana: estrenoEnEspana(datos.release_dates),
+        argumento: datos.overview?.trim() ?? "",
+        generos: (datos.genres ?? []).map(({ name }) => name),
         directores: (datos.credits?.crew ?? []).filter(({ job }) => job === "Director").map(({ name }) => name),
         cartel: esCartel(datos.poster_path) ? datos.poster_path : null,
       };
     },
   };
+}
+
+interface EstrenosPorPais {
+  results?: { iso_3166_1: string; release_dates: { type: number; release_date: string }[] }[];
+}
+
+/** El primero en cines o, si no lo hay, el primero limitado a unas pocas salas. No cuentan preestrenos ni festivales. */
+function estrenoEnEspana(estrenos: EstrenosPorPais | undefined): string {
+  const enEspana = estrenos?.results?.find(({ iso_3166_1 }) => iso_3166_1 === "ES")?.release_dates ?? [];
+  const primero = (tipo: number) =>
+    enEspana
+      .filter(({ type }) => type === tipo)
+      .map(({ release_date }) => fechaOVacia(release_date))
+      .filter(Boolean)
+      .sort()[0];
+  return primero(EN_CINES) ?? primero(LIMITADO) ?? "";
+}
+
+/** Tipos de estreno de TMDB. */
+const LIMITADO = 2;
+const EN_CINES = 3;
+
+/** AAAA-MM-DD, aunque llegue con hora. */
+function fechaOVacia(texto: string | undefined): string {
+  const fecha = texto?.slice(0, 10) ?? "";
+  return esFecha(fecha) ? fecha : "";
 }

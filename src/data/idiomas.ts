@@ -1,6 +1,19 @@
+import { esFecha } from "./fechas";
 import type { Cartelera, Pelicula, Version } from "./horarios";
 
-/** Idioma original, país y cartel de una película, y de dónde salen. */
+/** Lo que cuenta TMDB de una película. Cada dato va vacío si no lo sabe. */
+export interface Detalles {
+  /** Título en España; vacío si TMDB no lo tiene traducido. */
+  titulo: string;
+  argumento: string;
+  /** AAAA-MM-DD del estreno original. */
+  estreno: string;
+  /** AAAA-MM-DD del primer estreno en cines de España. */
+  estrenoEnEspana: string;
+  generos: string[];
+}
+
+/** Lo que se guarda de una película, y de dónde sale. */
 export interface IdiomaGuardado {
   /** Título en la cartelera: si cambia, se vuelve a consultar. */
   titulo: string;
@@ -12,6 +25,8 @@ export interface IdiomaGuardado {
   paises?: string[];
   /** Parte final de la dirección del cartel en TMDB; null si no tiene. Falta en lo guardado antes de usarlos. */
   cartel?: string | null;
+  /** null si no tiene ficha. Falta en lo guardado antes de usarlos. */
+  detalles?: Detalles | null;
   /** Elegido por el usuario: la búsqueda automática no lo cambia. */
   manual: boolean;
   /** AAAA-MM-DD de la consulta. */
@@ -49,11 +64,14 @@ export function guardadoDe({ id, titulo }: Pick<Pelicula, "id" | "titulo">, idio
   return guardado?.titulo === titulo ? guardado : undefined;
 }
 
-/** Decide qué son los pases sin marca cuando se conoce el origen de la película. */
-export function identificarVersiones({ peliculas, pases }: Cartelera, idiomas: Idiomas): Cartelera {
+/** Añade los títulos de TMDB y decide qué son los pases sin marca cuando se conoce el origen de la película. */
+export function aplicarFichas({ peliculas, pases }: Cartelera, idiomas: Idiomas): Cartelera {
   const sinMarca = new Map(peliculas.map((pelicula) => [pelicula.id, versionSinMarca(guardadoDe(pelicula, idiomas))]));
   return {
-    peliculas,
+    peliculas: peliculas.map((pelicula) => {
+      const tituloTmdb = guardadoDe(pelicula, idiomas)?.detalles?.titulo;
+      return tituloTmdb ? { ...pelicula, tituloTmdb } : pelicula;
+    }),
     pases: pases.map((pase) =>
       pase.version === "SIN_MARCA" ? { ...pase, version: sinMarca.get(pase.peliculaId) ?? "SIN_MARCA" } : pase,
     ),
@@ -103,8 +121,22 @@ function esGuardado(valor: unknown): valor is IdiomaGuardado {
     (valor.tmdbId === null || Number.isInteger(valor.tmdbId)) &&
     (valor.paises === undefined || (Array.isArray(valor.paises) && valor.paises.every(esCodigoDePais))) &&
     (valor.cartel === undefined || valor.cartel === null || esCartel(valor.cartel)) &&
+    (valor.detalles === undefined || valor.detalles === null || sonDetalles(valor.detalles)) &&
     typeof valor.manual === "boolean" &&
     typeof valor.consultado === "string"
+  );
+}
+
+function sonDetalles(valor: unknown): valor is Detalles {
+  const esFechaOVacia = (fecha: unknown) => fecha === "" || (typeof fecha === "string" && esFecha(fecha));
+  return (
+    esObjeto(valor) &&
+    typeof valor.titulo === "string" &&
+    typeof valor.argumento === "string" &&
+    esFechaOVacia(valor.estreno) &&
+    esFechaOVacia(valor.estrenoEnEspana) &&
+    Array.isArray(valor.generos) &&
+    valor.generos.every((genero) => typeof genero === "string")
   );
 }
 

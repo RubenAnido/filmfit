@@ -36,8 +36,10 @@ test("resume cada película una vez, por orden alfabético y sin que influyan la
 });
 
 test("separa la marca de reposición del título", () => {
-  const con = (titulo: string) => resumirPeliculas({ peliculas: [{ id: "F1", titulo, director: "", fechaEstreno: "" }], pases: [] })[0];
+  const con = (titulo: string, tituloTmdb?: string) =>
+    resumirPeliculas({ peliculas: [{ id: "F1", titulo, tituloTmdb, director: "", fechaEstreno: "" }], pases: [] })[0];
   expect(con("Zorro (re)")).toMatchObject({ titulo: "Zorro", reposicion: true });
+  expect(con("ZORRO (re)", "El Zorro")).toMatchObject({ titulo: "El Zorro", reposicion: true });
   // Solo al final y como marca aparte.
   for (const titulo of ["Zorro (remake)", "Zorro (re) dos", "(re)"]) expect(con(titulo)).toMatchObject({ titulo, reposicion: false });
 });

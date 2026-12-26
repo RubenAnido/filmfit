@@ -30,11 +30,28 @@ test("la clave corta va como parámetro", async () => {
 test("de la ficha solo toma a quien dirige", async () => {
   const crew = [{ job: "Producer", name: "P" }, { job: "Director", name: "D1" }, { job: "Director", name: "D2" }];
   const pedir = falso(
-    json({ title: "T", original_title: "O", original_language: "en", origin_country: ["US", "mal"], production_countries: [{ iso_3166_1: "ES" }], release_date: "2026-01-02", poster_path: "/aB-1.jpg", credits: { crew } }),
+    json({ title: "T", original_title: "O", original_language: "en", origin_country: ["US", "mal"], production_countries: [{ iso_3166_1: "ES" }], release_date: "2026-01-02", overview: " Trata de… ", genres: [{ id: 1, name: "Drama" }], poster_path: "/aB-1.jpg", credits: { crew } }),
   );
   expect(await crearCliente(LARGA, pedir).ficha(7)).toEqual({
-    id: 7, titulo: "T", tituloOriginal: "O", idioma: "en", paises: ["US"], estreno: "2026-01-02", directores: ["D1", "D2"], cartel: "/aB-1.jpg",
+    id: 7, titulo: "T", tituloOriginal: "O", idioma: "en", paises: ["US"], estreno: "2026-01-02", estrenoEnEspana: "",
+    argumento: "Trata de…", generos: ["Drama"], directores: ["D1", "D2"], cartel: "/aB-1.jpg",
   });
+  expect(new URL(String(pedir.mock.calls[0]![0])).searchParams.get("append_to_response")).toBe("credits,release_dates");
+});
+
+test.each<[string, [tipo: number, fecha: string][], string]>([
+  ["el primero en cines, sin preestrenos", [[1, "2025-09-01"], [3, "2026-03-01"], [3, "2025-12-25"], [4, "2025-10-01"]], "2025-12-25"],
+  ["antes el general que el limitado", [[2, "2025-11-26"], [3, "2025-12-25"]], "2025-12-25"],
+  ["el limitado, si no hay otro", [[2, "2025-11-26"]], "2025-11-26"],
+  ["ninguno, si solo hay preestrenos", [[1, "2025-09-01"]], ""],
+  ["ninguno, si la fecha está dañada", [[3, "pronto"]], ""],
+])("estreno en España: %s", async (_, estrenos, esperado) => {
+  const deEspana = estrenos.map(([type, fecha]) => ({ type, release_date: `${fecha}T00:00:00.000Z` }));
+  const results = [
+    { iso_3166_1: "US", release_dates: [{ type: 3, release_date: "2025-01-01T00:00:00.000Z" }] },
+    { iso_3166_1: "ES", release_dates: deEspana },
+  ];
+  expect(await crearCliente(LARGA, falso(json({ release_dates: { results } }))).ficha(7)).toMatchObject({ estrenoEnEspana: esperado });
 });
 
 test("una película que no existe es null", async () => {

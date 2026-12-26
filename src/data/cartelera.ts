@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { CINES } from "./cines";
 import type { Guardado } from "./guardado";
 import { leerHorarios, type Cartelera } from "./horarios";
-import { guardadoDe, identificarVersiones, leerIdiomas, nombrarPaises, type Idiomas } from "./idiomas";
+import { aplicarFichas, guardadoDe, leerIdiomas, nombrarPaises, type Idiomas } from "./idiomas";
 
 export interface CarteleraCargada {
   cartelera: Cartelera;
@@ -54,7 +54,7 @@ export function cargarCartelera(
   }
   const idiomas = idiomasModificado ? cargarIdiomas(rutaIdiomas) : {};
   const cargada = {
-    cartelera: identificarVersiones(lectura.cartelera, idiomas),
+    cartelera: aplicarFichas(lectura.cartelera, idiomas),
     datosReales: real ? new Date(modificado) : null,
     ...datosDeFichas(lectura.cartelera, idiomas),
     atrasados: [],
@@ -69,7 +69,7 @@ export function cargarCartelera(
 export function prepararGuardado({ cartelera, idiomas, recogidos, cargado }: Guardado): CarteleraCargada {
   const ultimo = Math.max(...Object.values(recogidos).map((fecha) => fecha.getTime()));
   return {
-    cartelera: identificarVersiones(cartelera, idiomas),
+    cartelera: aplicarFichas(cartelera, idiomas),
     datosReales: new Date(ultimo),
     ...datosDeFichas(cartelera, idiomas),
     atrasados: CINES.flatMap(({ id, nombre }) => {
