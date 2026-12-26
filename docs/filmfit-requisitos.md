@@ -16,10 +16,10 @@ FilmFit convierte una lista de películas y unos ratos libres en planes de cine 
 **Primera versión**
 - Cinesa Nassica, Manoteras, Méndez Álvaro y Parquesur.
 - Cartelera de esos cines y lista *imprescindible* / *me apetece*.
-- Filtros de idioma (VOSE, doblada, español original), cine y fecha.
+- Filtros de idioma (VOSE, VO, española, en español y doblada), cine y fecha.
 - Varias franjas, hasta tres planes, fijar, quitar, cambiar pase y recalcular.
 - Preferencia de cines y perfiles de margen.
-- Integración con TMDB para el idioma original y las fichas.
+- Integración con TMDB para el país, el idioma original y las fichas.
 - Extracción en local que genera un fichero para cargar; datos reales solo para ti y demo pública ficticia.
 
 **Fuera**
@@ -133,7 +133,7 @@ FilmFit convierte una lista de películas y unos ratos libres en planes de cine 
 - La lista se conserva al cerrar y volver a abrir.
 
 **HU05. Filtrar**
-- Por defecto se muestran VOSE, españolas y castellano sin confirmar, en todos los cines. Los filtros de idioma y cine se conservan al cerrar y volver a abrir.
+- Por defecto se muestra todo menos lo doblado, en todos los cines. Los filtros de idioma y cine se conservan al cerrar y volver a abrir.
 - Ningún plan contiene pases que los filtros excluyan.
 - Puedo ver un solo día en la lista y en sus pases, con su fecha real; los planes no cambian.
 - Una película marcada sin pases por los filtros sigue en la lista, con un aviso; si es imprescindible, el plan explica por qué falta.
@@ -157,7 +157,7 @@ FilmFit convierte una lista de películas y unos ratos libres en planes de cine 
 **HU07, HU08 y RF12.** Al cambiar una preferencia con planes a la vista, se recalculan y conservo mis ajustes. Las preferencias se conservan al cerrar y volver a abrir.
 
 **HU03. Cargar horarios**
-- El extractor local genera un fichero con película, cine, fecha, hora, duración e idioma.
+- El extractor local genera un fichero con película, cine, fecha, hora, duración y, si el cine la marca, versión (VOSE o VO).
 - Al cargarlo se valida el formato; si no es válido, se muestra el error y no cambia nada.
 - Cargar dos veces el mismo fichero no duplica pases.
 - Si falta un cine, se avisa y se conservan sus datos anteriores.
@@ -179,7 +179,7 @@ FilmFit convierte una lista de películas y unos ratos libres en planes de cine 
 ## 5. Datos
 
 - **Horarios:** fichero CSV generado por un proceso externo, fuera de este repositorio. El repositorio solo incluye datos ficticios.
-- **[TMDB](https://developer.themoviedb.org/docs/faq):** fichas e idioma original, con atribución.
+- **[TMDB](https://developer.themoviedb.org/docs/faq):** fichas, país e idioma original, con atribución.
 
 ### Contrato de datos (CSV, una línea por pase)
 UTF-8, separado por comas, con comillas en los textos que las contengan.
@@ -190,8 +190,14 @@ manoteras,2027-01-08,18:00,F001,El faro de papel,Ana Ejemplo,2027-01-01,120,VOSE
 ```
 
 - `cine_id`: `manoteras`, `mendez-alvaro`, `nassica` o `parquesur`.
-- Pueden ir vacíos `director`, `fecha_estreno_es` y `formato`; el resto es obligatorio.
-- `version`: VOSE, DOBLADA o CASTELLANO (sin distinguir). Con el idioma original de TMDB, CASTELLANO se muestra como española o doblada; sin una coincidencia segura, como «Castellano, sin confirmar».
+- Pueden ir vacíos `director`, `fecha_estreno_es`, `version` y `formato`; el resto es obligatorio.
+- `version`: VOSE, VO o vacía si el cine no la marca. Se siguen leyendo CASTELLANO, que equivale a vacía, y DOBLADA, de ficheros anteriores.
+- **Pases sin marca:** se identifican con el país de origen y el idioma original de TMDB. No se usan los países de producción, que incluyen coproductores.
+  - Española: el origen incluye España, sea cual sea el idioma.
+  - En español: es de otro país y su idioma original es el español.
+  - Doblada: es de otro país y otro idioma. También si falta el país y el idioma no es ninguno de los de España.
+  - En los demás casos no lleva etiqueta y en los filtros es «Sin identificar».
+- El país se muestra en cada película; si no se conoce, no se añade nada.
 - `pelicula_id`: identificador de la fuente, si existe; si no, uno estable generado por el extractor.
 - Fechas y horas reales, en horario de Madrid. Una franja puede terminar pasada la medianoche.
 

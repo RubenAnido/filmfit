@@ -1,4 +1,4 @@
-import { esCartel } from "@/data/idiomas";
+import { esCartel, esCodigoDePais } from "@/data/idiomas";
 import type { FichaTmdb } from "./emparejar";
 
 export interface ClienteTmdb {
@@ -63,6 +63,7 @@ export function crearCliente(clave: string, pedir: typeof fetch = fetch): Client
         title?: string;
         original_title?: string;
         original_language?: string;
+        origin_country?: string[];
         release_date?: string;
         poster_path?: string | null;
         credits?: { crew?: { job: string; name: string }[] };
@@ -73,6 +74,8 @@ export function crearCliente(clave: string, pedir: typeof fetch = fetch): Client
         titulo: datos.title ?? "",
         tituloOriginal: datos.original_title ?? "",
         idioma: datos.original_language ?? "",
+        // No los de producción: incluyen a quien solo pone dinero.
+        paises: (datos.origin_country ?? []).filter(esCodigoDePais),
         estreno: datos.release_date ?? "",
         directores: (datos.credits?.crew ?? []).filter(({ job }) => job === "Director").map(({ name }) => name),
         cartel: esCartel(datos.poster_path) ? datos.poster_path : null,

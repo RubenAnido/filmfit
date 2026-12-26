@@ -6,6 +6,8 @@ export interface FichaTmdb {
   titulo: string;
   tituloOriginal: string;
   idioma: string;
+  /** Códigos de los países de origen; vacío si TMDB no los sabe. */
+  paises: string[];
   /** AAAA-MM-DD, o vacío si TMDB no lo sabe. */
   estreno: string;
   directores: string[];

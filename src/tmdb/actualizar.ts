@@ -12,8 +12,8 @@ export function hayQueConsultar({ titulo }: Pelicula, guardado: IdiomaGuardado |
   // Lo decidido a mano sin TMDB no caduca: ni el idioma escrito ni «ninguna».
   if (guardado.manual && guardado.tmdbId === null) return false;
   if (guardado.tmdbId === null) return guardado.consultado !== hoy; // Dudosa: se prueba una vez al día.
-  // Lo guardado antes de usar los carteles no indica si lo tiene.
-  return guardado.cartel === undefined || caducado(guardado, hoy);
+  // En lo guardado antes de usar los carteles o los países no se sabe si los tiene.
+  return guardado.cartel === undefined || guardado.paises === undefined || caducado(guardado, hoy);
 }
 
 /** Busca la ficha de una película. Si no hay una segura, devuelve lo encontrado para elegir a mano. */
@@ -69,11 +69,12 @@ export function olvidarCaducadas(idiomas: Idiomas, peliculas: Pelicula[], hoy: s
 }
 
 function deFicha({ titulo }: Pelicula, ficha: FichaTmdb, manual: boolean, hoy: string): IdiomaGuardado {
-  return { titulo, idioma: ficha.idioma, tmdbId: ficha.id, cartel: ficha.cartel, manual, consultado: hoy };
+  const { id, idioma, paises, cartel } = ficha;
+  return { titulo, idioma, tmdbId: id, paises, cartel, manual, consultado: hoy };
 }
 
 function sinFicha({ titulo }: Pelicula, hoy: string) {
-  return { titulo, idioma: null, tmdbId: null, cartel: null, consultado: hoy };
+  return { titulo, idioma: null, tmdbId: null, paises: [], cartel: null, consultado: hoy };
 }
 
 function caducado({ consultado }: IdiomaGuardado, hoy: string): boolean {

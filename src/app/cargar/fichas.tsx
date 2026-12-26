@@ -32,7 +32,7 @@ export function Fichas({ fichas, cambiarFichas, candidatas, avance, fallo, busca
     <section className="mt-10">
       <h2 className="text-xl font-semibold">Fichas de TMDB</h2>
       <p className="mt-1 text-sm opacity-70">
-        Dan el cartel de cada película y su idioma original, para distinguir el cine español del doblado.
+        Dan el cartel, el país y el idioma original de cada película, para distinguir el cine español del doblado.
       </p>
       <p className="mt-3" role="status">
         {avance

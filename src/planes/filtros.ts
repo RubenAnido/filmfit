@@ -1,6 +1,7 @@
 import { CINES } from "@/data/cines";
 import type { Version } from "@/data/horarios";
 import type { DiaDePases, PeliculaVista } from "./cartelera-vista";
+import { VERSIONES } from "./versiones";
 
 /** Qué pases interesan. Los que elige el usuario tienen al menos un valor en cada lista. */
 export interface Filtros {
@@ -9,18 +10,23 @@ export interface Filtros {
   cines: string[];
 }
 
-/** En el orden en que se muestran. */
-export const VERSIONES: Version[] = ["VOSE", "ESPAÑOLA", "CASTELLANO", "DOBLADA"];
-
 const IDS_DE_CINES = CINES.map((cine) => cine.id);
 
 export const FILTROS_POR_DEFECTO: Filtros = {
-  versiones: ["VOSE", "ESPAÑOLA", "CASTELLANO"],
+  versiones: VERSIONES.filter((version) => version !== "DOBLADA"),
   cines: IDS_DE_CINES,
 };
 
-/** Permite cambiar el formato sin interpretar mal lo guardado. En el 1 no existía ESPAÑOLA. */
-const VERSION_DEL_FORMATO = 2;
+/** Permite cambiar el formato sin interpretar mal lo guardado. */
+const VERSION_DEL_FORMATO = 3;
+
+/** En qué se ha dividido cada versión de los formatos 1 y 2: quien la tenía activada sigue viendo lo mismo. */
+const VERSIONES_ANTERIORES: Record<string, Version[]> = {
+  VOSE: ["VOSE", "VO"],
+  ESPAÑOLA: ["ESPAÑOLA", "EN_ESPAÑOL"],
+  CASTELLANO: ["SIN_MARCA"],
+  DOBLADA: ["DOBLADA"],
+};
 
 /** Interpreta lo guardado en el navegador. Lo que falte o esté dañado toma su valor por defecto. */
 export function leerFiltros(texto: string | null): Filtros {
@@ -30,16 +36,18 @@ export function leerFiltros(texto: string | null): Filtros {
   } catch {
     return FILTROS_POR_DEFECTO;
   }
-  if (!esObjeto(datos) || (datos.version !== VERSION_DEL_FORMATO && datos.version !== 1)) return FILTROS_POR_DEFECTO;
-  // Antes, «Castellano» incluía el cine español: quien lo tenía activado lo sigue viendo.
-  const versiones =
-    datos.version === 1 && Array.isArray(datos.versiones) && datos.versiones.includes("CASTELLANO")
-      ? [...datos.versiones, "ESPAÑOLA"]
-      : datos.versiones;
+  if (!esObjeto(datos) || ![1, 2, VERSION_DEL_FORMATO].includes(datos.version as number)) return FILTROS_POR_DEFECTO;
   return {
-    versiones: conocidos(versiones, VERSIONES) ?? FILTROS_POR_DEFECTO.versiones,
+    versiones: conocidos(actualizarVersiones(datos), VERSIONES) ?? FILTROS_POR_DEFECTO.versiones,
     cines: conocidos(datos.cines, IDS_DE_CINES) ?? FILTROS_POR_DEFECTO.cines,
   };
+}
+
+function actualizarVersiones({ version, versiones }: Record<string, unknown>): unknown {
+  if (version === VERSION_DEL_FORMATO || !Array.isArray(versiones)) return versiones;
+  // En el 1, «Castellano» incluía el cine español.
+  const anteriores = version === 1 && versiones.includes("CASTELLANO") ? [...versiones, "ESPAÑOLA"] : versiones;
+  return Object.entries(VERSIONES_ANTERIORES).flatMap(([anterior, nuevas]) => (anteriores.includes(anterior) ? nuevas : []));
 }
 
 export function escribirFiltros({ versiones, cines }: Filtros): string {

@@ -5,7 +5,7 @@ import { REGLAS_POR_DEFECTO, type Marca } from "@/engine/tipos";
 import { CINES } from "./cines";
 import { separarCsv } from "./csv";
 import { aMinutos } from "./fechas";
-import { leerHorarios } from "./horarios";
+import { escribirHorarios, leerHorarios } from "./horarios";
 
 const CABECERA =
   "cine_id,fecha,hora,pelicula_id,titulo,director,fecha_estreno_es,duracion_min,version,formato";
@@ -81,13 +81,21 @@ describe("leer horarios", () => {
     ["titulo", LINEA.replace("El faro de papel", " ")],
     ["fecha_estreno_es", LINEA.replace("2027-01-01", "ayer")],
     ["duracion_min", LINEA.replace("120", "2h")],
-    ["version", LINEA.replace("VOSE", "VO")],
+    ["version", LINEA.replace("VOSE", "VOS")],
   ])("indica la línea y el campo si falla %s", (campo, mala) => {
     expect(errores(csv(LINEA, mala))).toEqual([{ linea: 3, mensaje: expect.stringMatching(`^${campo}: `) }]);
   });
 
+  test("lee VOSE, VO y vacía, y lo que indicaban los ficheros anteriores", () => {
+    const versiones = ["VOSE", "VO", "", "CASTELLANO", "DOBLADA"];
+    const lectura = leerHorarios(csv(...versiones.map((version, i) => LINEA.replace("18:00", `1${i}:00`).replace("VOSE", version))));
+    if (!lectura.ok) throw new Error();
+    expect(lectura.cartelera.pases.map((p) => p.version)).toEqual(["VOSE", "VO", "SIN_MARCA", "SIN_MARCA", "DOBLADA"]);
+    expect(leerHorarios(escribirHorarios(lectura.cartelera))).toEqual(lectura);
+  });
+
   test("reúne todos los errores y no devuelve pases", () => {
-    const texto = csv(LINEA, LINEA.replace("VOSE", "VO").replace("120", "0"), "manoteras,2027-01-08");
+    const texto = csv(LINEA, LINEA.replace("VOSE", "VOS").replace("120", "0"), "manoteras,2027-01-08");
     expect(errores(texto).map((e) => e.linea)).toEqual([3, 3, 4]);
   });
 
@@ -106,9 +114,9 @@ describe("datos ficticios", () => {
   if (!lectura.ok) throw new Error(JSON.stringify(lectura.errores));
   const { peliculas, pases } = lectura.cartelera;
 
-  test("cubren los cuatro cines y las tres versiones", () => {
+  test("cubren los cuatro cines y lo que marcan los cines", () => {
     expect(new Set(pases.map((p) => p.cineId))).toEqual(new Set(CINES.map((c) => c.id)));
-    expect(new Set(pases.map((p) => p.version))).toEqual(new Set(["VOSE", "DOBLADA", "CASTELLANO"]));
+    expect(new Set(pases.map((p) => p.version))).toEqual(new Set(["VOSE", "VO", "SIN_MARCA"]));
   });
 
   test("permiten obtener planes para un fin de semana", () => {

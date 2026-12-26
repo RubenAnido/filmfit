@@ -1,7 +1,18 @@
 {
   "version": 1,
   "peliculas": {
-    "F006": { "titulo": "El último tranvía", "idioma": "es", "tmdbId": null, "manual": true, "consultado": "2026-12-26" },
-    "F007": { "titulo": "Un verano sin mapas", "idioma": "fr", "tmdbId": null, "manual": true, "consultado": "2026-12-26" }
+    "F001": { "titulo": "El faro de papel", "idioma": "en", "tmdbId": null, "paises": ["GB"], "manual": true, "consultado": "2026-12-26" },
+    "F002": { "titulo": "Las horas prestadas", "idioma": "fr", "tmdbId": null, "paises": ["FR", "BE"], "manual": true, "consultado": "2026-12-26" },
+    "F003": { "titulo": "Norte, siempre norte", "idioma": "no", "tmdbId": null, "paises": ["NO"], "manual": true, "consultado": "2026-12-26" },
+    "F004": { "titulo": "La noche del \"Aurora\"", "idioma": "en", "tmdbId": null, "paises": ["US"], "manual": true, "consultado": "2026-12-26" },
+    "F005": { "titulo": "Cuatro inviernos", "idioma": "ja", "tmdbId": null, "paises": ["JP"], "manual": true, "consultado": "2026-12-26" },
+    "F006": { "titulo": "El último tranvía", "idioma": "es", "tmdbId": null, "paises": ["ES"], "manual": true, "consultado": "2026-12-26" },
+    "F007": { "titulo": "Un verano sin mapas", "idioma": "es", "tmdbId": null, "paises": ["AR"], "manual": true, "consultado": "2026-12-26" },
+    "F008": { "titulo": "Ceniza y sal", "idioma": "it", "tmdbId": null, "paises": ["IT"], "manual": true, "consultado": "2026-12-26" },
+    "F009": { "titulo": "Robots en la azotea", "idioma": "en", "tmdbId": null, "paises": ["US"], "manual": true, "consultado": "2026-12-26" },
+    "F010": { "titulo": "Los relojeros", "idioma": "de", "tmdbId": null, "paises": ["DE"], "manual": true, "consultado": "2026-12-26" },
+    "F011": { "titulo": "Carta a nadie", "idioma": "pt", "tmdbId": null, "paises": ["PT"], "manual": true, "consultado": "2026-12-26" },
+    "F012": { "titulo": "La isla menguante", "idioma": "en", "tmdbId": null, "paises": ["US", "CA"], "manual": true, "consultado": "2026-12-26" },
+    "F014": { "titulo": "Planeta Merienda", "idioma": "en", "tmdbId": null, "paises": ["US"], "manual": true, "consultado": "2026-12-26" }
   }
 }

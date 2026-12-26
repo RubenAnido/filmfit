@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { CINES } from "./cines";
 import type { Guardado } from "./guardado";
 import { leerHorarios, type Cartelera } from "./horarios";
-import { distinguirDobladas, leerIdiomas, type Idiomas } from "./idiomas";
+import { guardadoDe, identificarVersiones, leerIdiomas, nombrarPaises, type Idiomas } from "./idiomas";
 
 export interface CarteleraCargada {
   cartelera: Cartelera;
@@ -11,11 +11,13 @@ export interface CarteleraCargada {
   datosReales: Date | null;
   /** Cartel en TMDB de cada película que lo tiene, por su identificador. */
   carteles: Readonly<Record<string, string>>;
+  /** Países de origen de cada película que los tiene, ya con su nombre. */
+  paises: Readonly<Record<string, string>>;
   /** Cines con horarios más antiguos que los demás, porque no venían en la última carga. */
   atrasados: { cine: string; recogido: Date }[];
   /** Cambia cuando cambian los datos. */
   huella: string;
-  /** Si algún idioma original viene de TMDB, que exige mencionarlo. */
+  /** Si algún dato viene de TMDB, que exige mencionarlo. */
   usaTmdb: boolean;
 }
 
@@ -52,9 +54,9 @@ export function cargarCartelera(
   }
   const idiomas = idiomasModificado ? cargarIdiomas(rutaIdiomas) : {};
   const cargada = {
-    cartelera: distinguirDobladas(lectura.cartelera, idiomas),
+    cartelera: identificarVersiones(lectura.cartelera, idiomas),
     datosReales: real ? new Date(modificado) : null,
-    carteles: cartelesDe(lectura.cartelera, idiomas),
+    ...datosDeFichas(lectura.cartelera, idiomas),
     atrasados: [],
     huella: `${modificado}-${idiomasModificado}`,
     usaTmdb: hayDatosDeTmdb(lectura.cartelera, idiomas),
@@ -67,9 +69,9 @@ export function cargarCartelera(
 export function prepararGuardado({ cartelera, idiomas, recogidos, cargado }: Guardado): CarteleraCargada {
   const ultimo = Math.max(...Object.values(recogidos).map((fecha) => fecha.getTime()));
   return {
-    cartelera: distinguirDobladas(cartelera, idiomas),
+    cartelera: identificarVersiones(cartelera, idiomas),
     datosReales: new Date(ultimo),
-    carteles: cartelesDe(cartelera, idiomas),
+    ...datosDeFichas(cartelera, idiomas),
     atrasados: CINES.flatMap(({ id, nombre }) => {
       const recogido = recogidos[id];
       return recogido && recogido.getTime() < ultimo ? [{ cine: nombre, recogido }] : [];
@@ -79,14 +81,16 @@ export function prepararGuardado({ cartelera, idiomas, recogidos, cargado }: Gua
   };
 }
 
-function cartelesDe({ peliculas }: Cartelera, idiomas: Idiomas): Record<string, string> {
-  return Object.fromEntries(
-    peliculas.flatMap(({ id, titulo }) => {
-      const guardado = Object.hasOwn(idiomas, id) ? idiomas[id] : undefined;
-      // Con otro título, lo guardado podría ser de otra película.
-      return guardado?.cartel && guardado.titulo === titulo ? [[id, guardado.cartel]] : [];
-    }),
-  );
+function datosDeFichas({ peliculas }: Cartelera, idiomas: Idiomas): Pick<CarteleraCargada, "carteles" | "paises"> {
+  const carteles: Record<string, string> = {};
+  const paises: Record<string, string> = {};
+  for (const pelicula of peliculas) {
+    const guardado = guardadoDe(pelicula, idiomas);
+    if (guardado?.cartel) carteles[pelicula.id] = guardado.cartel;
+    const nombres = nombrarPaises(guardado?.paises ?? []);
+    if (nombres) paises[pelicula.id] = nombres;
+  }
+  return { carteles, paises };
 }
 
 function hayDatosDeTmdb({ peliculas }: Cartelera, idiomas: Idiomas): boolean {

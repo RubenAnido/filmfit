@@ -61,27 +61,27 @@ test("un fichero real incorrecto da error, no pasa a los ficticios", () => {
 });
 
 test("aplica los idiomas guardados junto a la cartelera, y se entera si cambian", () => {
-  const horarios = `${CABECERA}\nmanoteras,2027-01-08,18:00,F1,Real,,,120,CASTELLANO,\n`;
+  const horarios = `${CABECERA}\nmanoteras,2027-01-08,18:00,F1,Real,,,120,,\n`;
   writeFileSync(join(carpeta, "real/horarios.csv"), horarios);
   const idiomas = join(carpeta, "real/idiomas.json");
   const ver = () => {
     const { cartelera, usaTmdb } = cargarCartelera(carpeta, true);
     return [cartelera.pases[0]!.version, usaTmdb];
   };
-  const guardar = (idioma: string, tmdbId: number | null, segundos: number) => {
-    const guardado = { titulo: "Real", idioma, tmdbId, manual: tmdbId === null, consultado: "2027-01-01" };
+  const guardar = (idioma: string, paises: string[], tmdbId: number | null, segundos: number) => {
+    const guardado = { titulo: "Real", idioma, paises, tmdbId, manual: tmdbId === null, consultado: "2027-01-01" };
     writeFileSync(idiomas, escribirIdiomas({ F1: guardado }));
     utimesSync(idiomas, segundos, segundos);
   };
-  expect(ver()).toEqual(["CASTELLANO", false]);
-  guardar("en", 7, 2000);
+  expect(ver()).toEqual(["SIN_MARCA", false]);
+  guardar("en", ["US"], 7, 2000);
   expect(ver()).toEqual(["DOBLADA", true]);
-  guardar("es", null, 3000);
+  guardar("es", ["ES"], null, 3000);
   expect(ver()).toEqual(["ESPAÑOLA", false]);
 
   const aviso = vi.spyOn(console, "warn").mockImplementation(() => {});
   writeFileSync(idiomas, "{");
-  expect(ver()).toEqual(["CASTELLANO", false]);
+  expect(ver()).toEqual(["SIN_MARCA", false]);
   expect(aviso).toHaveBeenCalledOnce();
   aviso.mockRestore();
 });

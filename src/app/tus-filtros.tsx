@@ -1,14 +1,8 @@
 import { CINES } from "@/data/cines";
-import type { Version } from "@/data/horarios";
-import { alternar, VERSIONES, type Filtros } from "@/planes/filtros";
+import { alternar, type Filtros } from "@/planes/filtros";
+import { NOMBRE_VERSION, VERSIONES } from "@/planes/versiones";
 import { CAMPO, fechaLarga } from "./estilos";
 
-const NOMBRE_VERSION: Record<Version, string> = {
-  VOSE: "VOSE",
-  ESPAÑOLA: "Española",
-  CASTELLANO: "Castellano, sin confirmar",
-  DOBLADA: "Doblada",
-};
 const NOMBRES_DE_CINES = new Map(CINES.map(({ id, nombre }) => [id, nombre]));
 
 interface Props {
@@ -60,9 +54,9 @@ export function TusFiltros({ filtros, disponibles, cambiar, fechas, fecha, cambi
           </select>
         </label>
       </div>
-      {disponibles.versiones.includes("CASTELLANO") && (
+      {disponibles.versiones.includes("SIN_MARCA") && (
         <p className="mt-2 text-sm opacity-70">
-          «Castellano, sin confirmar» puede ser cine español o doblado: no se conoce su idioma original.
+          «Sin identificar» puede ser cine español o doblado: no se conoce el origen de la película.
         </p>
       )}
     </section>

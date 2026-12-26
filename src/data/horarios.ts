@@ -17,14 +17,21 @@ const COLUMNAS = [
 ] as const;
 type Columna = (typeof COLUMNAS)[number];
 
-/** Las que puede indicar el fichero de horarios. */
-const VERSIONES = ["VOSE", "DOBLADA", "CASTELLANO"] as const;
-
 /**
- * El fichero no distingue el cine español del doblado: ambos son CASTELLANO. Al conocer el idioma
- * original pasan a ESPAÑOLA o DOBLADA (ver `distinguirDobladas`); CASTELLANO queda sin confirmar.
+ * Los cines solo marcan VOSE y VO. Lo demás llega SIN_MARCA y, al conocer el origen de la película,
+ * pasa a ESPAÑOLA, EN_ESPAÑOL (de otro país, sin doblar) o DOBLADA (ver `identificarVersiones`).
  */
-export type Version = (typeof VERSIONES)[number] | "ESPAÑOLA";
+export type Version = "VOSE" | "VO" | "SIN_MARCA" | "ESPAÑOLA" | "EN_ESPAÑOL" | "DOBLADA";
+
+/** Lo que puede indicar el fichero de horarios. */
+const VERSIONES: ReadonlyMap<string, Version> = new Map([
+  ["VOSE", "VOSE"],
+  ["VO", "VO"],
+  ["", "SIN_MARCA"],
+  // De ficheros anteriores, que siguen guardados.
+  ["CASTELLANO", "SIN_MARCA"],
+  ["DOBLADA", "DOBLADA"],
+]);
 
 export interface Pelicula {
   id: string;
@@ -97,14 +104,15 @@ export function leerHorarios(texto: string): LecturaDeHorarios {
       });
     }
     // El identificador sale de los datos: una línea repetida no crea otro pase.
-    const id = [valor("cine_id"), valor("fecha"), valor("hora"), peliculaId, valor("version"), valor("formato")].join("_");
+    const version = VERSIONES.get(valor("version"))!;
+    const id = [valor("cine_id"), valor("fecha"), valor("hora"), peliculaId, version, valor("formato")].join("_");
     pases.set(id, {
       id,
       peliculaId,
       cineId: valor("cine_id"),
       inicio: aMinutos(valor("fecha"), valor("hora"))!,
       duracion: Number(valor("duracion_min")),
-      version: valor("version") as Version,
+      version,
       formato: valor("formato"),
     });
   }
@@ -128,7 +136,7 @@ export function escribirHorarios({ peliculas, pases }: Cartelera): string {
       director,
       fecha_estreno_es: fechaEstreno,
       duracion_min: String(pase.duracion),
-      version: pase.version,
+      version: pase.version === "SIN_MARCA" ? "" : pase.version,
       formato: pase.formato,
     };
     return COLUMNAS.map((columna) => valores[columna]);
@@ -158,6 +166,6 @@ function comprobarFila(valor: (columna: Columna) => string): string[] {
     "debe ser una fecha AAAA-MM-DD o ir vacía",
   );
   exigir(/^[1-9]\d{0,2}$/.test(valor("duracion_min")), "duracion_min", "debe ser un entero de 1 a 999");
-  exigir((VERSIONES as readonly string[]).includes(valor("version")), "version", `debe ser ${VERSIONES.join(", ")}`);
+  exigir(VERSIONES.has(valor("version")), "version", "debe ser VOSE o VO, o ir vacía");
   return mensajes;
 }
