@@ -88,13 +88,13 @@ export function validarPreferencias(valor: unknown): Preferencias | null {
 }
 
 /**
- * Sube (-1) o baja (1) un cine un puesto entre los que se ven; los ocultos conservan su lugar en
- * la lista. En los extremos no cambia nada.
+ * Sube (negativo) o baja un cine los puestos que se indican entre los que se ven; los ocultos
+ * conservan su lugar en la lista. Más allá de los extremos no cambia nada.
  */
-export function moverCine(cines: string[], id: string, paso: -1 | 1, visibles: string[] = cines): string[] {
+export function moverCine(cines: string[], id: string, puestos: number, visibles: string[] = cines): string[] {
   const vistos = cines.filter((cine) => visibles.includes(cine));
   const desde = vistos.indexOf(id);
-  const vecino = vistos[desde + paso];
+  const vecino = vistos[desde + puestos];
   if (desde === -1 || vecino === undefined) return cines;
   const nuevos = cines.filter((otro) => otro !== id);
   nuevos.splice(cines.indexOf(vecino), 0, id);

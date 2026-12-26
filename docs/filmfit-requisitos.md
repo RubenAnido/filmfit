@@ -98,7 +98,7 @@ FilmFit convierte una lista de películas y unos ratos libres en planes de cine 
 - **Seguridad:** los datos reales y la carga se protegen en el servidor. Los visitantes ven datos ficticios, salvo que el propietario elija compartir los reales.
 - **Carteles:** el navegador los pide directamente a TMDB, que ve la IP del visitante; la aplicación solo guarda su dirección.
 - **Privacidad:** sin cuentas de visitantes ni analítica con cookies *(S)*. Revisar el RGPD antes de la fase B.
-- **Uso:** diseño para escritorio primero. Disponibilidad, filtros y preferencias van en un menú a la izquierda, que en el móvil se despliega con un botón; películas y planes, en dos pestañas.
+- **Uso:** diseño para escritorio primero. Disponibilidad, filtros y preferencias van en un menú a la izquierda, que en el móvil se despliega con un botón; películas y planes, en dos pestañas. El menú se desplaza con la página, y «Proponer planes» está siempre a la vista: junto a las pestañas o, en el móvil, abajo.
 - **Rendimiento:** planes en menos de 5 s con la aplicación activa *(S)*; se admite arranque en frío.
 - **Fiabilidad:** si la extracción o la carga fallan, se conservan los datos anteriores y se avisa.
 - **Mantenibilidad:** motor probado y separado del origen de datos; extractor independiente, programable en el futuro; almacén de datos sustituible; configuración por entorno.
@@ -147,7 +147,7 @@ FilmFit convierte una lista de películas y unos ratos libres en planes de cine 
 - Si lo que he fijado es imposible, se explica el motivo y conservo mis ajustes.
 
 **HU07. Ordenar mis cines**
-- Puedo subir o bajar cada cine, también con el teclado.
+- Puedo ordenar los cines arrastrándolos, con el ratón o con el dedo, o con las flechas de cada uno, también con el teclado. Al arrastrar, el orden cambia al soltar.
 - A igualdad de lo demás, los planes usan el cine más alto de la lista.
 
 **HU08. Elegir el perfil de margen**

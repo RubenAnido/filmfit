@@ -75,6 +75,13 @@ describe("validación en el servidor", () => {
   });
 });
 
+test("mueve un cine varios puestos de una vez", () => {
+  expect(moverCine(["a", "b", "c", "d"], "a", 2)).toEqual(["b", "c", "a", "d"]);
+  expect(moverCine(["a", "b", "c", "d"], "d", -3)).toEqual(["d", "a", "b", "c"]);
+  expect(moverCine(["a", "b", "c"], "a", 3)).toEqual(["a", "b", "c"]);
+  expect(moverCine(["a", "x", "b", "c"], "a", 2, ["a", "b", "c"])).toEqual(["x", "b", "c", "a"]);
+});
+
 test("al mover un cine se salta los ocultos, que no pierden su lugar", () => {
   expect(moverCine(["a", "x", "b", "c"], "b", -1, ["a", "b", "c"])).toEqual(["b", "a", "x", "c"]);
   expect(moverCine(["a", "x", "b", "c"], "a", 1, ["a", "b", "c"])).toEqual(["x", "b", "a", "c"]);

@@ -12,13 +12,15 @@ interface Props<T extends string> {
   pestanas: Pestana<T>[];
   activa: T;
   cambiar: (id: T) => void;
+  /** Botón que acompaña a las pestañas, siempre a la vista. */
+  accion?: ReactNode;
 }
 
 /**
  * Solo una pestaña admite el tabulador; entre ellas se pasa con las flechas, que es lo habitual.
  * Las ocultas no se desmontan: conservan, por ejemplo, los pases desplegados.
  */
-export function Pestanas<T extends string>({ nombre, pestanas, activa, cambiar }: Props<T>) {
+export function Pestanas<T extends string>({ nombre, pestanas, activa, cambiar, accion }: Props<T>) {
   const lista = useRef<HTMLDivElement>(null);
 
   function conTeclado(evento: KeyboardEvent) {
@@ -33,30 +35,27 @@ export function Pestanas<T extends string>({ nombre, pestanas, activa, cambiar }
 
   return (
     <>
-      <div
-        ref={lista}
-        role="tablist"
-        aria-label={nombre}
-        onKeyDown={conTeclado}
-        className="sticky top-0 z-10 flex gap-6 border-b border-current/20 bg-background"
-      >
-        {pestanas.map(({ id, titulo }) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            id={`pestana-${id}`}
-            aria-controls={`panel-${id}`}
-            aria-selected={id === activa}
-            tabIndex={id === activa ? 0 : -1}
-            className={`-mb-px border-b-2 py-3 text-lg ${
-              id === activa ? "border-sky-700 font-semibold" : "border-transparent opacity-70 hover:opacity-100"
-            }`}
-            onClick={() => cambiar(id)}
-          >
-            {titulo}
-          </button>
-        ))}
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-current/20 bg-background">
+        <div ref={lista} role="tablist" aria-label={nombre} onKeyDown={conTeclado} className="flex gap-6 self-end">
+          {pestanas.map(({ id, titulo }) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              id={`pestana-${id}`}
+              aria-controls={`panel-${id}`}
+              aria-selected={id === activa}
+              tabIndex={id === activa ? 0 : -1}
+              className={`-mb-px border-b-2 py-3 text-lg ${
+                id === activa ? "border-sky-700 font-semibold" : "border-transparent opacity-70 hover:opacity-100"
+              }`}
+              onClick={() => cambiar(id)}
+            >
+              {titulo}
+            </button>
+          ))}
+        </div>
+        {accion}
       </div>
       {pestanas.map(({ id, contenido }) => (
         <div

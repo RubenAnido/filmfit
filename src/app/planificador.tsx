@@ -182,7 +182,10 @@ export function Planificador({ origen, peliculas, dias, ahora }: Props) {
     // En el móvil, el margen inferior deja sitio al botón, que va fijo abajo.
     <div className="mt-6 pb-20 lg:grid lg:grid-cols-[21rem_minmax(0,1fr)] lg:gap-10 lg:pb-0">
       <form
-        className="lg:sticky lg:top-0 lg:flex lg:max-h-screen lg:flex-col lg:self-start"
+        id="planificar"
+        // Si es más alto que la pantalla, baja con la página y se detiene al llegar a su final. Si no,
+        // ocupa la pantalla para quedarse arriba.
+        className="lg:sticky lg:bottom-0 lg:min-h-[min(100vh,100%)] lg:self-end"
         onSubmit={(evento) => {
           evento.preventDefault();
           setMenuAbierto(false);
@@ -199,12 +202,11 @@ export function Planificador({ origen, peliculas, dias, ahora }: Props) {
         >
           {menuAbierto ? "Ocultar disponibilidad y filtros" : "Cambiar disponibilidad y filtros"}
         </button>
-        {/* Al desplazarse recorta lo que sobresale: el margen a la izquierda deja sitio al contorno del foco. */}
         <div
           id="menu"
-          className={`${menuAbierto ? "" : "hidden"} mb-6 space-y-6 lg:mb-0 lg:block lg:min-h-0 lg:-ml-2 lg:overflow-y-auto lg:py-3 lg:pr-3 lg:pl-2`}
+          className={`${menuAbierto ? "" : "hidden"} mb-6 space-y-6 lg:mb-0 lg:block lg:py-3`}
         >
-          {/* Sin min-w-0 no se estrecha con la barra de desplazamiento, y aparece otra horizontal. */}
+          {/* Sin min-w-0 no se estrecha lo necesario en pantallas pequeñas. */}
           <fieldset disabled={calculando} className="min-w-0">
             <TuDisponibilidad franjas={franjas} cambiar={cambiarFranjas} dias={dias} ahora={ahora} />
           </fieldset>
@@ -219,15 +221,9 @@ export function Planificador({ origen, peliculas, dias, ahora }: Props) {
           />
           <TusPreferencias preferencias={preferencias} disponibles={disponibles.cines} cambiar={cambiarPreferencias} />
         </div>
-        {/* Siempre a la vista, también en escritorio antes de desplazar la cabecera. */}
-        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-current/20 bg-background px-6 py-3 lg:sticky lg:px-0 lg:pr-3">
-          <button
-            type="submit"
-            disabled={calculando}
-            className="w-full rounded bg-foreground px-5 py-2 font-medium text-background disabled:opacity-50"
-          >
-            {calculando ? "Calculando…" : "Proponer planes"}
-          </button>
+        {/* En pantallas anchas está junto a las pestañas. */}
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-current/20 bg-background px-6 py-3 lg:hidden">
+          <BotonDeProponer calculando={calculando} className="w-full" />
         </div>
       </form>
 
@@ -236,6 +232,7 @@ export function Planificador({ origen, peliculas, dias, ahora }: Props) {
           nombre="Películas y planes"
           activa={pestana}
           cambiar={abrir}
+          accion={<BotonDeProponer calculando={calculando} className="hidden lg:block" />}
           pestanas={[
             { id: "peliculas", titulo: "Películas", contenido: listaDePeliculas },
             { id: "planes", titulo: respuesta?.ok ? `Planes (${respuesta.planes.length})` : "Planes", contenido: planes },
@@ -243,5 +240,19 @@ export function Planificador({ origen, peliculas, dias, ahora }: Props) {
         />
       </div>
     </div>
+  );
+}
+
+/** Puede estar fuera del formulario: se une a él por su identificador. */
+function BotonDeProponer({ calculando, className }: { calculando: boolean; className: string }) {
+  return (
+    <button
+      type="submit"
+      form="planificar"
+      disabled={calculando}
+      className={`rounded-lg bg-foreground px-5 py-2 font-medium text-background disabled:opacity-50 ${className}`}
+    >
+      {calculando ? "Calculando…" : "Proponer planes"}
+    </button>
   );
 }

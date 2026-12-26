@@ -1,12 +1,8 @@
-import { useEffect, useRef } from "react";
-import { CINES } from "@/data/cines";
 import { deMinutos } from "@/data/fechas";
 import { inicioMinimoSiguiente } from "@/engine/tiempos";
 import { REGLAS_POR_DEFECTO, type NombrePausa, type Perfil } from "@/engine/tipos";
-import { MAXIMOS_POR_DIA, MINUTOS_DE_PAUSA, moverCine, PERFILES, type Preferencias } from "@/planes/preferencias";
-import { BOTON } from "./estilos";
-
-const NOMBRES = new Map(CINES.map(({ id, nombre }) => [id, nombre]));
+import { MAXIMOS_POR_DIA, MINUTOS_DE_PAUSA, PERFILES, type Preferencias } from "@/planes/preferencias";
+import { OrdenDeCines } from "./orden-de-cines";
 
 const TEXTO_PERFIL: Record<Perfil, { nombre: string; explicacion: string }> = {
   arriesgado: { nombre: "Arriesgado", explicacion: "sin los 5 minutos de descanso" },
@@ -32,23 +28,6 @@ interface Props {
 export function TusPreferencias({ preferencias, disponibles, cambiar }: Props) {
   const { cines, perfil, maximoPorDia, pausas } = preferencias;
   const visibles = cines.filter((id) => disponibles.includes(id));
-  const lista = useRef<HTMLOListElement>(null);
-  const movido = useRef<{ id: string; paso: -1 | 1 } | null>(null);
-
-  // El foco acompaña al cine movido, para poder seguir moviéndolo con el teclado.
-  useEffect(() => {
-    if (!movido.current) return;
-    const { id, paso } = movido.current;
-    movido.current = null;
-    const boton = (p: number) => lista.current?.querySelector<HTMLButtonElement>(`[data-mover="${id}:${p}"]`);
-    const mismo = boton(paso);
-    (mismo?.disabled ? boton(-paso) : mismo)?.focus();
-  }, [cines]);
-
-  function mover(id: string, paso: -1 | 1) {
-    movido.current = { id, paso };
-    cambiar({ ...preferencias, cines: moverCine(cines, id, paso, disponibles) });
-  }
 
   return (
     <details>
@@ -64,43 +43,33 @@ export function TusPreferencias({ preferencias, disponibles, cambiar }: Props) {
             <h3 className="font-medium" id="orden-de-cines">
               Tus cines, de más a menos favorito
             </h3>
-            <ol ref={lista} aria-labelledby="orden-de-cines" className="mt-2 list-decimal space-y-1 pl-5">
-              {visibles.map((id, i) => (
-                <li key={id}>
-                  <span className="inline-block w-28">{NOMBRES.get(id)}</span>
-                  {([-1, 1] as const).map((paso) => (
-                    <button
-                      key={paso}
-                      type="button"
-                      data-mover={`${id}:${paso}`}
-                      className={`${BOTON} mr-2 text-sm`}
-                      aria-label={`${paso === -1 ? "Subir" : "Bajar"} ${NOMBRES.get(id)}, puesto ${i + 1}`}
-                      disabled={paso === -1 ? i === 0 : i === visibles.length - 1}
-                      onClick={() => mover(id, paso)}
-                    >
-                      {paso === -1 ? "Subir" : "Bajar"}
-                    </button>
-                  ))}
-                </li>
-              ))}
-            </ol>
+            <OrdenDeCines
+              cines={cines}
+              disponibles={disponibles}
+              cambiar={(nuevos) => cambiar({ ...preferencias, cines: nuevos })}
+            />
           </div>
         )}
 
         <fieldset>
           <legend className="font-medium">Margen entre películas en el mismo cine</legend>
-          <div className="mt-2 space-y-1">
+          <div className="mt-2 space-y-1.5">
             {PERFILES.map((opcion) => (
-              <label key={opcion} className="flex items-baseline gap-2">
+              <label
+                key={opcion}
+                className="flex cursor-pointer gap-3 rounded-lg border border-current/30 px-3 py-2 hover:bg-current/5 has-checked:border-sky-700 has-checked:bg-sky-700/10 has-focus-visible:outline-2 has-focus-visible:outline-offset-1 has-focus-visible:outline-sky-600"
+              >
                 <input
                   type="radio"
+                  // Al elegirlo, el borde se ensancha y deja el punto en el centro.
+                  className="mt-0.5 size-5 shrink-0 cursor-pointer appearance-none rounded-full border-2 border-current/40 outline-none checked:border-[6px] checked:border-sky-700"
                   name="perfil"
                   checked={perfil === opcion}
                   onChange={() => cambiar({ ...preferencias, perfil: opcion })}
                 />
                 <span>
-                  {TEXTO_PERFIL[opcion].nombre}{" "}
-                  <span className="text-sm opacity-70">
+                  <span className="font-medium">{TEXTO_PERFIL[opcion].nombre}</span>
+                  <span className="block text-sm opacity-70">
                     {TEXTO_PERFIL[opcion].explicacion}; siguiente pase desde las {ejemplo(opcion)}
                   </span>
                 </span>
