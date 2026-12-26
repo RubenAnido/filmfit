@@ -29,7 +29,7 @@ export function TusFiltros({ filtros, disponibles, cambiar, fechas, fecha, cambi
       <h2 className="text-xl font-semibold">Filtros</h2>
       <p className="mt-1 text-sm opacity-70">
         Idioma y cine se aplican a la lista y a los planes, y se guardan en este navegador. El día solo afecta a la
-        lista: los días de los planes son los de tus huecos.
+        lista: los días de los planes son los de tu disponibilidad.
       </p>
       <div className="mt-3 space-y-2">
         <Casillas

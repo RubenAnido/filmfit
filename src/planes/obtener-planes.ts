@@ -98,18 +98,18 @@ function leerSolicitud(solicitud: unknown, cartelera: Cartelera): SolicitudLeida
 /** Huecos validados o, si no son correctos, el mensaje para el usuario. */
 function leerHuecos(solicitados: unknown): Hueco[] | string {
   if (!Array.isArray(solicitados)) return INCORRECTA;
-  if (solicitados.length > MAXIMO_HUECOS) return `Puedes indicar ${MAXIMO_HUECOS} huecos como máximo.`;
+  if (solicitados.length > MAXIMO_HUECOS) return `Puedes indicar ${MAXIMO_HUECOS} franjas como máximo.`;
 
   const huecos: Hueco[] = [];
   for (const hueco of solicitados as unknown[]) {
     if (!esObjeto(hueco)) return INCORRECTA;
     const inicio = aMinutos(String(hueco.fecha), String(hueco.inicio));
     const fin = aMinutos(String(hueco.fecha), String(hueco.fin));
-    if (inicio === null || fin === null) return "Completa la fecha y las horas de todos los huecos.";
+    if (inicio === null || fin === null) return "Completa la fecha y las horas de todas las franjas.";
     huecos.push({ inicio, fin: fin < inicio ? fin + MINUTOS_POR_DIA : fin });
   }
   if (agruparHuecosPorDia(huecos).size > MAXIMO_DIAS) {
-    return `Los huecos pueden repartirse en ${MAXIMO_DIAS} días como máximo.`;
+    return `Las franjas pueden repartirse en ${MAXIMO_DIAS} días como máximo.`;
   }
   return huecos;
 }

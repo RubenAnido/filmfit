@@ -41,11 +41,11 @@ const pedirPlanes = codigoDe("pedirPlanes");
 
 const ids = [...new Set(html.match(/name="marca-[^"]+"/g))].map((nombre) => nombre.slice(12, -1)).slice(0, 15);
 // La demo se mueve sola al próximo fin de semana: sus días se leen de la página.
-const dias = [...html.matchAll(/<option value="(\d{4}-\d{2}-\d{2})"/g)].map(([, dia]) => dia);
+const dias = [...new Set([...html.matchAll(/<option value="(\d{4}-\d{2}-\d{2})"/g)].map(([, dia]) => dia))];
 exigir(dias.length >= (esDemo ? 3 : 1), "no hay días por delante");
 const solicitud = {
   marcas: Object.fromEntries(ids.map((id, i) => [id, i < 4 ? "imprescindible" : "me-apetece"])),
-  huecos: dias.slice(0, 3).map((fecha) => ({ fecha, inicio: "12:00", fin: "01:00" })),
+  huecos: dias.slice(0, 3).map((fecha) => ({ fecha, inicio: "11:00", fin: "01:00" })),
 };
 const pedir = (origen, cabeceras) =>
   fetch(url, {

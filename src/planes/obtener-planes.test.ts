@@ -55,7 +55,7 @@ test("explica qué imprescindible queda fuera", () => {
     huecos: [{ ...viernes, fin: "23:00" }],
   });
   expect(respuesta.ok && respuesta.planes[0]!.imprescindiblesFuera).toEqual([
-    { titulo: "El tren", motivo: "ningún pase cabe en tus huecos" },
+    { titulo: "El tren", motivo: "ningún pase cabe en tu disponibilidad" },
   ]);
 });
 
@@ -166,10 +166,10 @@ describe("solicitudes que se rechazan", () => {
     ["hueco nulo", { marcas, huecos: [null] }, "no es correcta"],
     ["hora sin rellenar", { marcas, huecos: [{ ...viernes, inicio: "" }] }, "Completa la fecha"],
     ["misma hora", { marcas, huecos: [{ ...viernes, fin: "17:00" }] }, "misma hora"],
-    ["sin huecos", { marcas, huecos: [] }, "Añade al menos un hueco"],
+    ["sin huecos", { marcas, huecos: [] }, "Añade al menos una franja"],
     ["sin marcas", { marcas: {}, huecos: [viernes] }, "Marca al menos una película"],
     ["solapados", { marcas, huecos: [viernes, viernes] }, "se solapan"],
-    ["demasiados huecos", { marcas, huecos: Array(7).fill(viernes) }, "6 huecos como máximo"],
+    ["demasiados huecos", { marcas, huecos: Array(7).fill(viernes) }, "6 franjas como máximo"],
     [
       "demasiados días",
       { marcas, huecos: ["08", "09", "10", "11"].map((d) => ({ ...viernes, fecha: `2027-01-${d}` })) },
@@ -219,7 +219,7 @@ describe("al pasar el tiempo", () => {
 
   test("un hueco terminado se avisa; el de anoche vale mientras dure", () => {
     expect(planificar(a("02:59", "09"))).toMatch(/no les quedan pases/);
-    expect(planificar(a("03:00", "09"))).toMatch(/hueco que ya ha terminado/);
+    expect(planificar(a("03:00", "09"))).toMatch(/franja que ya ha terminado/);
   });
 
   test("para cambiar un pase solo se ofrecen los que quedan", () => {
