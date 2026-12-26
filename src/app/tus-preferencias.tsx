@@ -2,9 +2,9 @@ import { useEffect, useRef } from "react";
 import { CINES } from "@/data/cines";
 import { deMinutos } from "@/data/fechas";
 import { inicioMinimoSiguiente } from "@/engine/tiempos";
-import type { Perfil } from "@/engine/tipos";
-import { moverCine, PERFILES, type Preferencias } from "@/planes/preferencias";
-import { BOTON } from "./estilos";
+import { REGLAS_POR_DEFECTO, type NombrePausa, type Perfil } from "@/engine/tipos";
+import { MAXIMOS_POR_DIA, MINUTOS_DE_PAUSA, moverCine, PERFILES, type Preferencias } from "@/planes/preferencias";
+import { BOTON, CAMPO } from "./estilos";
 
 const NOMBRES = new Map(CINES.map(({ id, nombre }) => [id, nombre]));
 
@@ -13,6 +13,8 @@ const TEXTO_PERFIL: Record<Perfil, { nombre: string; explicacion: string }> = {
   relajado: { nombre: "Relajado", explicacion: "con 5 minutos de descanso" },
   "muy-relajado": { nombre: "Muy relajado", explicacion: "con 25 minutos entre películas" },
 };
+
+const TEXTO_PAUSA: Record<NombrePausa, string> = { comida: "Pausa para comer", cena: "Pausa para cenar" };
 
 /** Primera hora válida tras el ejemplo, calculada por el motor para que nunca se contradigan. */
 function ejemplo(perfil: Perfil): string {
@@ -28,7 +30,7 @@ interface Props {
 }
 
 export function TusPreferencias({ preferencias, disponibles, cambiar }: Props) {
-  const { cines, perfil } = preferencias;
+  const { cines, perfil, maximoPorDia, pausas } = preferencias;
   const visibles = cines.filter((id) => disponibles.includes(id));
   const lista = useRef<HTMLOListElement>(null);
   const movido = useRef<{ id: string; paso: -1 | 1 } | null>(null);
@@ -108,6 +110,43 @@ export function TusPreferencias({ preferencias, disponibles, cambiar }: Props) {
           </p>
         </fieldset>
       </div>
+
+      <div className="mt-6 flex flex-wrap items-baseline gap-x-8 gap-y-3">
+        <label className="flex items-center gap-2">
+          Películas al día como máximo
+          <select
+            className={CAMPO}
+            value={maximoPorDia}
+            onChange={(e) => cambiar({ ...preferencias, maximoPorDia: Number(e.target.value) })}
+          >
+            {MAXIMOS_POR_DIA.map((maximo) => (
+              <option key={maximo}>{maximo}</option>
+            ))}
+          </select>
+        </label>
+        {REGLAS_POR_DEFECTO.pausas.map(({ nombre }) => (
+          <label key={nombre} className="flex items-center gap-2">
+            {TEXTO_PAUSA[nombre]}
+            <select
+              className={CAMPO}
+              value={pausas[nombre]}
+              onChange={(e) => cambiar({ ...preferencias, pausas: { ...pausas, [nombre]: Number(e.target.value) } })}
+            >
+              {MINUTOS_DE_PAUSA.map((minutos) => (
+                <option key={minutos} value={minutos}>
+                  {minutos === 0 ? "Sin pausa" : `${minutos} minutos`}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </div>
+      <p className="mt-2 text-sm opacity-70">
+        {REGLAS_POR_DEFECTO.pausas
+          .map(({ nombre, desde, hasta }) => `La ${nombre} se reserva entre las ${deMinutos(desde).hora} y las ${deMinutos(hasta).hora}`)
+          .join(". ")}
+        . Solo cuenta si ves una película antes y otra después.
+      </p>
     </section>
   );
 }

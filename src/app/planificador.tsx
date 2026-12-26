@@ -5,7 +5,7 @@ import type { Origen } from "@/acceso/cartelera-permitida";
 import { deMarcadas, deshacer, fijar, idsDe, quitar, type Ajuste } from "@/planes/ajustes";
 import type { PeliculaVista } from "@/planes/cartelera-vista";
 import { fechasDe, opcionesDisponibles, type Filtros } from "@/planes/filtros";
-import type { Preferencias } from "@/planes/preferencias";
+import { escribirPreferencias, type Preferencias } from "@/planes/preferencias";
 import { MAXIMO_HUECOS, type HuecoSolicitado, type Respuesta } from "@/planes/tipos";
 import { pedirPlanes } from "./acciones";
 import { BOTON, CAMPO } from "./estilos";
@@ -49,8 +49,8 @@ export function Planificador({ origen, peliculas, primeraFecha, ultimaFecha, aho
 
   // Los planes solo se muestran si corresponden a las marcas, preferencias y filtros actuales, que
   // también pueden cambiar desde otra pestaña. Al cambiar un hueco se quitan directamente.
-  const huellaCon = ({ cines, perfil }: Preferencias, filtros: Filtros) =>
-    JSON.stringify([Object.entries(marcas).sort(), cines, perfil, filtros.versiones, filtros.cines]);
+  const huellaCon = (preferencias: Preferencias, filtros: Filtros) =>
+    JSON.stringify([Object.entries(marcas).sort(), escribirPreferencias(preferencias), filtros.versiones, filtros.cines]);
   const respuesta = recibida?.huella === huellaCon(preferencias, filtros) ? recibida.respuesta : null;
 
   // Al recalcular puede desaparecer el botón pulsado. Sin esto, quien usa el teclado volvería
@@ -239,7 +239,6 @@ export function Planificador({ origen, peliculas, primeraFecha, ultimaFecha, aho
         >
           {calculando ? "Calculando…" : "Proponer planes"}
         </button>
-        <p className="mt-2 text-sm opacity-70">3 películas al día como máximo y pausas de comida y cena.</p>
       </form>
 
       <div ref={resultado} tabIndex={-1} aria-busy={calculando} className={calculando ? "opacity-50" : ""}>

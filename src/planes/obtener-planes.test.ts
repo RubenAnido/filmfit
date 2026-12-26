@@ -3,6 +3,7 @@ import { cargarCartelera } from "@/data/cartelera";
 import { aMinutos } from "@/data/fechas";
 import { leerHorarios } from "@/data/horarios";
 import * as planes from "./obtener-planes";
+import { PREFERENCIAS_POR_DEFECTO } from "./preferencias";
 
 type Cartelera = ReturnType<typeof cartelera>;
 /** Antes de todos los pases de las pruebas. */
@@ -82,7 +83,7 @@ describe("ajustes", () => {
 describe("preferencias", () => {
   const cines = ["nassica", "manoteras", "mendez-alvaro", "parquesur"];
   const pedir = (lineas: string[], marcas: object, preferencias: object) => {
-    const respuesta = obtenerPlanes(cartelera(...lineas), { marcas, huecos: [viernes], preferencias });
+    const respuesta = obtenerPlanes(cartelera(...lineas), { marcas, huecos: [viernes], preferencias: { ...PREFERENCIAS_POR_DEFECTO, ...preferencias } });
     if (!respuesta.ok) throw new Error(respuesta.mensaje);
     return respuesta.planes[0]!.dias[0]!.pases.map((p) => `${p.cine} ${p.inicio}`);
   };
@@ -226,5 +227,30 @@ describe("al pasar el tiempo", () => {
       obtenerAlternativas(datos, "F1", [viernes], ahora).flatMap((d) => d.cines.flatMap((c) => c.pases.map((p) => p.hora)));
     expect(horas(a("17:59"))).toEqual(["18:00", "20:00"]);
     expect(horas(a("18:00"))).toEqual(["20:00"]);
+  });
+});
+
+describe("máximo diario y pausas", () => {
+  // La primera acaba a las 20:13: antes de la segunda solo quedan 30 minutos de la franja de cena.
+  const datos = cartelera(FARO, FARO.replace("18:00", "21:00").replace("F1", "F3"));
+  const cuantas = (cambio: object) => {
+    const respuesta = obtenerPlanes(datos, {
+      marcas: { F1: "imprescindible", F3: "imprescindible" },
+      huecos: [viernes],
+      preferencias: { ...PREFERENCIAS_POR_DEFECTO, ...cambio },
+    });
+    if (!respuesta.ok) throw new Error(respuesta.mensaje);
+    const [plan] = respuesta.planes;
+    return [plan!.dias[0]!.pases.length, plan!.imprescindiblesFuera[0]?.motivo];
+  };
+
+  test("la pausa elegida decide si caben las dos", () => {
+    expect(cuantas({})).toEqual([1, "no dejaría tiempo para cenar"]);
+    expect(cuantas({ pausas: { comida: 45, cena: 30 } })).toEqual([2, undefined]);
+    expect(cuantas({ pausas: { comida: 45, cena: 0 } })).toEqual([2, undefined]);
+  });
+
+  test("con una al día, la otra queda fuera por el máximo", () => {
+    expect(cuantas({ maximoPorDia: 1, pausas: { comida: 0, cena: 0 } })).toEqual([1, "se superaría el máximo de películas por día"]);
   });
 });
