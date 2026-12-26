@@ -32,9 +32,15 @@ En el entorno `dev` de GitHub se guardan `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` y 
 Para borrar DEV por completo basta con borrar el grupo de recursos `filmfit-dev`.
 
 ## Inicio de sesión
-La aplicación reconoce al propietario por las cabeceras que añade la autenticación de Container Apps. `FILMFIT_PROPIETARIO` es el número de su cuenta de GitHub; sin esa variable, nadie puede entrar.
+La aplicación reconoce al propietario por las cabeceras que añade la autenticación de Container Apps. `FILMFIT_PROPIETARIO` es el número de su cuenta de GitHub; sin esa variable, nadie puede entrar. `main.bicep` activa las dos cosas juntas, y solo si recibe los tres datos.
 
 **No la configures sin activar a la vez la autenticación:** sin ella, cualquiera podría escribir esas cabeceras y hacerse pasar por el propietario.
+
+1. En GitHub, *Settings > Developer settings > OAuth Apps*, se crea una aplicación por entorno. Su *callback URL* es `https://<dirección de la aplicación>/.auth/login/github/callback`.
+2. En el entorno `dev` del repositorio se guardan las variables `PROPIETARIO` y `ENTRADA_CLIENT_ID`, y el secreto `ENTRADA_CLIENT_SECRET`.
+3. El siguiente despliegue lo activa. Si falta alguno de los tres datos, lo desactiva.
+
+Para cambiar la clave: generar otra en GitHub, sustituir el secreto, volver a desplegar y borrar la antigua.
 
 ## La imagen
 - `.dockerignore` excluye todo salvo lo que se admite a propósito.

@@ -53,6 +53,23 @@ for (const vez of ["en frío", "de nuevo"]) {
   exigir(ms < LIMITE_MS, `los planes tardan más de ${LIMITE_MS} ms`);
 }
 
+// Solo en Azure: comprueba que «Entrar» lleva a GitHub. La autenticación puede tardar en activarse.
+if (process.env.ENTRADA_CLIENT_ID) {
+  exigir(html.includes("/.auth/login/github"), "la página no ofrece entrar");
+  const limite = performance.now() + 60_000;
+  let destino = "";
+  while (!destino && performance.now() < limite) {
+    const entrar = await fetch(new URL("/.auth/login/github", url), { redirect: "manual" });
+    destino = entrar.headers.get("location") ?? "";
+    if (!destino) await new Promise((seguir) => setTimeout(seguir, 2000));
+  }
+  exigir(
+    destino.startsWith("https://github.com/") && destino.includes(process.env.ENTRADA_CLIENT_ID),
+    "«Entrar» no lleva a GitHub",
+  );
+  console.log("«Entrar» lleva a GitHub");
+}
+
 // Los datos reales no se dan a un visitante, ni aunque escriba él mismo las cabeceras de Azure.
 const falsas = {
   "X-MS-CLIENT-PRINCIPAL-ID": process.env.PROPIETARIO || "1",

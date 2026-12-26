@@ -3,8 +3,8 @@ import type { Acceso } from "@/acceso/acceso";
 const ENLACE = "underline underline-offset-2";
 
 // Son direcciones de Azure, no páginas de la aplicación: no existen en local.
-const ENTRAR = "/.auth/login/github?post_login_redirect_uri=/";
-const SALIR = "/.auth/logout?post_logout_redirect_uri=/";
+const ENTRAR = "/.auth/login/github?post_login_redirect_uri=%2F";
+const SALIR = "/.auth/logout?post_logout_redirect_uri=%2F";
 
 export function Sesion({ acceso }: { acceso: Acceso }) {
   if (acceso.tipo === "desactivado") return null;
