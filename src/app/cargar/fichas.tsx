@@ -2,6 +2,7 @@ import { useState, useTransition } from "react";
 import type { FichaTmdb } from "@/tmdb/emparejar";
 import { direccionEnTmdb, leerNumero, type FichaVista } from "@/tmdb/fichas";
 import { BOTON, CAMPO } from "../estilos";
+import { Cartel } from "../cartel";
 import { VolverAEntrar } from "../sesion";
 import { elegirFicha, pedirCandidatas, type Candidatas, type FalloDeTmdb } from "./acciones-tmdb";
 
@@ -31,7 +32,7 @@ export function Fichas({ fichas, cambiarFichas, candidatas, avance, fallo, busca
     <section className="mt-10">
       <h2 className="text-xl font-semibold">Fichas de TMDB</h2>
       <p className="mt-1 text-sm opacity-70">
-        Dan el idioma original de cada película, para distinguir el cine español del doblado.
+        Dan el cartel de cada película y su idioma original, para distinguir el cine español del doblado.
       </p>
       <p className="mt-3" role="status">
         {avance
@@ -70,9 +71,10 @@ interface PropsDeFila {
 }
 
 function Fila({ ficha, conocidas, cambiarFichas, ocupado }: PropsDeFila) {
-  const { id, titulo, director, tmdbId, estado } = ficha;
+  const { id, titulo, director, tmdbId, estado, pendiente } = ficha;
   const [pedidas, setPedidas] = useState<FichaTmdb[] | null>(null);
-  const [abierta, setAbierta] = useState(false);
+  // Las que no se han encontrado salen ya desplegadas, con el campo para escribir su ID.
+  const [abierta, setAbierta] = useState(estado === "dudosa" && !pendiente);
   const [fallo, setFallo] = useState<FalloDeTmdb | null>(null);
   const [trabajando, iniciar] = useTransition();
   const opciones = pedidas ?? conocidas;
@@ -90,7 +92,10 @@ function Fila({ ficha, conocidas, cambiarFichas, ocupado }: PropsDeFila) {
 
   function alternar() {
     setAbierta(!abierta);
-    if (abierta || opciones) return;
+    if (!abierta && !opciones) pedirOpciones();
+  }
+
+  function pedirOpciones() {
     intentar(async () => {
       const resultado = await pedirCandidatas(id);
       if (!resultado.ok) return resultado;
@@ -136,12 +141,19 @@ function Fila({ ficha, conocidas, cambiarFichas, ocupado }: PropsDeFila) {
       {fallo && <Fallo {...fallo} />}
       {abierta && (
         <div className="mt-3 border-l-2 border-current/20 pl-4 text-sm" aria-busy={trabajando}>
-          {!opciones && trabajando && <p>Buscando opciones…</p>}
+          {!opciones && (
+            <button type="button" className={BOTON} disabled={ocupado || trabajando} onClick={pedirOpciones}>
+              {trabajando ? "Buscando…" : "Buscar parecidas"}
+            </button>
+          )}
           {opciones?.length === 0 && <p>TMDB no encuentra nada parecido.</p>}
           {opciones && opciones.length > 0 && (
             <ul className="space-y-2">
               {opciones.map((opcion) => (
-                <li key={opcion.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <li key={opcion.id} className="flex items-center gap-x-3">
+                  <span className="relative aspect-2/3 w-12 shrink-0 overflow-hidden rounded bg-current/10">
+                    {opcion.cartel && <Cartel cartel={opcion.cartel} pequeno />}
+                  </span>
                   <button
                     type="button"
                     className={BOTON}
@@ -169,12 +181,12 @@ function Fila({ ficha, conocidas, cambiarFichas, ocupado }: PropsDeFila) {
             onSubmit={(evento) => {
               evento.preventDefault();
               const numero = leerNumero(String(new FormData(evento.currentTarget).get("numero")));
-              if (numero === null) setFallo({ ok: false, mensaje: "Escribe el número o la dirección de su página en TMDB." });
+              if (numero === null) setFallo({ ok: false, mensaje: "Escribe el ID de TMDB, que es un número, o la dirección de su página." });
               else elegir(numero);
             }}
           >
             <label className="flex flex-wrap items-center gap-2">
-              Otra, por su número o dirección en TMDB
+              ID de TMDB, o la dirección de su página
               <input name="numero" required className={`${CAMPO} w-40`} autoComplete="off" />
             </label>
             <button type="submit" className={BOTON} disabled={ocupado || trabajando}>

@@ -87,3 +87,18 @@ test("un documento dañado o de otra versión no se interpreta", () => {
   for (const cambio of casos) expect(leerGuardado(JSON.stringify({ ...bueno, ...cambio }))).toBeNull();
   for (const texto of ["", "null", "{", "[]"]) expect(leerGuardado(texto)).toBeNull();
 });
+
+test("cada película lleva su cartel, salvo que haya cambiado de título", () => {
+  const con = (titulo: string, cartel?: string | null) => ({ ...idioma(titulo, "en"), cartel });
+  const lineas = ["F1", "F2", "F3", "F4"].map((id) => linea("nassica", "18:00", id));
+  const idiomas = { F1: con("F1", "/a-1.jpg"), F2: con("Otra", "/b.jpg"), F3: con("F3", null), F4: con("F4") };
+  const guardado = cargar(null, lineas, HOY, idiomas);
+  expect(prepararGuardado(guardado).carteles).toEqual({ F1: "/a-1.jpg" });
+  expect(leerGuardado(escribirGuardado(guardado))!.idiomas.F1!.cartel).toBe("/a-1.jpg");
+  // Solo se admite el nombre de un fichero: no debe poder apuntar a otro sitio.
+  for (const malo of ["https://x.example/a.jpg", "/../a.jpg", "/a.svg", 3]) {
+    const documento = JSON.parse(escribirGuardado(guardado));
+    documento.idiomas = documento.idiomas.replace('"/a-1.jpg"', JSON.stringify(malo));
+    expect(leerGuardado(JSON.stringify(documento))).toBeNull();
+  }
+});

@@ -9,6 +9,8 @@ export interface CarteleraCargada {
   cartelera: Cartelera;
   /** Cuándo se recogieron si los datos son reales; null si son los ficticios. */
   datosReales: Date | null;
+  /** Cartel en TMDB de cada película que lo tiene, por su identificador. */
+  carteles: Readonly<Record<string, string>>;
   /** Cines con horarios más antiguos que los demás, porque no venían en la última carga. */
   atrasados: { cine: string; recogido: Date }[];
   /** Cambia cuando cambian los datos. */
@@ -52,6 +54,7 @@ export function cargarCartelera(
   const cargada = {
     cartelera: distinguirDobladas(lectura.cartelera, idiomas),
     datosReales: real ? new Date(modificado) : null,
+    carteles: cartelesDe(lectura.cartelera, idiomas),
     atrasados: [],
     huella: `${modificado}-${idiomasModificado}`,
     usaTmdb: hayDatosDeTmdb(lectura.cartelera, idiomas),
@@ -66,6 +69,7 @@ export function prepararGuardado({ cartelera, idiomas, recogidos, cargado }: Gua
   return {
     cartelera: distinguirDobladas(cartelera, idiomas),
     datosReales: new Date(ultimo),
+    carteles: cartelesDe(cartelera, idiomas),
     atrasados: CINES.flatMap(({ id, nombre }) => {
       const recogido = recogidos[id];
       return recogido && recogido.getTime() < ultimo ? [{ cine: nombre, recogido }] : [];
@@ -73,6 +77,16 @@ export function prepararGuardado({ cartelera, idiomas, recogidos, cargado }: Gua
     huella: cargado.toISOString(),
     usaTmdb: hayDatosDeTmdb(cartelera, idiomas),
   };
+}
+
+function cartelesDe({ peliculas }: Cartelera, idiomas: Idiomas): Record<string, string> {
+  return Object.fromEntries(
+    peliculas.flatMap(({ id, titulo }) => {
+      const guardado = Object.hasOwn(idiomas, id) ? idiomas[id] : undefined;
+      // Con otro título, lo guardado podría ser de otra película.
+      return guardado?.cartel && guardado.titulo === titulo ? [[id, guardado.cartel]] : [];
+    }),
+  );
 }
 
 function hayDatosDeTmdb({ peliculas }: Cartelera, idiomas: Idiomas): boolean {
