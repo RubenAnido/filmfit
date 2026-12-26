@@ -1,4 +1,5 @@
-import { buscarMejores, CRITERIOS } from "./busqueda";
+import { buscarMejores } from "./busqueda";
+import { CRITERIOS } from "./costes";
 import { comprobarDia, type Incumplimiento } from "./dia";
 import { agruparHuecosPorDia, cabeEnHueco, comprobarHuecos, type ErrorDeHuecos } from "./huecos";
 import type { Criterio, Hueco, Marca, Pase, Reglas } from "./tipos";

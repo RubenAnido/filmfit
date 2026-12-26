@@ -1,6 +1,6 @@
 import { cabeEnHueco, diaDeHueco, MINUTOS_POR_DIA } from "./huecos";
 import { finDePelicula, sePuedeEncadenar } from "./tiempos";
-import type { Hueco, NombrePausa, Pase, Pausa, Reglas } from "./tipos";
+import type { Hueco, Minutos, NombrePausa, Pase, Pausa, Reglas } from "./tipos";
 
 /** Regla que incumple una combinación de pases. */
 export type Incumplimiento =
@@ -45,26 +45,49 @@ export function comprobarDia(
 }
 
 /** `ordenados` debe venir por hora de inicio. */
-export function respetaPausa(ordenados: Pase[], huecosDelDia: Hueco[], pausa: Pausa): boolean {
+function respetaPausa(ordenados: Pase[], huecosDelDia: Hueco[], pausa: Pausa): boolean {
   const primero = ordenados[0];
   const ultimo = ordenados.at(-1);
-  const hueco = huecosDelDia[0];
   // La pausa solo se exige entre dos películas distintas.
-  if (!primero || !ultimo || !hueco || primero === ultimo) return true;
+  if (!primero || !ultimo || primero === ultimo) return true;
 
+  const exigibles = pausasExigibles(huecosDelDia, [pausa]);
+  const cabe = exigibles.some((exigible) => parejas(ordenados).some(([a, b]) => dejaPausa(a, b, exigible)));
+  return !faltaPausa(primero, ultimo, exigibles, cabe ? 1 : 0);
+}
+
+/** Franja de una pausa en un día concreto. */
+export interface PausaDelDia {
+  desde: Minutos;
+  hasta: Minutos;
+  minimo: number;
+}
+
+/** Pausas que pueden exigirse un día: aquellas cuya franja está entera dentro de un hueco. */
+export function pausasExigibles(huecosDelDia: Hueco[], pausas: Pausa[]): PausaDelDia[] {
+  const hueco = huecosDelDia[0];
+  if (!hueco) return [];
   const medianoche = diaDeHueco(hueco) * MINUTOS_POR_DIA;
-  const desde = medianoche + pausa.desde;
-  const hasta = medianoche + pausa.hasta;
+  return pausas
+    .map(({ desde, hasta, minimo }) => ({ desde: medianoche + desde, hasta: medianoche + hasta, minimo }))
+    .filter(({ desde, hasta }) => huecosDelDia.some((h) => h.inicio <= desde && h.fin >= hasta));
+}
 
-  const huecoCubreFranja = huecosDelDia.some((h) => h.inicio <= desde && h.fin >= hasta);
-  const quedaEntrePeliculas = primero.inicio < desde && finDePelicula(ultimo) > hasta;
-  if (!huecoCubreFranja || !quedaEntrePeliculas) return true;
+/** Si entre dos pases seguidos queda tiempo para la pausa, dentro de su franja. */
+export function dejaPausa(a: Pase, b: Pase, { desde, hasta, minimo }: PausaDelDia): boolean {
+  return Math.min(b.inicio, hasta) - Math.max(finDePelicula(a), desde) >= minimo;
+}
 
-  return parejas(ordenados).some(([a, b]) => {
-    const libreDesde = Math.max(finDePelicula(a), desde);
-    const libreHasta = Math.min(b.inicio, hasta);
-    return libreHasta - libreDesde >= pausa.minimo;
-  });
+/**
+ * Si falta alguna pausa entre el primer pase del día y el último. Solo se exigen las que quedan
+ * entre películas.
+ *
+ * @param caben un bit por cada pausa de `exigibles` que ya cabe entre dos de los pases
+ */
+export function faltaPausa(primero: Pase, ultimo: Pase, exigibles: PausaDelDia[], caben: number): boolean {
+  return exigibles.some(
+    ({ desde, hasta }, i) => (caben & (1 << i)) === 0 && primero.inicio < desde && finDePelicula(ultimo) > hasta,
+  );
 }
 
 /** [a, b, c] → [[a, b], [b, c]] */
