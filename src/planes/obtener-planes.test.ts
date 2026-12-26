@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { cargarCartelera } from "@/data/cartelera";
 import { leerHorarios } from "@/data/horarios";
-import { obtenerAlternativas, obtenerPlanes, sinDobladas } from "./obtener-planes";
+import { obtenerAlternativas, obtenerPlanes } from "./obtener-planes";
 
 function cartelera(...lineas: string[]) {
   const cabecera = "cine_id,fecha,hora,pelicula_id,titulo,director,fecha_estreno_es,duracion_min,version,formato";
@@ -106,12 +106,42 @@ test("las alternativas son los pases de la película que caben en los huecos", (
   expect(compacto("X")).toEqual([]);
 });
 
-test("descarta los pases doblados y las películas que solo están dobladas", () => {
-  const { peliculas, pases } = sinDobladas(
-    cartelera(FARO, FARO.replace("VOSE", "DOBLADA"), TREN.replace("CASTELLANO", "DOBLADA")),
-  );
-  expect(peliculas.map((p) => p.id)).toEqual(["F1"]);
-  expect(pases.map((p) => p.version)).toEqual(["VOSE"]);
+describe("filtros", () => {
+  const DOBLADA = FARO.replace("VOSE", "DOBLADA").replace("18:00", "19:00");
+  const datos = cartelera(FARO, DOBLADA, TREN);
+  const cines = ["manoteras", "nassica"];
+  const pedir = (extra: object) =>
+    obtenerPlanes(datos, { marcas: { F1: "imprescindible", F2: "imprescindible" }, huecos: [viernes], ...extra });
+  const pases = (extra: object) => {
+    const respuesta = pedir(extra);
+    return respuesta.ok ? respuesta.planes[0]!.dias[0]!.pases.map((p) => `${p.inicio} ${p.version}`) : respuesta.mensaje;
+  };
+
+  test("sin indicarlos, no se proponen pases doblados", () => {
+    expect(pases({})).toEqual(["18:00 VOSE", "00:30 CASTELLANO"]);
+  });
+
+  test("solo se proponen pases del idioma y el cine elegidos", () => {
+    expect(pases({ filtros: { versiones: ["DOBLADA"], cines } })).toEqual(["19:00 DOBLADA"]);
+    expect(pases({ filtros: { versiones: ["VOSE", "CASTELLANO"], cines: ["nassica"] } })).toEqual(["00:30 CASTELLANO"]);
+  });
+
+  test("una imprescindible sin pases por los filtros queda fuera, con el motivo", () => {
+    const respuesta = pedir({ filtros: { versiones: ["VOSE"], cines } });
+    expect(respuesta.ok && respuesta.planes[0]!.imprescindiblesFuera).toEqual([
+      { titulo: "El tren", motivo: "no tiene pases con tus filtros" },
+    ]);
+  });
+
+  test("si no queda ningún pase, se explica", () => {
+    expect(pases({ filtros: { versiones: ["DOBLADA"], cines: ["parquesur"] } })).toContain("no tienen pases con tus filtros");
+  });
+
+  test("un pase fijado que los filtros excluyen no se ignora: se explica", () => {
+    const doblado = datos.pases.find((pase) => pase.version === "DOBLADA")!.id;
+    expect(pases({ fijados: [doblado] })).toContain("tus filtros excluyen");
+    expect(pases({ fijados: [doblado], filtros: { versiones: ["DOBLADA"], cines } })).toEqual(["19:00 DOBLADA"]);
+  });
 });
 
 describe("solicitudes que se rechazan", () => {
@@ -123,6 +153,7 @@ describe("solicitudes que se rechazan", () => {
     ["pase fijado desconocido", { marcas, huecos: [viernes], fijados: ["X"] }, "no es correcta"],
     ["pases quitados que no son una lista", { marcas, huecos: [viernes], quitados: "X" }, "no es correcta"],
     ["preferencias incompletas", { marcas, huecos: [viernes], preferencias: { cines: ["nassica"], perfil: "relajado" } }, "no es correcta"],
+    ["filtros sin ningún cine", { marcas, huecos: [viernes], filtros: { versiones: ["VOSE"], cines: [] } }, "no es correcta"],
     ["hueco nulo", { marcas, huecos: [null] }, "no es correcta"],
     ["hora sin rellenar", { marcas, huecos: [{ ...viernes, inicio: "" }] }, "Completa la fecha"],
     ["misma hora", { marcas, huecos: [{ ...viernes, fin: "17:00" }] }, "misma hora"],
@@ -148,7 +179,7 @@ describe("solicitudes que se rechazan", () => {
 });
 
 test("la demo da planes con todas sus películas marcadas en tres días", () => {
-  const demo = sinDobladas(cargarCartelera().cartelera);
+  const demo = cargarCartelera().cartelera;
   const respuesta = obtenerPlanes(demo, {
     marcas: Object.fromEntries(demo.peliculas.map((p) => [p.id, "me-apetece"])),
     huecos: ["08", "09", "10"].map((d) => ({ fecha: `2027-01-${d}`, inicio: "16:00", fin: "01:00" })),

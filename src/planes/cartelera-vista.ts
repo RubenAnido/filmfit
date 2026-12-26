@@ -8,19 +8,16 @@ export interface PeliculaVista {
   titulo: string;
   director: string;
   duracionMin: number;
-  versiones: Version[];
-  /** Número de cines en los que tiene pases. */
-  cines: number;
+  /** Combinaciones distintas de versión y cine: lo justo para filtrar la lista en el navegador. */
+  proyecciones: { version: Version; cineId: string }[];
 }
 
 /** Pases de una película en un día, por cine. */
 export interface DiaDePases {
   /** AAAA-MM-DD */
   fecha: string;
-  cines: { nombre: string; pases: { id: string; hora: string; version: Version; formato: string }[] }[];
+  cines: { id: string; nombre: string; pases: { id: string; hora: string; version: Version; formato: string }[] }[];
 }
-
-const ORDEN_DE_VERSIONES: Version[] = ["VOSE", "CASTELLANO", "DOBLADA"];
 
 /** Películas por orden alfabético, cada una una sola vez. */
 export function resumirPeliculas({ peliculas, pases }: Cartelera): PeliculaVista[] {
@@ -39,8 +36,11 @@ export function resumirPeliculas({ peliculas, pases }: Cartelera): PeliculaVista
         director,
         // Una proyección especial puede durar algún minuto más: se muestra la mayor.
         duracionMin: Math.max(0, ...suyos.map((pase) => pase.duracion)),
-        versiones: ORDEN_DE_VERSIONES.filter((version) => suyos.some((pase) => pase.version === version)),
-        cines: new Set(suyos.map((pase) => pase.cineId)).size,
+        proyecciones: [
+          ...new Map(
+            suyos.map(({ version, cineId }) => [`${version} ${cineId}`, { version, cineId }] as const),
+          ).values(),
+        ],
       };
     })
     .sort((a, b) => a.titulo.localeCompare(b.titulo, "es", { sensitivity: "base" }));
@@ -54,6 +54,7 @@ export function pasesDePelicula({ pases }: Cartelera, peliculaId: string): DiaDe
   return fechas.map((fecha) => ({
     fecha,
     cines: CINES.map((cine) => ({
+      id: cine.id,
       nombre: cine.nombre,
       pases: suyos
         .filter((pase) => pase.cineId === cine.id && deMinutos(pase.inicio).fecha === fecha)

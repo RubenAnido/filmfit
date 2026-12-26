@@ -1,5 +1,6 @@
 import { useId } from "react";
 import type { PaseAjustado } from "@/planes/ajustes";
+import { filtrarDias, type Filtros } from "@/planes/filtros";
 import type { HuecoSolicitado, PaseVista } from "@/planes/tipos";
 import { pedirAlternativas } from "./acciones";
 import { TablaDePases } from "./tabla-de-pases";
@@ -9,6 +10,7 @@ import { usePasesAlAbrir } from "./use-pases-al-abrir";
 export interface ControlDeAjustes {
   fijados: ReadonlySet<string>;
   huecos: HuecoSolicitado[];
+  filtros: Filtros;
   fijar: (pase: PaseAjustado) => void;
   quitar: (pase: PaseAjustado) => void;
   soltar: (paseId: string) => void;
@@ -59,10 +61,11 @@ export function PaseDePlan({ pase, control }: { pase: PaseVista; control: Contro
       </div>
       <div id={panel} hidden={!pases.abierto}>
         {pases.dias && (
-          <p className="mt-2 opacity-70">Pases que caben en tus huecos. El que elijas quedará fijado.</p>
+          <p className="mt-2 opacity-70">Pases que caben en tus huecos y cumplen tus filtros. El que elijas quedará fijado.</p>
         )}
         <TablaDePases
           {...pases}
+          dias={pases.dias && filtrarDias(pases.dias, control.filtros)}
           actual={id}
           alElegir={(elegido) => control.fijar({ ...elegido, peliculaId, titulo })}
         />

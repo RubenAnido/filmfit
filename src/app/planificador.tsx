@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { deMarcadas, deshacer, fijar, idsDe, quitar, type Ajuste } from "@/planes/ajustes";
 import type { PeliculaVista } from "@/planes/cartelera-vista";
+import type { Filtros } from "@/planes/filtros";
 import type { Preferencias } from "@/planes/preferencias";
 import { MAXIMO_HUECOS, type HuecoSolicitado, type Respuesta } from "@/planes/tipos";
 import { pedirPlanes } from "./acciones";
@@ -10,7 +11,9 @@ import { BOTON } from "./estilos";
 import { ListaDePeliculas } from "./lista-de-peliculas";
 import { ListaDePlanes } from "./lista-de-planes";
 import { TusAjustes } from "./tus-ajustes";
+import { TusFiltros } from "./tus-filtros";
 import { TusPreferencias } from "./tus-preferencias";
+import { useFiltros } from "./use-filtros";
 import { useMarcas } from "./use-marcas";
 import { usePreferencias } from "./use-preferencias";
 
@@ -29,17 +32,18 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
   const siguienteClave = useRef(1);
   const { marcas, marcar, quitarTodas } = useMarcas(peliculas);
   const { preferencias, guardarPreferencias } = usePreferencias();
+  const { filtros, guardarFiltros } = useFiltros();
   const [recibida, setRecibida] = useState<{ respuesta: Respuesta; huella: string } | null>(null);
   const [calculando, iniciar] = useTransition();
   const [todosLosAjustes, setAjustes] = useState<Ajuste[]>([]);
   const ajustes = deMarcadas(todosLosAjustes, marcas);
   const resultado = useRef<HTMLDivElement>(null);
 
-  // Los planes solo se muestran si corresponden a las marcas y preferencias actuales, que también
-  // pueden cambiar desde otra pestaña. Al cambiar un hueco se quitan directamente.
-  const huellaCon = ({ cines, perfil }: Preferencias) =>
-    JSON.stringify([Object.entries(marcas).sort(), cines, perfil]);
-  const respuesta = recibida?.huella === huellaCon(preferencias) ? recibida.respuesta : null;
+  // Los planes solo se muestran si corresponden a las marcas, preferencias y filtros actuales, que
+  // también pueden cambiar desde otra pestaña. Al cambiar un hueco se quitan directamente.
+  const huellaCon = ({ cines, perfil }: Preferencias, filtros: Filtros) =>
+    JSON.stringify([Object.entries(marcas).sort(), cines, perfil, filtros.versiones, filtros.cines]);
+  const respuesta = recibida?.huella === huellaCon(preferencias, filtros) ? recibida.respuesta : null;
 
   // Al recalcular puede desaparecer el botón pulsado. Sin esto, quien usa el teclado volvería
   // al principio de la página.
@@ -69,8 +73,8 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
 
   const solicitados = huecos.map(({ fecha, inicio, fin }) => ({ fecha, inicio, fin }));
 
-  function calcular(conAjustes: Ajuste[], conPreferencias = preferencias) {
-    const huella = huellaCon(conPreferencias);
+  function calcular(conAjustes: Ajuste[], conPreferencias = preferencias, conFiltros = filtros) {
+    const huella = huellaCon(conPreferencias, conFiltros);
     // Los planes a la vista se dejan, atenuados, hasta tener los nuevos.
     setRecibida(respuesta && { respuesta, huella });
     iniciar(async () => {
@@ -81,6 +85,7 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
           fijados: idsDe(conAjustes, "fijado"),
           quitados: idsDe(conAjustes, "quitado"),
           preferencias: conPreferencias,
+          filtros: conFiltros,
         });
         setRecibida({ respuesta, huella });
       } catch {
@@ -100,6 +105,11 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
   function cambiarPreferencias(nuevas: Preferencias) {
     guardarPreferencias(nuevas);
     if (respuesta || calculando) calcular(ajustes, nuevas);
+  }
+
+  function cambiarFiltros(nuevos: Filtros) {
+    guardarFiltros(nuevos);
+    if (respuesta || calculando) calcular(ajustes, preferencias, nuevos);
   }
 
   return (
@@ -172,8 +182,15 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
             )}
           </section>
 
+        </fieldset>
+
+        {/* Fuera de los grupos: desactivarlos al recalcular haría perder el foco del teclado. */}
+        <TusFiltros filtros={filtros} cambiar={cambiarFiltros} />
+
+        <fieldset disabled={calculando}>
           <ListaDePeliculas
             peliculas={peliculas}
+            filtros={filtros}
             marcas={marcas}
             marcar={(id, marca) => {
               marcar(id, marca);
@@ -186,7 +203,6 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
           />
         </fieldset>
 
-        {/* Fuera del grupo anterior: desactivarlas al recalcular haría perder el foco del teclado. */}
         <TusPreferencias preferencias={preferencias} cambiar={cambiarPreferencias} />
 
         <button
@@ -218,6 +234,7 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
             control={{
               fijados: new Set(idsDe(ajustes, "fijado")),
               huecos: solicitados,
+              filtros,
               fijar: (pase) => ajustar(fijar(ajustes, pase)),
               quitar: (pase) => ajustar(quitar(ajustes, pase)),
               soltar: (paseId) => ajustar(deshacer(ajustes, paseId)),
