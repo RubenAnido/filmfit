@@ -2,14 +2,21 @@ import { CINES } from "@/data/cines";
 import { deMinutos } from "@/data/fechas";
 import type { Cartelera, PaseDeCartelera, Version } from "@/data/horarios";
 
+export interface Proyeccion {
+  /** AAAA-MM-DD */
+  fecha: string;
+  version: Version;
+  cineId: string;
+}
+
 /** Lo que se ve de cada película en la lista. */
 export interface PeliculaVista {
   id: string;
   titulo: string;
   director: string;
   duracionMin: number;
-  /** Combinaciones distintas de versión y cine: lo justo para filtrar la lista en el navegador. */
-  proyecciones: { version: Version; cineId: string }[];
+  /** Combinaciones distintas de fecha, versión y cine: lo justo para filtrar la lista en el navegador. */
+  proyecciones: Proyeccion[];
 }
 
 /** Pases de una película en un día, por cine. */
@@ -38,7 +45,10 @@ export function resumirPeliculas({ peliculas, pases }: Cartelera): PeliculaVista
         duracionMin: Math.max(0, ...suyos.map((pase) => pase.duracion)),
         proyecciones: [
           ...new Map(
-            suyos.map(({ version, cineId }) => [`${version} ${cineId}`, { version, cineId }] as const),
+            suyos.map(({ inicio, version, cineId }) => {
+              const { fecha } = deMinutos(inicio);
+              return [`${fecha} ${version} ${cineId}`, { fecha, version, cineId }] as const;
+            }),
           ).values(),
         ],
       };

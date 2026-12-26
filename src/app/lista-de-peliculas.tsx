@@ -11,6 +11,8 @@ import { usePasesAlAbrir } from "./use-pases-al-abrir";
 interface Props {
   peliculas: PeliculaVista[];
   filtros: Filtros;
+  /** Día que se muestra; null son todos. */
+  fecha: string | null;
   marcas: Record<string, Marca>;
   marcar: (id: string, marca: Marca | null) => void;
   quitarTodas: () => void;
@@ -24,11 +26,11 @@ const OPCIONES: { valor: Marca | null; texto: string }[] = [
 
 const LISTA = new Intl.ListFormat("es", { type: "conjunction" });
 
-export function ListaDePeliculas({ peliculas, filtros, marcas, marcar, quitarTodas }: Props) {
+export function ListaDePeliculas({ peliculas, filtros, fecha, marcas, marcar, quitarTodas }: Props) {
   const marcadas = Object.keys(marcas).length;
   // Las marcadas se ven siempre: cuentan para el máximo y hay que poder desmarcarlas.
   const visibles = peliculas.filter(
-    (pelicula) => marcas[pelicula.id] || disponibilidad(pelicula, filtros).cines > 0,
+    (pelicula) => marcas[pelicula.id] || disponibilidad(pelicula, filtros, fecha).cines > 0,
   );
 
   return (
@@ -60,6 +62,7 @@ export function ListaDePeliculas({ peliculas, filtros, marcas, marcar, quitarTod
             key={pelicula.id}
             pelicula={pelicula}
             filtros={filtros}
+            fecha={fecha}
             marca={marcas[pelicula.id] ?? null}
             limiteAlcanzado={marcadas >= MAXIMO_MARCADAS}
             marcar={marcar}
@@ -73,14 +76,17 @@ export function ListaDePeliculas({ peliculas, filtros, marcas, marcar, quitarTod
 interface PropsDePelicula {
   pelicula: PeliculaVista;
   filtros: Filtros;
+  fecha: string | null;
   marca: Marca | null;
   limiteAlcanzado: boolean;
   marcar: (id: string, marca: Marca | null) => void;
 }
 
-function Pelicula({ pelicula, filtros, marca, limiteAlcanzado, marcar }: PropsDePelicula) {
+function Pelicula({ pelicula, filtros, fecha, marca, limiteAlcanzado, marcar }: PropsDePelicula) {
   const { id, titulo, director, duracionMin } = pelicula;
-  const { versiones, cines } = disponibilidad(pelicula, filtros);
+  const { versiones, cines } = disponibilidad(pelicula, filtros, fecha);
+  // Si es por el día, los planes sí pueden incluirla: conviene no confundir los dos casos.
+  const otrosDias = cines === 0 && disponibilidad(pelicula, filtros, null).cines > 0;
   const pases = usePasesAlAbrir(() => pedirPases(id));
 
   return (
@@ -110,7 +116,7 @@ function Pelicula({ pelicula, filtros, marca, limiteAlcanzado, marcar }: PropsDe
           {cines > 0 && `${LISTA.format(versiones)} · ${cines === 1 ? "1 cine" : `${cines} cines`} · `}
         </span>
         {cines === 0 ? (
-          <strong className="font-medium">Sin pases con estos filtros</strong>
+          <strong className="font-medium">{otrosDias ? "Sin pases ese día" : "Sin pases con estos filtros"}</strong>
         ) : (
           <button
             type="button"
@@ -125,7 +131,7 @@ function Pelicula({ pelicula, filtros, marca, limiteAlcanzado, marcar }: PropsDe
         )}
       </p>
       <div id={`pases-${id}`} hidden={!pases.abierto || cines === 0} aria-live="polite">
-        <TablaDePases {...pases} dias={pases.dias && filtrarDias(pases.dias, filtros)} />
+        <TablaDePases {...pases} dias={pases.dias && filtrarDias(pases.dias, filtros, fecha)} />
       </div>
     </li>
   );

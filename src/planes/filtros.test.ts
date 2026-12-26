@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import type { DiaDePases, PeliculaVista } from "./cartelera-vista";
 import {
-  alternar, disponibilidad, escribirFiltros, filtrarDias, FILTROS_POR_DEFECTO, leerFiltros, validarFiltros, VERSIONES,
+  alternar, disponibilidad, escribirFiltros, fechasDe, filtrarDias, FILTROS_POR_DEFECTO, leerFiltros, validarFiltros, VERSIONES,
   type Filtros,
 } from "./filtros";
 
@@ -48,18 +48,22 @@ describe("validación en el servidor", () => {
   });
 });
 
-test("la disponibilidad cuenta solo lo que cumple los dos filtros a la vez", () => {
+test("la disponibilidad cuenta solo lo que cumple todos los filtros a la vez", () => {
   const pelicula: PeliculaVista = {
     id: "F1", titulo: "", director: "", duracionMin: 90,
     proyecciones: [
-      { version: "DOBLADA", cineId: "nassica" },
-      { version: "VOSE", cineId: "nassica" },
-      { version: "VOSE", cineId: "manoteras" },
+      { fecha: "2027-01-09", version: "DOBLADA", cineId: "nassica" },
+      { fecha: "2027-01-08", version: "VOSE", cineId: "nassica" },
+      { fecha: "2027-01-09", version: "VOSE", cineId: "manoteras" },
     ],
   };
-  expect(disponibilidad(pelicula, todo)).toEqual({ versiones: ["VOSE", "DOBLADA"], cines: 2 });
-  expect(disponibilidad(pelicula, FILTROS_POR_DEFECTO)).toEqual({ versiones: ["VOSE"], cines: 2 });
-  expect(disponibilidad(pelicula, { versiones: ["DOBLADA"], cines: ["manoteras"] })).toEqual({ versiones: [], cines: 0 });
+  expect(disponibilidad(pelicula, todo, null)).toEqual({ versiones: ["VOSE", "DOBLADA"], cines: 2 });
+  expect(disponibilidad(pelicula, FILTROS_POR_DEFECTO, null)).toEqual({ versiones: ["VOSE"], cines: 2 });
+  expect(disponibilidad(pelicula, { versiones: ["DOBLADA"], cines: ["manoteras"] }, null)).toEqual({ versiones: [], cines: 0 });
+  // Con fecha, también a la vez: el día 8 no hay doblada, aunque la haya el 9.
+  expect(disponibilidad(pelicula, todo, "2027-01-08")).toEqual({ versiones: ["VOSE"], cines: 1 });
+  expect(disponibilidad(pelicula, soloDobladaEnNassica, "2027-01-08")).toEqual({ versiones: [], cines: 0 });
+  expect(fechasDe([pelicula, pelicula])).toEqual(["2027-01-08", "2027-01-09"]);
 });
 
 test("filtra los pases y quita los días y cines que quedan vacíos", () => {
@@ -75,6 +79,7 @@ test("filtra los pases y quita los días y cines que quedan vacíos", () => {
     { fecha: "2027-01-09", cines: [{ id: "nassica", nombre: "Nassica", pases: [pase("d", "VOSE")] }] },
   ];
   expect(filtrarDias(dias, todo)).toEqual(dias);
+  expect(filtrarDias(dias, todo, "2027-01-09")).toEqual([dias[1]]);
   expect(filtrarDias(dias, soloDobladaEnNassica)).toEqual([
     { fecha: "2027-01-08", cines: [{ id: "nassica", nombre: "Nassica", pases: [pase("c", "DOBLADA")] }] },
   ]);

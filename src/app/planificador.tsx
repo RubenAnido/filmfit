@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { deMarcadas, deshacer, fijar, idsDe, quitar, type Ajuste } from "@/planes/ajustes";
 import type { PeliculaVista } from "@/planes/cartelera-vista";
-import type { Filtros } from "@/planes/filtros";
+import { fechasDe, type Filtros } from "@/planes/filtros";
 import type { Preferencias } from "@/planes/preferencias";
 import { MAXIMO_HUECOS, type HuecoSolicitado, type Respuesta } from "@/planes/tipos";
 import { pedirPlanes } from "./acciones";
-import { BOTON } from "./estilos";
+import { BOTON, CAMPO } from "./estilos";
 import { ListaDePeliculas } from "./lista-de-peliculas";
 import { ListaDePlanes } from "./lista-de-planes";
 import { TusAjustes } from "./tus-ajustes";
@@ -23,8 +23,6 @@ interface Props {
   ultimaFecha: string;
 }
 
-const CAMPO = "rounded border border-current/30 bg-background px-2 py-1";
-
 export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
   const [huecos, setHuecos] = useState<(HuecoSolicitado & { clave: number })[]>([
     { clave: 0, fecha: primeraFecha, inicio: "18:00", fin: "01:00" },
@@ -33,6 +31,9 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
   const { marcas, marcar, quitarTodas } = useMarcas(peliculas);
   const { preferencias, guardarPreferencias } = usePreferencias();
   const { filtros, guardarFiltros } = useFiltros();
+  // Solo cambia lo que se ve en la lista. No se guarda: en unos días no valdría.
+  const [fecha, setFecha] = useState<string | null>(null);
+  const fechas = useMemo(() => fechasDe(peliculas), [peliculas]);
   const [recibida, setRecibida] = useState<{ respuesta: Respuesta; huella: string } | null>(null);
   const [calculando, iniciar] = useTransition();
   const [todosLosAjustes, setAjustes] = useState<Ajuste[]>([]);
@@ -185,12 +186,19 @@ export function Planificador({ peliculas, primeraFecha, ultimaFecha }: Props) {
         </fieldset>
 
         {/* Fuera de los grupos: desactivarlos al recalcular haría perder el foco del teclado. */}
-        <TusFiltros filtros={filtros} cambiar={cambiarFiltros} />
+        <TusFiltros
+          filtros={filtros}
+          cambiar={cambiarFiltros}
+          fechas={fechas}
+          fecha={fecha}
+          cambiarFecha={setFecha}
+        />
 
         <fieldset disabled={calculando}>
           <ListaDePeliculas
             peliculas={peliculas}
             filtros={filtros}
+            fecha={fecha}
             marcas={marcas}
             marcar={(id, marca) => {
               marcar(id, marca);

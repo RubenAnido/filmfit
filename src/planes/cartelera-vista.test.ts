@@ -24,9 +24,10 @@ test("resume cada película una vez, por orden alfabético y sin que influyan la
   expect(resumen[2]).toEqual({
     id: "F1", titulo: "Zorro", director: "Ana", duracionMin: 151,
     proyecciones: [
-      { version: "VOSE", cineId: "nassica" },
-      { version: "CASTELLANO", cineId: "nassica" },
-      { version: "VOSE", cineId: "manoteras" },
+      { fecha: "2027-01-09", version: "VOSE", cineId: "nassica" },
+      { fecha: "2027-01-08", version: "CASTELLANO", cineId: "nassica" },
+      // Dos pases ese día, una sola combinación.
+      { fecha: "2027-01-08", version: "VOSE", cineId: "manoteras" },
     ],
   });
 });
