@@ -47,9 +47,12 @@ export interface DiaVista {
 
 export interface PaseVista {
   id: string;
+  peliculaId: string;
   titulo: string;
   cine: string;
   version: Version;
+  /** Fecha real, AAAA-MM-DD: de madrugada es la del día siguiente al del hueco. */
+  fecha: string;
   inicio: string;
   fin: string;
   tramo: Tramo;

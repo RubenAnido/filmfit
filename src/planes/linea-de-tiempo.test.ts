@@ -4,7 +4,7 @@ import type { DiaVista, PaseVista } from "./tipos";
 
 const dia = (desde: number, hasta: number): DiaVista => ({ fecha: "2027-01-08", huecos: [{ desde, hasta }], pases: [] });
 const pase = (cine: string, desde: number, hasta: number): PaseVista => ({
-  id: `${cine}-${desde}`, titulo: "", cine, version: "VOSE", inicio: "", fin: "", tramo: { desde, hasta },
+  id: `${cine}-${desde}`, titulo: "", cine, version: "VOSE", peliculaId: "F", fecha: "2027-01-08", inicio: "", fin: "", tramo: { desde, hasta },
 });
 
 test("el eje abarca los huecos de todos los días, en horas completas", () => {

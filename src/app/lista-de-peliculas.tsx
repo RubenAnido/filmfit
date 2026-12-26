@@ -1,10 +1,11 @@
-import { useState, useTransition } from "react";
 import type { Marca } from "@/engine/tipos";
-import type { DiaDePases, PeliculaVista } from "@/planes/cartelera-vista";
+import type { PeliculaVista } from "@/planes/cartelera-vista";
 import { formatearDuracion } from "@/planes/linea-de-tiempo";
 import { MAXIMO_MARCADAS } from "@/planes/tipos";
 import { pedirPases } from "./acciones";
-import { BOTON, fechaLarga } from "./estilos";
+import { BOTON } from "./estilos";
+import { TablaDePases } from "./tabla-de-pases";
+import { usePasesAlAbrir } from "./use-pases-al-abrir";
 
 interface Props {
   peliculas: PeliculaVista[];
@@ -63,25 +64,8 @@ interface PropsDePelicula {
 }
 
 function Pelicula({ pelicula, marca, limiteAlcanzado, marcar }: PropsDePelicula) {
-  const [abierta, setAbierta] = useState(false);
-  const [dias, setDias] = useState<DiaDePases[] | null>(null);
-  const [error, setError] = useState(false);
-  const [cargando, iniciar] = useTransition();
   const { id, titulo, director, duracionMin, versiones, cines } = pelicula;
-
-  function alternar() {
-    setAbierta(!abierta);
-    // Los pases se piden una sola vez, al abrir; si falló, se vuelve a intentar.
-    if (abierta || dias || cargando) return;
-    setError(false);
-    iniciar(async () => {
-      try {
-        setDias(await pedirPases(id));
-      } catch {
-        setError(true);
-      }
-    });
-  }
+  const pases = usePasesAlAbrir(() => pedirPases(id));
 
   return (
     <li className="py-2">
@@ -111,51 +95,17 @@ function Pelicula({ pelicula, marca, limiteAlcanzado, marcar }: PropsDePelicula)
         <button
           type="button"
           className="underline underline-offset-2"
-          aria-expanded={abierta}
+          aria-expanded={pases.abierto}
           aria-controls={`pases-${id}`}
-          aria-label={`${abierta ? "Ocultar" : "Ver"} pases de ${titulo}`}
-          onClick={alternar}
+          aria-label={`${pases.abierto ? "Ocultar" : "Ver"} pases de ${titulo}`}
+          onClick={pases.alternar}
         >
-          {abierta ? "Ocultar pases" : "Ver pases"}
+          {pases.abierto ? "Ocultar pases" : "Ver pases"}
         </button>
       </p>
-      <div id={`pases-${id}`} hidden={!abierta} aria-live="polite">
-        {cargando && <p className="mt-2 text-sm opacity-70">Cargando pases…</p>}
-        {error && <p className="mt-2 text-sm">No se han podido cargar los pases. Ciérralos y vuelve a abrirlos.</p>}
-        {dias && <Pases dias={dias} />}
+      <div id={`pases-${id}`} hidden={!pases.abierto} aria-live="polite">
+        <TablaDePases {...pases} />
       </div>
     </li>
-  );
-}
-
-function Pases({ dias }: { dias: DiaDePases[] }) {
-  return (
-    <div className="mt-2 mb-3 space-y-3 border-l-2 border-current/20 pl-4 text-sm">
-      {dias.map((dia) => (
-        <section key={dia.fecha}>
-          <h3 className="font-medium first-letter:uppercase">{fechaLarga(dia.fecha)}</h3>
-          <dl className="mt-1 space-y-1">
-            {dia.cines.map((cine) => (
-              <div key={cine.nombre} className="flex flex-wrap gap-x-4 sm:flex-nowrap">
-                <dt className="w-32 shrink-0 opacity-70">{cine.nombre}</dt>
-                <dd>
-                  <ul className="flex flex-wrap gap-x-4 gap-y-1">
-                    {cine.pases.map((pase) => (
-                      <li key={pase.id} className="whitespace-nowrap">
-                        <span className="font-medium tabular-nums">{pase.hora}</span>{" "}
-                        <span className="opacity-70">
-                          {pase.version}
-                          {pase.formato && ` ${pase.formato}`}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      ))}
-    </div>
   );
 }
