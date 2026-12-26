@@ -96,6 +96,7 @@ FilmFit convierte una lista de películas y unos ratos libres en planes de cine 
 - **Repositorios:** web y motor en público; extractor en privado. Sin secretos ni datos reales en el público.
 - **Entornos:** local para desarrollar; DEV y PRO en Azure. El pipeline despliega en DEV y promociona a PRO con aprobación. Local y DEV usan datos ficticios.
 - **Seguridad:** los datos reales y la carga se protegen en el servidor. Los visitantes ven datos ficticios, salvo que el propietario elija compartir los reales.
+- **Carteles:** el navegador los pide directamente a TMDB, que ve la IP del visitante; la aplicación solo guarda su dirección.
 - **Privacidad:** sin cuentas de visitantes ni analítica con cookies *(S)*. Revisar el RGPD antes de la fase B.
 - **Uso:** diseño para escritorio primero. Disponibilidad, filtros y preferencias van en un menú a la izquierda, que en el móvil se despliega con un botón; películas y planes, en dos pestañas.
 - **Rendimiento:** planes en menos de 5 s con la aplicación activa *(S)*; se admite arranque en frío.
@@ -128,6 +129,7 @@ FilmFit convierte una lista de películas y unos ratos libres en planes de cine 
 - Cada película aparece una sola vez, aunque tenga varios pases o cines.
 - Puedo marcarla, cambiar la marca o quitarla pulsando otra vez.
 - Se ven en una cuadrícula. Al marcar alguna, las demás se atenúan. Los pases se abren en una ventana.
+- Cada una muestra su cartel de TMDB o, si no tiene, una portada de color con el título.
 - La lista se conserva al cerrar y volver a abrir.
 
 **HU05. Filtrar**

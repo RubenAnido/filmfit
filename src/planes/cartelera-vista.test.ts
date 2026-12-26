@@ -19,10 +19,12 @@ if (!lectura.ok) throw new Error(JSON.stringify(lectura.errores));
 const { cartelera } = lectura;
 
 test("resume cada película una vez, por orden alfabético y sin que influyan las tildes", () => {
-  const resumen = resumirPeliculas(cartelera);
+  const resumen = resumirPeliculas(cartelera, { [cartelera.peliculas.find((p) => p.titulo === "Zorro")!.id]: "/z.jpg" });
   expect(resumen.map((p) => p.titulo)).toEqual(["Ámbar", "Barco", "Zorro"]);
+  expect(resumen[0]!.cartel).toBeNull();
   expect(resumen[2]).toEqual({
     id: "F1", titulo: "Zorro", director: "Ana", duracionMin: 151,
+    cartel: "/z.jpg",
     proyecciones: [
       { fecha: "2027-01-09", version: "VOSE", cineId: "nassica" },
       { fecha: "2027-01-08", version: "CASTELLANO", cineId: "nassica" },

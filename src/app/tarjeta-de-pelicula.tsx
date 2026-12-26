@@ -4,6 +4,7 @@ import type { PeliculaVista } from "@/planes/cartelera-vista";
 import { disponibilidad, filtrarDias, type Filtros } from "@/planes/filtros";
 import { formatearDuracion } from "@/planes/linea-de-tiempo";
 import { pedirPases } from "./acciones";
+import { Cartel } from "./cartel";
 import { Portada } from "./portada";
 import { TablaDePases } from "./tabla-de-pases";
 import { usePasesAlAbrir } from "./use-pases-al-abrir";
@@ -30,7 +31,7 @@ interface Props {
 }
 
 export function TarjetaDePelicula({ origen, pelicula, filtros, fecha, marca, atenuada, limiteAlcanzado, marcar }: Props) {
-  const { id, titulo, director, duracionMin } = pelicula;
+  const { id, titulo, director, duracionMin, cartel } = pelicula;
   const { versiones, cines } = disponibilidad(pelicula, filtros, fecha);
   // Si es por el día, los planes sí pueden incluirla: conviene no confundir los dos casos.
   const otrosDias = cines === 0 && disponibilidad(pelicula, filtros, null).cines > 0;
@@ -45,11 +46,13 @@ export function TarjetaDePelicula({ origen, pelicula, filtros, fecha, marca, ate
         aria-hidden
         disabled={cines === 0}
         onClick={pases.alternar}
-        className={`aspect-2/3 overflow-hidden rounded-lg transition enabled:cursor-pointer ${
+        className={`relative aspect-2/3 overflow-hidden rounded-lg transition enabled:cursor-pointer ${
           atenuada ? "opacity-50 grayscale group-focus-within:opacity-100 group-focus-within:grayscale-0 group-hover:opacity-100 group-hover:grayscale-0" : ""
         }`}
       >
+        {/* Debajo del cartel: se ve si no hay, mientras llega o si TMDB falla. */}
         <Portada id={id} titulo={titulo} director={director} />
+        {cartel && <Cartel cartel={cartel} />}
       </button>
 
       <h3 className="mt-2 leading-snug font-medium">{titulo}</h3>
