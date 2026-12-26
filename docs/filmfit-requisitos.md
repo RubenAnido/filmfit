@@ -83,10 +83,10 @@ FilmFit convierte una lista de películas y unos huecos libres en planes de cine
 - **Cambiar un pase** es fijar otro de la misma película.
 - Al desmarcar una película se pierden sus ajustes. Los ajustes no se conservan al cerrar.
 - Una película aparece como máximo una vez por plan *(S)*.
-- **Máximo diario:** 3 películas *(S)*.
-- **Comida:** 45 minutos libres entre las 13:30 y las 16:00. **Cena:** 45 minutos libres entre las 20:30 y las 23:00 *(S)*.
+- **Máximo diario:** 3 películas *(S)*; se puede elegir de 1 a 5.
+- **Comida:** 45 minutos libres entre las 13:30 y las 16:00. **Cena:** 45 minutos libres entre las 20:30 y las 23:00 *(S)*. Cada una puede durar 30, 45, 60 o 90 minutos, o desactivarse; las franjas son fijas.
 - Cada pausa se exige solo si un hueco cubre toda su franja, una película empieza antes de la franja y otra distinta termina después de ella.
-- Los 45 minutos son seguidos, dentro de la franja, y se cuentan desde el fin de una película hasta la siguiente hora anunciada. Pueden coincidir con el cambio de cine *(S)*.
+- Los minutos de la pausa son seguidos, dentro de la franja, y se cuentan desde el fin de una película hasta la siguiente hora anunciada. Pueden coincidir con el cambio de cine *(S)*.
 - Ejemplo de cena, con películas de 120 min: 18:00 y 20:18 es válido (acaba a las 22:31); 18:00 y 21:00 no (solo deja 30 min); 18:00 y 21:15 sí.
 - Las pausas activas son obligatorias, aunque dejen fuera una imprescindible; el plan avisa de cuál queda fuera.
 
@@ -150,7 +150,7 @@ FilmFit convierte una lista de películas y unos huecos libres en planes de cine
 - Con una película de 120 min a las 18:00, el siguiente pase en el mismo cine es válido desde las 20:13, 20:18 o 20:38, según el perfil.
 - En otro cine se exigen 120 minutos con cualquier perfil.
 
-**HU07 y HU08.** Al cambiar una preferencia con planes a la vista, se recalculan y conservo mis ajustes. Las preferencias se conservan al cerrar y volver a abrir.
+**HU07, HU08 y RF12.** Al cambiar una preferencia con planes a la vista, se recalculan y conservo mis ajustes. Las preferencias se conservan al cerrar y volver a abrir.
 
 **HU03. Cargar horarios**
 - El extractor local genera un fichero con película, cine, fecha, hora, duración e idioma.

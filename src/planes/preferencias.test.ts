@@ -1,12 +1,14 @@
 import { describe, expect, test } from "vitest";
+import { REGLAS_POR_DEFECTO } from "@/engine/tipos";
 import {
-  escribirPreferencias, leerPreferencias, moverCine, PREFERENCIAS_POR_DEFECTO, validarPreferencias,
+  escribirPreferencias, leerPreferencias, moverCine, PREFERENCIAS_POR_DEFECTO, reglasDe, validarPreferencias,
 } from "./preferencias";
 
 const ORDEN = ["nassica", "parquesur", "manoteras", "mendez-alvaro"];
+const OTRAS = { maximoPorDia: 5, pausas: { comida: 0, cena: 90 } };
 
 test("lo guardado se recupera igual", () => {
-  const preferencias = { cines: ORDEN, perfil: "arriesgado" } as const;
+  const preferencias = { cines: ORDEN, perfil: "arriesgado", ...OTRAS } as const;
   expect(leerPreferencias(escribirPreferencias({ ...preferencias }))).toEqual(preferencias);
 });
 
@@ -24,6 +26,25 @@ test("ignora cines desconocidos o repetidos y añade al final los que falten", (
   expect(leerPreferencias(texto)).toEqual({
     cines: ["parquesur", "nassica", "manoteras", "mendez-alvaro"],
     perfil: "muy-relajado",
+    // Así se guardaban antes de poder elegir el máximo y las pausas.
+    maximoPorDia: 3,
+    pausas: { comida: 45, cena: 45 },
+  });
+});
+
+test("un máximo o una pausa dañados no afectan a lo demás", () => {
+  const texto = JSON.stringify({ version: 1, cines: ORDEN, perfil: "arriesgado", maximoPorDia: 99, pausas: { comida: "0", cena: 0 } });
+  expect(leerPreferencias(texto)).toEqual({
+    cines: ORDEN, perfil: "arriesgado", maximoPorDia: 3, pausas: { comida: 45, cena: 0 },
+  });
+});
+
+test("las preferencias por defecto son las reglas por defecto, y 0 minutos quita la pausa", () => {
+  expect(reglasDe(PREFERENCIAS_POR_DEFECTO)).toEqual(REGLAS_POR_DEFECTO);
+  expect(reglasDe({ cines: ORDEN, perfil: "relajado", ...OTRAS })).toEqual({
+    perfil: "relajado",
+    maximoPorDia: 5,
+    pausas: [{ nombre: "cena", desde: 20 * 60 + 30, hasta: 23 * 60, minimo: 90 }],
   });
 });
 
@@ -36,14 +57,19 @@ test("mueve un cine un puesto y en los extremos no cambia nada", () => {
 
 describe("validación en el servidor", () => {
   test("acepta los cuatro cines en cualquier orden", () => {
-    expect(validarPreferencias({ cines: ORDEN, perfil: "relajado" })).toEqual({ cines: ORDEN, perfil: "relajado" });
+    const preferencias = { cines: ORDEN, perfil: "relajado", ...OTRAS };
+    expect(validarPreferencias({ ...preferencias, otra: 1 })).toEqual(preferencias);
   });
   test.each<[string, unknown]>([
     ["nada", null],
-    ["un cine de menos", { cines: ORDEN.slice(1), perfil: "relajado" }],
-    ["un cine repetido", { cines: [...ORDEN.slice(1), "parquesur"], perfil: "relajado" }],
-    ["un cine de más", { cines: [...ORDEN, "otro"], perfil: "relajado" }],
-    ["un perfil desconocido", { cines: ORDEN, perfil: "toString" }],
+    ["un cine de menos", { cines: ORDEN.slice(1), perfil: "relajado", ...OTRAS }],
+    ["un cine repetido", { cines: [...ORDEN.slice(1), "parquesur"], perfil: "relajado", ...OTRAS }],
+    ["un cine de más", { cines: [...ORDEN, "otro"], perfil: "relajado", ...OTRAS }],
+    ["un perfil desconocido", { cines: ORDEN, perfil: "toString", ...OTRAS }],
+    ["un máximo fuera de los permitidos", { cines: ORDEN, perfil: "relajado", ...OTRAS, maximoPorDia: 6 }],
+    ["una pausa negativa", { cines: ORDEN, perfil: "relajado", ...OTRAS, pausas: { comida: -30, cena: 45 } }],
+    ["una pausa sin indicar", { cines: ORDEN, perfil: "relajado", ...OTRAS, pausas: { comida: 45 } }],
+    ["ni máximo ni pausas", { cines: ORDEN, perfil: "relajado" }],
   ])("rechaza %s", (_, valor) => {
     expect(validarPreferencias(valor)).toBeNull();
   });

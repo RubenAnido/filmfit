@@ -4,11 +4,11 @@ import type { Cartelera, PaseDeCartelera } from "@/data/horarios";
 import { agruparHuecosPorDia, cabeEnHueco, diaDeHueco, MINUTOS_POR_DIA } from "@/engine/huecos";
 import { planificar, type Plan } from "@/engine/planificar";
 import { finDePelicula } from "@/engine/tiempos";
-import { REGLAS_POR_DEFECTO, type Hueco, type Marca, type Minutos } from "@/engine/tipos";
+import { type Hueco, type Marca, type Minutos } from "@/engine/tipos";
 import { pasesDePelicula, type DiaDePases } from "./cartelera-vista";
 import { cumpleFiltros, FILTROS_POR_DEFECTO, validarFiltros, type Filtros } from "./filtros";
 import { estaPendiente, soloPendientes } from "./pendientes";
-import { PREFERENCIAS_POR_DEFECTO, validarPreferencias, type Preferencias } from "./preferencias";
+import { PREFERENCIAS_POR_DEFECTO, reglasDe, validarPreferencias, type Preferencias } from "./preferencias";
 import { TEXTO_FIJADO_EMPEZADO, TEXTO_FIJADO_FILTRADO, TEXTO_FUERA, TEXTO_HUECO_PASADO, TEXTO_SIN_PLANES } from "./textos";
 import { MAXIMO_DIAS, MAXIMO_HUECOS, MAXIMO_MARCADAS, type PlanVista, type Respuesta, type Tramo } from "./tipos";
 
@@ -37,7 +37,7 @@ export function obtenerPlanes(cartelera: Cartelera, solicitud: unknown, ahora: M
     marcas,
     huecos,
     cinesPreferidos: preferencias.cines,
-    reglas: { ...REGLAS_POR_DEFECTO, perfil: preferencias.perfil },
+    reglas: reglasDe(preferencias),
     fijados,
     quitados,
   });
