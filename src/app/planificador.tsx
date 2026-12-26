@@ -2,16 +2,18 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { Origen } from "@/acceso/cartelera-permitida";
+import type { Minutos } from "@/engine/tipos";
 import { deMarcadas, deshacer, fijar, idsDe, quitar, type Ajuste } from "@/planes/ajustes";
 import type { PeliculaVista } from "@/planes/cartelera-vista";
 import { fechasDe, opcionesDisponibles, type Filtros } from "@/planes/filtros";
+import { aHueco, franjaNueva } from "@/planes/franjas";
 import { escribirPreferencias, type Preferencias } from "@/planes/preferencias";
-import { MAXIMO_HUECOS, type HuecoSolicitado, type Respuesta } from "@/planes/tipos";
+import type { Respuesta } from "@/planes/tipos";
 import { pedirPlanes } from "./acciones";
-import { BOTON, CAMPO } from "./estilos";
 import { ListaDePeliculas } from "./lista-de-peliculas";
 import { ListaDePlanes } from "./lista-de-planes";
 import { VolverAEntrar } from "./sesion";
+import { TuDisponibilidad, type FranjaConClave } from "./tu-disponibilidad";
 import { TusAjustes } from "./tus-ajustes";
 import { TusFiltros } from "./tus-filtros";
 import { TusPreferencias } from "./tus-preferencias";
@@ -23,17 +25,14 @@ interface Props {
   /** Cartelera con la que se ha hecho la página: los planes deben usar la misma. */
   origen: Origen;
   peliculas: PeliculaVista[];
-  primeraFecha: string;
-  ultimaFecha: string;
-  /** Fecha y hora de Madrid al abrir la página: no se puede pedir nada anterior. */
-  ahora: { fecha: string; hora: string };
+  /** Días para los que se puede pedir una franja. Hay al menos uno. */
+  dias: string[];
+  /** Hora de Madrid al abrir la página: no se puede pedir nada anterior. */
+  ahora: Minutos;
 }
 
-export function Planificador({ origen, peliculas, primeraFecha, ultimaFecha, ahora }: Props) {
-  const [huecos, setHuecos] = useState<(HuecoSolicitado & { clave: number })[]>([
-    { clave: 0, fecha: primeraFecha, inicio: masTarde("18:00", horaMinima(primeraFecha, ahora)), fin: "01:00" },
-  ]);
-  const siguienteClave = useRef(1);
+export function Planificador({ origen, peliculas, dias, ahora }: Props) {
+  const [franjas, setFranjas] = useState<FranjaConClave[]>([{ ...franjaNueva(dias[0]!, ahora), clave: 0 }]);
   const { marcas, marcar, quitarTodas } = useMarcas(peliculas);
   const { preferencias, guardarPreferencias } = usePreferencias();
   const { filtros, guardarFiltros } = useFiltros();
@@ -48,7 +47,7 @@ export function Planificador({ origen, peliculas, primeraFecha, ultimaFecha, aho
   const resultado = useRef<HTMLDivElement>(null);
 
   // Los planes solo se muestran si corresponden a las marcas, preferencias y filtros actuales, que
-  // también pueden cambiar desde otra pestaña. Al cambiar un hueco se quitan directamente.
+  // también pueden cambiar desde otra pestaña. Al cambiar una franja se quitan directamente.
   const huellaCon = (preferencias: Preferencias, filtros: Filtros) =>
     JSON.stringify([Object.entries(marcas).sort(), escribirPreferencias(preferencias), filtros.versiones, filtros.cines]);
   const respuesta = recibida?.huella === huellaCon(preferencias, filtros) ? recibida.respuesta : null;
@@ -59,27 +58,12 @@ export function Planificador({ origen, peliculas, primeraFecha, ultimaFecha, aho
     if (recibida && document.activeElement === document.body) resultado.current?.focus({ preventScroll: true });
   }, [recibida]);
 
-  function cambiarHueco(clave: number, cambio: Partial<HuecoSolicitado>) {
-    setHuecos(huecos.map((hueco) => (hueco.clave === clave ? { ...hueco, ...cambio } : hueco)));
+  function cambiarFranjas(nuevas: FranjaConClave[]) {
+    setFranjas(nuevas);
     setRecibida(null);
   }
 
-  function anadirHueco() {
-    const ultimo = huecos.at(-1);
-    const fecha = ultimo?.fecha ? diaSiguiente(ultimo.fecha) : primeraFecha;
-    setHuecos([
-      ...huecos,
-      {
-        clave: siguienteClave.current++,
-        fecha: fecha > ultimaFecha ? ultimaFecha : fecha,
-        inicio: ultimo?.inicio ?? "18:00",
-        fin: ultimo?.fin ?? "01:00",
-      },
-    ]);
-    setRecibida(null);
-  }
-
-  const solicitados = huecos.map(({ fecha, inicio, fin }) => ({ fecha, inicio, fin }));
+  const solicitados = franjas.map(aHueco);
 
   function calcular(conAjustes: Ajuste[], conPreferencias = preferencias, conFiltros = filtros) {
     const huella = huellaCon(conPreferencias, conFiltros);
@@ -129,73 +113,7 @@ export function Planificador({ origen, peliculas, primeraFecha, ultimaFecha, aho
         }}
       >
         <fieldset disabled={calculando}>
-          <section className="mt-8">
-            <h2 className="text-xl font-semibold">Tus huecos</h2>
-            <ul className="mt-3 space-y-2">
-              {huecos.map((hueco, i) => (
-                <li key={hueco.clave} className="flex flex-wrap items-center gap-3">
-                  <input
-                    type="date"
-                    required
-                    aria-label={`Fecha del hueco ${i + 1}`}
-                    className={CAMPO}
-                    min={primeraFecha}
-                    max={ultimaFecha}
-                    value={hueco.fecha}
-                    onChange={(e) => cambiarHueco(hueco.clave, { fecha: e.target.value })}
-                  />
-                  <label className="flex items-center gap-2">
-                    de
-                    <input
-                      type="time"
-                      required
-                      className={CAMPO}
-                      min={horaMinima(hueco.fecha, ahora)}
-                      value={hueco.inicio}
-                      onChange={(e) => cambiarHueco(hueco.clave, { inicio: e.target.value })}
-                    />
-                  </label>
-                  <label className="flex items-center gap-2">
-                    a
-                    <input
-                      type="time"
-                      required
-                      className={CAMPO}
-                      value={hueco.fin}
-                      onChange={(e) => cambiarHueco(hueco.clave, { fin: e.target.value })}
-                    />
-                  </label>
-                  {hueco.inicio !== "" && hueco.inicio < (horaMinima(hueco.fecha, ahora) ?? "") && (
-                    <span className="text-sm font-medium" role="status">
-                      Esa hora ya ha pasado: pon las {ahora.hora} o más tarde.
-                    </span>
-                  )}
-                  {hueco.fin !== "" && hueco.fin < hueco.inicio && (
-                    <span className="text-sm opacity-70">del día siguiente</span>
-                  )}
-                  {huecos.length > 1 && (
-                    <button
-                      type="button"
-                      className={BOTON}
-                      aria-label={`Quitar el hueco ${i + 1}`}
-                      onClick={() => {
-                        setHuecos(huecos.filter(({ clave }) => clave !== hueco.clave));
-                        setRecibida(null);
-                      }}
-                    >
-                      Quitar
-                    </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-            {huecos.length < MAXIMO_HUECOS && (
-              <button type="button" className={`${BOTON} mt-3`} onClick={anadirHueco}>
-                Añadir hueco
-              </button>
-            )}
-          </section>
-
+          <TuDisponibilidad franjas={franjas} cambiar={cambiarFranjas} dias={dias} ahora={ahora} />
         </fieldset>
 
         {/* Fuera de los grupos: desactivarlos al recalcular haría perder el foco del teclado. */}
@@ -273,17 +191,4 @@ export function Planificador({ origen, peliculas, primeraFecha, ultimaFecha, aho
       </div>
     </>
   );
-}
-
-/** Primera hora que se puede pedir ese día, si es hoy. */
-function horaMinima(fecha: string, ahora: Props["ahora"]): string | undefined {
-  return fecha === ahora.fecha ? ahora.hora : undefined;
-}
-
-function masTarde(hora: string, minima: string | undefined): string {
-  return minima && minima > hora ? minima : hora;
-}
-
-function diaSiguiente(fecha: string): string {
-  return new Date(Date.parse(`${fecha}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
 }

@@ -63,7 +63,7 @@ export function PaseDePlan({ pase, control }: { pase: PaseVista; control: Contro
       </div>
       <div id={panel} hidden={!pases.abierto}>
         {pases.dias && (
-          <p className="mt-2 opacity-70">Pases que caben en tus huecos y cumplen tus filtros. El que elijas quedará fijado.</p>
+          <p className="mt-2 opacity-70">Pases que caben en tu disponibilidad y cumplen tus filtros. El que elijas quedará fijado.</p>
         )}
         <TablaDePases
           {...pases}
