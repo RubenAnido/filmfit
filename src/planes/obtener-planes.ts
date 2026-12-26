@@ -1,6 +1,7 @@
 import { CINES } from "@/data/cines";
 import { aMinutos, deMinutos } from "@/data/fechas";
 import { tituloVisible, type Cartelera, type PaseDeCartelera } from "@/data/horarios";
+import { esObjeto } from "@/data/objetos";
 import { agruparHuecosPorDia, cabeEnHueco, diaDeHueco, MINUTOS_POR_DIA } from "@/engine/huecos";
 import { planificar, type Plan } from "@/engine/planificar";
 import { finDePelicula } from "@/engine/tiempos";
@@ -119,10 +120,6 @@ function leerPases(lista: unknown, pases: Set<string>): Set<string> | null {
   if (lista === undefined) return new Set();
   if (!Array.isArray(lista) || !lista.every((id) => pases.has(id))) return null;
   return new Set(lista);
-}
-
-function esObjeto(valor: unknown): valor is Record<string, unknown> {
-  return typeof valor === "object" && valor !== null;
 }
 
 function aVista(plan: Plan, cartelera: Cartelera, huecos: Hueco[]): PlanVista {

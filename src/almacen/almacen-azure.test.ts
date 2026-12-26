@@ -111,3 +111,37 @@ test("los errores no muestran ni la clave ni el permiso", async () => {
   estado.fallos = Array.from({ length: 3 }, () => new Error("http://localhost secreta permiso-1"));
   await expect(almacen.leer()).rejects.toThrow(/^Identidad de Azure: no responde\.$/);
 });
+
+test("las lecturas simultáneas comparten una sola descarga", async () => {
+  const { almacen, estado, pedir } = azure();
+  await almacen.guardar("uno");
+  pedir.mockClear();
+  expect(await Promise.all([almacen.leer(), almacen.leer(), almacen.leer()])).toEqual(["uno", "uno", "uno"]);
+  expect(pedir).toHaveBeenCalledOnce();
+  expect(estado.descargas).toBe(1);
+  // Si falla, el error llega a todas y la siguiente lo intenta de nuevo.
+  estado.fallos = [error(403, "X")];
+  const resultados = await Promise.allSettled([almacen.leer(), almacen.leer()]);
+  expect(resultados.map(({ status }) => status)).toEqual(["rejected", "rejected"]);
+  expect(await almacen.leer()).toBe("uno");
+});
+
+test("después de guardar no se espera a una lectura anterior, que puede traer lo antiguo", async () => {
+  const { almacen, pedir } = azure();
+  await almacen.guardar("antiguo");
+  const normal = pedir.getMockImplementation()!;
+  let soltar = () => {};
+  const espera = new Promise<void>((seguir) => (soltar = seguir));
+  pedir.mockImplementationOnce(async (...datos) => {
+    const respuesta = await normal(...datos);
+    await espera;
+    return respuesta;
+  });
+  const lenta = almacen.leer();
+  await vi.waitFor(() => expect(pedir).toHaveBeenCalledTimes(3));
+  await almacen.guardar("nuevo");
+  expect(await almacen.leer()).toBe("nuevo");
+  soltar();
+  expect(await lenta).toBe("antiguo");
+  expect(await almacen.leer()).toBe("nuevo");
+});

@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { Origen } from "@/acceso/cartelera-permitida";
 import type { Marca } from "@/engine/tipos";
 import type { PeliculaVista } from "@/planes/cartelera-vista";
@@ -28,9 +29,20 @@ interface Props {
   marca: Marca | null;
   limiteAlcanzado: boolean;
   marcar: (id: string, marca: Marca | null) => void;
+  /** Si se ve al abrir la página: su cartel se pide cuanto antes. */
+  aLaVista: boolean;
 }
 
-export function TarjetaDePelicula({ origen, pelicula, filtros, fecha, marca, limiteAlcanzado, marcar }: Props) {
+export const TarjetaDePelicula = memo(function TarjetaDePelicula({
+  origen,
+  pelicula,
+  filtros,
+  fecha,
+  marca,
+  limiteAlcanzado,
+  marcar,
+  aLaVista,
+}: Props) {
   const { id, titulo, reposicion, director, duracionMin, paises, cartel } = pelicula;
   const { versiones } = disponibilidad(pelicula, filtros, fecha);
   // Lo que no se sabe no se añade.
@@ -55,7 +67,7 @@ export function TarjetaDePelicula({ origen, pelicula, filtros, fecha, marca, lim
         >
           {/* Debajo del cartel: se ve si no hay, mientras llega o si TMDB falla. */}
           <Portada id={id} director={director} />
-          {cartel && <Cartel cartel={cartel} />}
+          {cartel && <Cartel cartel={cartel} urgente={aLaVista} />}
         </button>
         {/* Fuera del botón, para que lo lean los lectores de pantalla. Los clics pasan a la imagen. */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-black/70 p-2 text-white backdrop-blur-sm sm:p-3">
@@ -105,4 +117,4 @@ export function TarjetaDePelicula({ origen, pelicula, filtros, fecha, marca, lim
       )}
     </li>
   );
-}
+});

@@ -20,7 +20,7 @@ export function FichaDePelicula({ pelicula, detalles }: Props) {
     <div className="mt-4 grid grid-cols-[7rem_1fr] gap-x-4 gap-y-3 sm:grid-cols-[11rem_1fr] sm:grid-rows-[auto_1fr] sm:gap-x-5">
       <div className="relative aspect-2/3 self-start overflow-hidden rounded-lg sm:row-span-2">
         <Portada id={id} director="" />
-        {cartel && <Cartel cartel={cartel} />}
+        {cartel && <Cartel cartel={cartel} urgente />}
       </div>
       <div className="space-y-1 text-sm">
         <p>{[reposicion && "Reposición", ano, formatearDuracion(duracionMin), paises].filter(Boolean).join(" · ")}</p>

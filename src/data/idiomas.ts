@@ -1,5 +1,6 @@
 import { esFecha } from "./fechas";
 import type { Cartelera, Pelicula, Version } from "./horarios";
+import { esObjeto } from "./objetos";
 
 /** Lo que cuenta TMDB de una película. Cada dato va vacío si no lo sabe. */
 export interface Detalles {
@@ -59,19 +60,20 @@ export function escribirIdiomas(peliculas: Idiomas): string {
 }
 
 /** Lo que se sabe de una película. Con otro título no vale: lo guardado podría ser de otra. */
-export function guardadoDe({ id, titulo }: Pick<Pelicula, "id" | "titulo">, idiomas: Idiomas): IdiomaGuardado | undefined {
+function guardadoDe({ id, titulo }: Pick<Pelicula, "id" | "titulo">, idiomas: Idiomas): IdiomaGuardado | undefined {
   const guardado = Object.hasOwn(idiomas, id) ? idiomas[id] : undefined;
   return guardado?.titulo === titulo ? guardado : undefined;
 }
 
-/** Añade los detalles de TMDB y decide qué son los pases sin marca cuando se conoce el origen de la película. */
+/** Une cada película con su ficha y decide qué son los pases sin marca cuando se conoce el origen. */
 export function aplicarFichas({ peliculas, pases }: Cartelera, idiomas: Idiomas): Cartelera {
-  const sinMarca = new Map(peliculas.map((pelicula) => [pelicula.id, versionSinMarca(guardadoDe(pelicula, idiomas))]));
+  const conFicha = peliculas.map((pelicula) => {
+    const ficha = guardadoDe(pelicula, idiomas);
+    return ficha ? { ...pelicula, ficha } : pelicula;
+  });
+  const sinMarca = new Map(conFicha.map(({ id, ficha }) => [id, versionSinMarca(ficha)]));
   return {
-    peliculas: peliculas.map((pelicula) => {
-      const detalles = guardadoDe(pelicula, idiomas)?.detalles;
-      return detalles ? { ...pelicula, detalles } : pelicula;
-    }),
+    peliculas: conFicha,
     pases: pases.map((pase) =>
       pase.version === "SIN_MARCA" ? { ...pase, version: sinMarca.get(pase.peliculaId) ?? "SIN_MARCA" } : pase,
     ),
@@ -138,8 +140,4 @@ function sonDetalles(valor: unknown): valor is Detalles {
     Array.isArray(valor.generos) &&
     valor.generos.every((genero) => typeof genero === "string")
   );
-}
-
-function esObjeto(valor: unknown): valor is Record<string, unknown> {
-  return typeof valor === "object" && valor !== null;
 }

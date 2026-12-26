@@ -1,6 +1,8 @@
 import { CINES } from "@/data/cines";
 import { deMinutos } from "@/data/fechas";
 import { tituloVisible, type Cartelera, type PaseDeCartelera, type Version } from "@/data/horarios";
+import { nombrarPaises } from "@/data/idiomas";
+import { MINUTOS_POR_DIA } from "@/engine/huecos";
 import { normalizar } from "@/tmdb/emparejar";
 
 export interface Proyeccion {
@@ -45,19 +47,11 @@ export interface DiaDePases {
 }
 
 /** Películas por orden alfabético, cada una una sola vez. */
-export function resumirPeliculas(
-  { peliculas, pases }: Cartelera,
-  { carteles = {}, paises = {} }: Partial<Record<"carteles" | "paises", Readonly<Record<string, string>>>> = {},
-): PeliculaVista[] {
-  const porPelicula = new Map<string, PaseDeCartelera[]>();
-  for (const pase of pases) {
-    const suyos = porPelicula.get(pase.peliculaId);
-    if (suyos) suyos.push(pase);
-    else porPelicula.set(pase.peliculaId, [pase]);
-  }
+export function resumirPeliculas({ peliculas, pases }: Cartelera): PeliculaVista[] {
+  const porPelicula = Map.groupBy(pases, ({ peliculaId }) => peliculaId);
   return peliculas
     .map((pelicula) => {
-      const { id, director } = pelicula;
+      const { id, director, ficha } = pelicula;
       const suyos = porPelicula.get(id) ?? [];
       return {
         id,
@@ -65,27 +59,31 @@ export function resumirPeliculas(
         director,
         // Una proyección especial puede durar algún minuto más: se muestra la mayor.
         duracionMin: Math.max(0, ...suyos.map((pase) => pase.duracion)),
-        paises: paises[id] ?? "",
-        cartel: carteles[id] ?? null,
-        proyecciones: [
-          ...new Map(
-            suyos.map(({ inicio, version, cineId }) => {
-              const { fecha } = deMinutos(inicio);
-              return [`${fecha} ${version} ${cineId}`, { fecha, version, cineId }] as const;
-            }),
-          ).values(),
-        ],
+        paises: nombrarPaises(ficha?.paises ?? []),
+        cartel: ficha?.cartel ?? null,
+        proyecciones: proyeccionesDistintas(suyos),
       };
     })
-    .sort((a, b) => a.titulo.localeCompare(b.titulo, "es", { sensitivity: "base" }));
+    .sort((a, b) => ORDEN_ALFABETICO.compare(a.titulo, b.titulo));
+}
+
+const ORDEN_ALFABETICO = new Intl.Collator("es", { sensitivity: "base" });
+
+function proyeccionesDistintas(pases: PaseDeCartelera[]): Proyeccion[] {
+  const distintas = new Map<string, Proyeccion>();
+  for (const { inicio, version, cineId } of pases) {
+    const clave = `${Math.floor(inicio / MINUTOS_POR_DIA)} ${version} ${cineId}`;
+    if (!distintas.has(clave)) distintas.set(clave, { fecha: deMinutos(inicio).fecha, version, cineId });
+  }
+  return [...distintas.values()];
 }
 
 /** null si la película no tiene ficha. */
 export function detallesDePelicula({ peliculas }: Cartelera, peliculaId: string): DetallesVista | null {
   const pelicula = peliculas.find(({ id }) => id === peliculaId);
-  if (!pelicula?.detalles) return null;
-  const { detalles, ...sinFicha } = pelicula;
-  const delCine = tituloVisible(sinFicha).titulo;
+  const detalles = pelicula?.ficha?.detalles;
+  if (!detalles) return null;
+  const delCine = tituloVisible({ ...pelicula, ficha: undefined }).titulo;
   const mismoTitulo = normalizar(delCine) === normalizar(tituloVisible(pelicula).titulo);
   return {
     argumento: detalles.argumento,
@@ -98,19 +96,21 @@ export function detallesDePelicula({ peliculas }: Cartelera, peliculaId: string)
 
 /** Todos los pases de una película, por fecha, cine y hora. */
 export function pasesDePelicula({ pases }: Cartelera, peliculaId: string): DiaDePases[] {
-  const suyos = pases.filter((pase) => pase.peliculaId === peliculaId).sort((a, b) => a.inicio - b.inicio);
-  const fechas = [...new Set(suyos.map((pase) => deMinutos(pase.inicio).fecha))];
+  const suyos = pases
+    .filter((pase) => pase.peliculaId === peliculaId)
+    .sort((a, b) => a.inicio - b.inicio)
+    .map((pase) => ({ ...pase, ...deMinutos(pase.inicio) }));
 
-  return fechas.map((fecha) => ({
+  return [...Map.groupBy(suyos, ({ fecha }) => fecha)].map(([fecha, delDia]) => ({
     fecha,
-    cines: CINES.map((cine) => ({
-      id: cine.id,
-      nombre: cine.nombre,
-      pases: suyos
-        .filter((pase) => pase.cineId === cine.id && deMinutos(pase.inicio).fecha === fecha)
+    cines: CINES.map(({ id, nombre }) => ({
+      id,
+      nombre,
+      pases: delDia
+        .filter(({ cineId }) => cineId === id)
         .map((pase) => ({
           id: pase.id,
-          hora: deMinutos(pase.inicio).hora,
+          hora: pase.hora,
           version: pase.version,
           formato: pase.formato === "estandar" ? "" : pase.formato.split("+").join(" "),
         })),

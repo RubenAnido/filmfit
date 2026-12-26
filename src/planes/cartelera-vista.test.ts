@@ -19,7 +19,9 @@ if (!lectura.ok) throw new Error(JSON.stringify(lectura.errores));
 const { cartelera } = lectura;
 
 test("resume cada película una vez, por orden alfabético y sin que influyan las tildes", () => {
-  const resumen = resumirPeliculas(cartelera, { carteles: { F1: "/z.jpg" }, paises: { F1: "Italia" } });
+  const ficha = { titulo: "Zorro", idioma: "it", tmdbId: 1, paises: ["IT"], cartel: "/z.jpg", manual: false, consultado: "2027-01-01" };
+  const peliculas = cartelera.peliculas.map((pelicula) => (pelicula.id === "F1" ? { ...pelicula, ficha } : pelicula));
+  const resumen = resumirPeliculas({ ...cartelera, peliculas });
   expect(resumen.map((p) => p.titulo)).toEqual(["Ámbar", "Barco", "Zorro"]);
   expect(resumen[0]).toMatchObject({ cartel: null, paises: "" });
   expect(resumen[2]).toEqual({
@@ -37,7 +39,10 @@ test("resume cada película una vez, por orden alfabético y sin que influyan la
 
 const conFicha = (titulo: string, enTmdb = "") => ({
   id: "F1", titulo, director: "", fechaEstreno: "",
-  detalles: { titulo: enTmdb, argumento: "Un zorro.", estreno: "2015-11-20", estrenoEnEspana: "2016-02-05", generos: ["Drama", "Familia"] },
+  ficha: {
+    titulo, idioma: "en", tmdbId: 1, manual: false, consultado: "2027-01-01",
+    detalles: { titulo: enTmdb, argumento: "Un zorro.", estreno: "2015-11-20", estrenoEnEspana: "2016-02-05", generos: ["Drama", "Familia"] },
+  },
 });
 
 test("al abrirla se ven sus detalles, y el título del cine solo si es otro", () => {

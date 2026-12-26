@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { hueco, pase } from "./ayudas-prueba";
-import { compararMedidas, CRITERIOS, posicionDeCine, type Medidas } from "./busqueda";
+import { posicionDeCine } from "./busqueda";
+import { compararMedidas, CRITERIOS, type Medidas } from "./costes";
 import { comprobarDia } from "./dia";
 import { agruparHuecosPorDia, cabeEnHueco, MINUTOS_POR_DIA } from "./huecos";
 import { planificar, type Peticion } from "./planificar";

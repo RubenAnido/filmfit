@@ -33,10 +33,12 @@ export function separarCsv(texto: string): { filas: FilaCsv[] } | { lineaConErro
         return { lineaConError: linea };
       }
     } else {
+      const inicio = i;
       while (i < contenido.length && contenido[i] !== "," && contenido[i] !== "\n") {
         if (contenido[i] === '"') return { lineaConError: linea };
-        campo += contenido[i++];
+        i++;
       }
+      campo = contenido.slice(inicio, i);
     }
     campos.push(campo);
 

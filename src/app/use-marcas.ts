@@ -21,10 +21,14 @@ export function useMarcas(peliculas: { id: string }[]) {
 
   useEffect(() => cambiar((guardadas) => ponerAlDia(guardadas, enCartelera, Date.now())), [enCartelera]);
 
-  return {
-    marcas,
-    marcar: (id: string, marca: Marca | null) => cambiar((guardadas) => ponerMarca(guardadas, id, marca, Date.now())),
-    /** Quita todas, también las que se recuerdan de películas fuera de cartelera. */
-    quitarTodas: () => cambiar(() => ({})),
-  };
+  return marcas;
+}
+
+export function marcar(id: string, marca: Marca | null): void {
+  cambiar((guardadas) => ponerMarca(guardadas, id, marca, Date.now()));
+}
+
+/** Quita todas, también las que se recuerdan de películas fuera de cartelera. */
+export function quitarMarcas(): void {
+  cambiar(() => ({}));
 }
