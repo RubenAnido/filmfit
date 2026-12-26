@@ -1,6 +1,7 @@
 import { CINES } from "@/data/cines";
 import type { Version } from "@/data/horarios";
 import { alternar, VERSIONES, type Filtros } from "@/planes/filtros";
+import { CAMPO, fechaLarga } from "./estilos";
 
 const NOMBRE_VERSION: Record<Version, string> = {
   VOSE: "VOSE",
@@ -12,14 +13,20 @@ const NOMBRES_DE_CINES = new Map(CINES.map(({ id, nombre }) => [id, nombre]));
 interface Props {
   filtros: Filtros;
   cambiar: (nuevos: Filtros) => void;
+  /** Días con pases. */
+  fechas: string[];
+  /** Día elegido; null son todos. */
+  fecha: string | null;
+  cambiarFecha: (fecha: string | null) => void;
 }
 
-export function TusFiltros({ filtros, cambiar }: Props) {
+export function TusFiltros({ filtros, cambiar, fechas, fecha, cambiarFecha }: Props) {
   return (
     <section className="mt-8">
       <h2 className="text-xl font-semibold">Filtros</h2>
       <p className="mt-1 text-sm opacity-70">
-        Se aplican a la lista y a los planes, y se guardan en este navegador.
+        Idioma y cine se aplican a la lista y a los planes, y se guardan en este navegador. El día solo afecta a la
+        lista: los días de los planes son los de tus huecos.
       </p>
       <div className="mt-3 space-y-2">
         <Casillas
@@ -36,6 +43,17 @@ export function TusFiltros({ filtros, cambiar }: Props) {
           nombre={(id) => NOMBRES_DE_CINES.get(id) ?? id}
           cambiar={(cines) => cambiar({ ...filtros, cines })}
         />
+        <label className="flex items-center">
+          <span className="w-16 font-medium">Día</span>
+          <select className={CAMPO} value={fecha ?? ""} onChange={(e) => cambiarFecha(e.target.value || null)}>
+            <option value="">Todos los días</option>
+            {fechas.map((dia) => (
+              <option key={dia} value={dia}>
+                {fechaLarga(dia)}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       <p className="mt-2 text-sm opacity-70">
         «Castellano» puede ser cine español o una película doblada: los horarios no lo distinguen.

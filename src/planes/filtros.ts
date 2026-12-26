@@ -60,18 +60,33 @@ export function cumpleFiltros(pase: { version: Version; cineId: string }, { vers
   return versiones.includes(pase.version) && cines.includes(pase.cineId);
 }
 
-/** Versiones y número de cines en los que se puede ver una película con estos filtros. */
-export function disponibilidad({ proyecciones }: PeliculaVista, filtros: Filtros): { versiones: Version[]; cines: number } {
-  const visibles = proyecciones.filter((proyeccion) => cumpleFiltros(proyeccion, filtros));
+/** Fechas con algún pase, en orden. */
+export function fechasDe(peliculas: PeliculaVista[]): string[] {
+  return [...new Set(peliculas.flatMap(({ proyecciones }) => proyecciones.map(({ fecha }) => fecha)))].sort();
+}
+
+/**
+ * Versiones y número de cines en los que se puede ver una película con estos filtros.
+ * La fecha va aparte porque solo afecta a la lista; null son todos los días.
+ */
+export function disponibilidad(
+  { proyecciones }: PeliculaVista,
+  filtros: Filtros,
+  fecha: string | null,
+): { versiones: Version[]; cines: number } {
+  const visibles = proyecciones.filter(
+    (proyeccion) => cumpleFiltros(proyeccion, filtros) && (!fecha || proyeccion.fecha === fecha),
+  );
   return {
     versiones: VERSIONES.filter((version) => visibles.some((proyeccion) => proyeccion.version === version)),
     cines: new Set(visibles.map((proyeccion) => proyeccion.cineId)).size,
   };
 }
 
-/** Deja solo los pases que cumplen los filtros, sin días ni cines vacíos. */
-export function filtrarDias(dias: DiaDePases[], filtros: Filtros): DiaDePases[] {
+/** Deja solo los pases que cumplen los filtros, sin días ni cines vacíos. Sin `soloFecha`, todos los días. */
+export function filtrarDias(dias: DiaDePases[], filtros: Filtros, soloFecha: string | null = null): DiaDePases[] {
   return dias
+    .filter(({ fecha }) => !soloFecha || fecha === soloFecha)
     .map(({ fecha, cines }) => ({
       fecha,
       cines: cines

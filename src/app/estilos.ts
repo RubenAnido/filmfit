@@ -1,3 +1,4 @@
+export const CAMPO = "rounded border border-current/30 bg-background px-2 py-1";
 export const BOTON = "rounded border border-current/30 px-3 py-1 hover:bg-current/10 disabled:opacity-50";
 
 /** "viernes, 8 de enero", a partir de AAAA-MM-DD. */

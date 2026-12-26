@@ -128,6 +128,7 @@ FilmFit convierte una lista de películas y unos huecos libres en planes de cine
 **HU05. Filtrar**
 - Por defecto se muestran VOSE y castellano, en todos los cines. Los filtros de idioma y cine se conservan al cerrar y volver a abrir.
 - Ningún plan contiene pases que los filtros excluyan.
+- Puedo ver un solo día en la lista y en sus pases, con su fecha real; los planes no cambian.
 - Una película marcada sin pases por los filtros sigue en la lista, con un aviso; si es imprescindible, el plan explica por qué falta.
 - Si los filtros excluyen un pase fijado, se explica el motivo y conservo mis ajustes.
 
