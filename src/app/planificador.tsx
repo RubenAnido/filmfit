@@ -208,7 +208,7 @@ export function Planificador({ origen, peliculas, dias, ahora }: Props) {
         >
           {/* Sin min-w-0 no se estrecha lo necesario en pantallas pequeñas. */}
           <fieldset disabled={calculando} className="min-w-0">
-            <TuDisponibilidad franjas={franjas} cambiar={cambiarFranjas} dias={dias} ahora={ahora} />
+            <TuDisponibilidad franjas={franjas} cambiar={cambiarFranjas} dias={dias} ahora={ahora} desactivada={calculando} />
           </fieldset>
           {/* Fuera del grupo: desactivarlos al recalcular haría perder el foco del teclado. */}
           <TusFiltros

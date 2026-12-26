@@ -3,10 +3,10 @@ import type { Criterio, Marca } from "@/engine/tipos";
 import type { Filtros } from "./filtros";
 import type { Preferencias } from "./preferencias";
 
-/** Límites con los que el motor responde en pocos segundos y con resultado exacto (ver T5). */
+/** Límites con los que el motor responde en pocos segundos y con resultado exacto. */
 export const MAXIMO_MARCADAS = 15;
-export const MAXIMO_HUECOS = 6;
-export const MAXIMO_DIAS = 3;
+export const MAXIMO_HUECOS = 10;
+export const MAXIMO_DIAS = 7;
 
 export interface HuecoSolicitado {
   /** AAAA-MM-DD */

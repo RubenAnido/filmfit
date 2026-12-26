@@ -23,55 +23,6 @@ body {
   font-family: system-ui, sans-serif;
 }
 
-/*
- * Tirador de la barra de horas. Hay dos controles superpuestos: solo el círculo recibe el
- * puntero, para que el de encima no tape al de debajo. Mide 1,5rem, el doble del margen de la barra.
- */
-.tirador {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  margin: 0;
-  appearance: none;
-  background: transparent;
-  outline: none;
-  pointer-events: none;
-}
-
-/* Cada navegador tiene su selector y descarta la regla entera si no conoce el otro. */
-.tirador::-webkit-slider-thumb {
-  appearance: none;
-  width: 1.5rem;
-  height: 1.5rem;
-  border: 2px solid var(--background);
-  border-radius: 50%;
-  background: var(--color-sky-700, #0069a8);
-  cursor: grab;
-  pointer-events: auto;
-  /* Al arrastrar con el dedo se mueve el tirador, no la página. */
-  touch-action: none;
-}
-
-.tirador::-moz-range-thumb {
-  box-sizing: border-box;
-  width: 1.5rem;
-  height: 1.5rem;
-  border: 2px solid var(--background);
-  border-radius: 50%;
-  background: var(--color-sky-700, #0069a8);
-  cursor: grab;
-  pointer-events: auto;
-  touch-action: none;
-}
-
-.tirador:focus-visible::-webkit-slider-thumb {
-  outline: 2px solid var(--foreground);
-}
-
-.tirador:focus-visible::-moz-range-thumb {
-  outline: 2px solid var(--foreground);
-}
-
 /* Lista desplegable del menú, con su propia flecha. */
 .desplegable {
   appearance: none;
@@ -84,6 +35,11 @@ body {
   color: var(--foreground);
   text-overflow: ellipsis;
   cursor: pointer;
+}
+
+.desplegable.compacto {
+  padding: 0.125rem 1.75rem 0.125rem 0.5rem;
+  background-position: right 0.375rem center;
 }
 
 .desplegable:hover:not(:disabled) {

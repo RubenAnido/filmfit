@@ -42,23 +42,29 @@ const PESO_FIJADA = 10_000_000;
  */
 type Coste = readonly number[];
 
-/** Pases elegidos y su coste. `peliculas` tiene un bit por película, para ver si dos comparten alguna. */
+/**
+ * Pases elegidos y su coste. `peliculas` tiene un bit por película, para ver si dos comparten alguna.
+ * Es un número normal, bastante más rápido que `bigint`: por eso hay un máximo de películas.
+ */
 interface Opcion {
-  peliculas: bigint;
+  peliculas: number;
   coste: Coste;
   pases: Pase[];
 }
 
 /** Plan a medio construir. Los pases se enlazan para no copiar listas en cada paso. */
 interface Parcial {
-  peliculas: bigint;
+  peliculas: number;
   coste: Coste;
   opcion: Opcion;
   previo: Parcial | null;
 }
 
+/** Bits que se pueden usar en un número sin que cambie de signo. */
+const MAXIMO_PELICULAS = 31;
+
 const COSTE_CERO: Coste = [0, 0, 0, 0, 0, 0];
-const NADA: Opcion = { peliculas: 0n, coste: COSTE_CERO, pases: [] };
+const NADA: Opcion = { peliculas: 0, coste: COSTE_CERO, pases: [] };
 
 /** Planes parciales que se conservan por día en la primera pasada, rápida y aproximada. */
 const PARCIALES_PRIMERA_PASADA = 200;
@@ -98,6 +104,7 @@ export function buscarMejores(
   reglas: Reglas,
   fijadas: ReadonlySet<string> = new Set(),
 ): Record<Criterio, Pase[]> | null {
+  if (marcas.size > MAXIMO_PELICULAS) throw new RangeError(`Se admiten ${MAXIMO_PELICULAS} películas como máximo.`);
   // Del último día al primero: así el fin del plan queda decidido desde el principio
   // y descartar planes parciales nunca elimina el mejor.
   const porDia = [...dias]
@@ -136,20 +143,20 @@ function resolverDia(
   const pases = [...dia.pases].sort(
     (a, b) => a.inicio - b.inicio || posicion(a) - posicion(b) || (a.id < b.id ? -1 : 1),
   );
-  const bits = new Map([...marcas.keys()].sort().map((id, i) => [id, 1n << BigInt(i)]));
-  const nuevoGrupo = () => ({ final: new Map<bigint, Opcion>(), intermedio: new Map<bigint, Opcion>() });
+  const bits = new Map([...marcas.keys()].sort().map((id, i) => [id, 1 << i]));
+  const nuevoGrupo = () => ({ final: new Map<number, Opcion>(), intermedio: new Map<number, Opcion>() });
   const grupos = {
     "mas-compacto": nuevoGrupo(),
     "acaba-antes": nuevoGrupo(),
     "cines-favoritos": nuevoGrupo(),
   };
 
-  const ampliar = (desde: number, actuales: Pase[], peliculas: bigint, valor: number, medidas: Medidas) => {
+  const ampliar = (desde: number, actuales: Pase[], peliculas: number, valor: number, medidas: Medidas) => {
     const anterior = actuales.at(-1);
     for (let i = desde; i < pases.length; i++) {
       const pase = pases[i]!;
       const bit = bits.get(pase.peliculaId)!;
-      if ((peliculas & bit) !== 0n) continue;
+      if ((peliculas & bit) !== 0) continue;
       if (anterior && !sePuedeEncadenar(anterior, pase, reglas.perfil)) continue;
 
       const elegidos = [...actuales, pase];
@@ -176,10 +183,10 @@ function resolverDia(
     }
   };
   if (reglas.maximoPorDia >= 1) {
-    ampliar(0, [], 0n, 0, { dias: 0, tiempoMuerto: 0, cines: 0, fin: 0, inicios: 0 });
+    ampliar(0, [], 0, 0, { dias: 0, tiempoMuerto: 0, cines: 0, fin: 0, inicios: 0 });
   }
 
-  const ordenar = (opciones: Map<bigint, Opcion>) =>
+  const ordenar = (opciones: Map<number, Opcion>) =>
     [...opciones.values(), NADA].sort((a, b) => compararCostes(a.coste, b.coste));
   const resolver = (criterio: Criterio): DiaResuelto => ({
     final: ordenar(grupos[criterio].final),
@@ -192,7 +199,7 @@ function resolverDia(
   };
 }
 
-function guardarSiMejora(opciones: Map<bigint, Opcion>, pases: Pase[], peliculas: bigint, coste: Coste): void {
+function guardarSiMejora(opciones: Map<number, Opcion>, pases: Pase[], peliculas: number, coste: Coste): void {
   const existente = opciones.get(peliculas);
   if (!existente || compararCostes(coste, existente.coste) < 0) {
     opciones.set(peliculas, { peliculas, coste, pases });
@@ -214,8 +221,8 @@ function unirDias(dias: DiaResuelto[]): Pase[] {
   }
 
   // Películas que aún se pueden ver a partir de cada día y cuánto vale cada una.
-  const valorPorPelicula = new Map<bigint, number>();
-  const disponibles: bigint[] = [0n];
+  const valorPorPelicula = new Map<number, number>();
+  const disponibles: number[] = [0];
   for (const dia of [...dias].reverse()) {
     let peliculas = disponibles[0]!;
     for (const opcion of dia.final) {
@@ -224,35 +231,36 @@ function unirDias(dias: DiaResuelto[]): Pase[] {
     }
     disponibles.unshift(peliculas);
   }
-  const valorSinVer = (vistas: bigint, dia: number) => {
+  const valorSinVer = (vistas: number, dia: number) => {
     let total = 0;
     for (const [pelicula, valor] of valorPorPelicula) {
-      if ((disponibles[dia]! & ~vistas & pelicula) !== 0n) total += valor;
+      if ((disponibles[dia]! & ~vistas & pelicula) !== 0) total += valor;
     }
     return total;
   };
 
   const buscar = (mejorConocido: Parcial | null, maximoParciales: number): Parcial | null => {
-    let parciales: Parcial[] = [{ peliculas: 0n, coste: COSTE_CERO, opcion: NADA, previo: null }];
+    let parciales: Parcial[] = [{ peliculas: 0, coste: COSTE_CERO, opcion: NADA, previo: null }];
     dias.forEach((dia, i) => {
-      const siguientes = new Map<bigint, Parcial>();
+      const siguientes = new Map<number, Parcial>();
       for (const previo of parciales) {
-        const sinCineAun = previo.peliculas === 0n;
+        const sinCineAun = previo.peliculas === 0;
         const opciones = sinCineAun ? dia.final : dia.intermedio;
         const tope = valorSinVer(previo.peliculas, i);
         for (let j = 0; j < opciones.length; j++) {
           const opcion = opciones[j]!;
+          // Lo primero, por ser lo que más descarta y lo que menos cuesta.
+          if ((previo.peliculas & opcion.peliculas) !== 0) continue;
           const resto = (sinCineAun && opcion === NADA ? restoSinCine : restoConCine)[i + 1]!;
           // Los días restantes no pueden aportar más que las películas que quedan por ver.
           const topado = -(opcion.coste[0]! + resto[0]!) > tope;
-          const restoPosible = topado ? [-tope - opcion.coste[0]!, 0, 0, 0, 0, 0] : resto;
-          if (mejorConocido && !puedeMejorar(previo.coste, opcion.coste, restoPosible, mejorConocido.coste)) {
+          const valor = topado ? -tope : opcion.coste[0]! + resto[0]!;
+          if (mejorConocido && !puedeMejorar(valor, previo.coste, opcion.coste, topado ? COSTE_CERO : resto, mejorConocido.coste)) {
             // Van de mejor a peor: si no hay tope, las siguientes tampoco lo mejorarían. Se salta
             // a "no ir al cine", que es la última y puede tener otro resto.
             if (!topado) j = Math.max(j, opciones.length - 2);
             continue;
           }
-          if ((previo.peliculas & opcion.peliculas) !== 0n) continue;
           const peliculas = previo.peliculas | opcion.peliculas;
           const existente = siguientes.get(peliculas);
           if (existente && compararSuma(previo.coste, opcion.coste, existente.coste) >= 0) continue;
@@ -293,8 +301,11 @@ function compararSuma(a: Coste, b: Coste, c: Coste): number {
   return 0;
 }
 
-function puedeMejorar(previo: Coste, opcion: Coste, resto: Coste, mejor: Coste): boolean {
-  for (let i = 0; i < mejor.length; i++) {
+/** @param valor el de la opción y el resto juntos, que se compara antes que las medidas */
+function puedeMejorar(valor: number, previo: Coste, opcion: Coste, resto: Coste, mejor: Coste): boolean {
+  const diferenciaDeValor = previo[0]! + valor - mejor[0]!;
+  if (diferenciaDeValor !== 0) return diferenciaDeValor < 0;
+  for (let i = 1; i < mejor.length; i++) {
     const diferencia = previo[i]! + opcion[i]! + resto[i]! - mejor[i]!;
     if (diferencia !== 0) return diferencia < 0;
   }
