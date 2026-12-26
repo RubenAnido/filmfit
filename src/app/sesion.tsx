@@ -20,8 +20,8 @@ export function Sesion({ acceso }: { acceso: Acceso }) {
   return (
     <p className="text-sm">
       {acceso.tipo === "propietario"
-        ? `Has entrado como ${acceso.nombre}.`
-        : `La cuenta ${acceso.nombre} no tiene acceso a los horarios reales.`}{" "}
+        ? `Has entrado${acceso.nombre && ` como ${acceso.nombre}`}.`
+        : `${acceso.nombre ? `La cuenta ${acceso.nombre}` : "Tu cuenta"} no tiene acceso a los horarios reales.`}{" "}
       <a href={SALIR} className={ENLACE}>
         Salir
       </a>
