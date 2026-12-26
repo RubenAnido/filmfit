@@ -1,6 +1,7 @@
 import { CINES } from "@/data/cines";
 import { deMinutos } from "@/data/fechas";
 import { tituloVisible, type Cartelera, type PaseDeCartelera, type Version } from "@/data/horarios";
+import { normalizar } from "@/tmdb/emparejar";
 
 export interface Proyeccion {
   /** AAAA-MM-DD */
@@ -23,6 +24,17 @@ export interface PeliculaVista {
   cartel: string | null;
   /** Combinaciones distintas de fecha, versión y cine: lo justo para filtrar la lista en el navegador. */
   proyecciones: Proyeccion[];
+}
+
+/** Lo que solo se ve al abrir la película. Cada dato va vacío si no se conoce. */
+export interface DetallesVista {
+  argumento: string;
+  ano: string;
+  generos: string;
+  /** AAAA-MM-DD */
+  estrenoEnEspana: string;
+  /** El título del cine, solo si es otro: hace falta para encontrarla al comprar la entrada. */
+  tituloEnElCine: string;
 }
 
 /** Pases de una película en un día, por cine. */
@@ -66,6 +78,22 @@ export function resumirPeliculas(
       };
     })
     .sort((a, b) => a.titulo.localeCompare(b.titulo, "es", { sensitivity: "base" }));
+}
+
+/** null si la película no tiene ficha. */
+export function detallesDePelicula({ peliculas }: Cartelera, peliculaId: string): DetallesVista | null {
+  const pelicula = peliculas.find(({ id }) => id === peliculaId);
+  if (!pelicula?.detalles) return null;
+  const { detalles, ...sinFicha } = pelicula;
+  const delCine = tituloVisible(sinFicha).titulo;
+  const mismoTitulo = normalizar(delCine) === normalizar(tituloVisible(pelicula).titulo);
+  return {
+    argumento: detalles.argumento,
+    ano: detalles.estreno.slice(0, 4),
+    generos: detalles.generos.join(", "),
+    estrenoEnEspana: detalles.estrenoEnEspana,
+    tituloEnElCine: mismoTitulo ? "" : delCine,
+  };
 }
 
 /** Todos los pases de una película, por fecha, cine y hora. */

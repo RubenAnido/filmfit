@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { carteleraDeLaPagina, type Origen } from "@/acceso/cartelera-permitida";
-import { pedirAlternativas, pedirPases, pedirPlanes } from "./acciones";
+import { pedirAlternativas, pedirPelicula, pedirPlanes } from "./acciones";
 
 let recibidas = new Headers();
 vi.mock("next/headers", () => ({ headers: async () => recibidas }));
@@ -26,6 +26,12 @@ function entrarComo(id: string) {
 }
 
 const planes = (origen: Origen, id: string) => pedirPlanes(origen, { marcas: { [id]: "imprescindible" }, huecos: HUECOS });
+
+/** Solo los pases, o el motivo por el que no se dan. */
+async function pedirPases(origen: Origen, peliculaId: string) {
+  const respuesta = await pedirPelicula(origen, peliculaId);
+  return typeof respuesta === "string" ? respuesta : respuesta.dias;
+}
 
 // Una carpeta nueva por prueba, con una película distinta en cada cartelera.
 beforeEach(() => {

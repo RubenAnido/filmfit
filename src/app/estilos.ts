@@ -13,6 +13,13 @@ const FORMATO_FECHA = new Intl.DateTimeFormat("es-ES", {
   timeZone: "UTC",
 });
 
+/** "5 de febrero de 2016", a partir de AAAA-MM-DD. */
+export function fechaConAno(fecha: string): string {
+  return FORMATO_CON_ANO.format(new Date(`${fecha}T00:00:00Z`));
+}
+
+const FORMATO_CON_ANO = new Intl.DateTimeFormat("es-ES", { dateStyle: "long", timeZone: "UTC" });
+
 /** "vie 8", a partir de AAAA-MM-DD. */
 export function diaCorto(fecha: string): string {
   return `${FORMATO_SEMANA.format(new Date(`${fecha}T00:00:00Z`))} ${Number(fecha.slice(8))}`;

@@ -2,7 +2,7 @@
 
 import { carteleraDe, type Origen, type SinDatos } from "@/acceso/cartelera-permitida";
 import { ahoraEnMadrid } from "@/data/fechas";
-import { pasesDePelicula, type DiaDePases } from "@/planes/cartelera-vista";
+import { detallesDePelicula, pasesDePelicula, type DetallesVista, type DiaDePases } from "@/planes/cartelera-vista";
 import { obtenerAlternativas, obtenerPlanes } from "@/planes/obtener-planes";
 import { soloPendientes } from "@/planes/pendientes";
 import type { HuecoSolicitado, Respuesta, Solicitud } from "@/planes/tipos";
@@ -22,9 +22,17 @@ export async function pedirPlanes(origen: Origen, solicitud: Solicitud): Promise
 // Los pases de una película llegan sin filtrar: así, al cambiar los filtros, no hay que volver a pedirlos.
 // Si ya no se pueden dar, devuelven el motivo.
 
-export async function pedirPases(origen: Origen, peliculaId: string): Promise<DiaDePases[] | SinDatos> {
+/** Los detalles también se piden al abrirla: los argumentos de todas harían más pesada la página. */
+export async function pedirPelicula(
+  origen: Origen,
+  peliculaId: string,
+): Promise<{ detalles: DetallesVista | null; dias: DiaDePases[] } | SinDatos> {
   const cartelera = await carteleraDe(origen);
-  return typeof cartelera === "string" ? cartelera : pasesDePelicula(soloPendientes(cartelera, ahoraEnMadrid()), peliculaId);
+  if (typeof cartelera === "string") return cartelera;
+  return {
+    detalles: detallesDePelicula(cartelera, peliculaId),
+    dias: pasesDePelicula(soloPendientes(cartelera, ahoraEnMadrid()), peliculaId),
+  };
 }
 
 export async function pedirAlternativas(

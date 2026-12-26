@@ -132,7 +132,7 @@ FilmFit convierte una lista de películas y unos ratos libres en planes de cine 
 **HU02. Marcar películas**
 - Cada película aparece una sola vez, aunque tenga varios pases o cines.
 - Puedo marcarla, cambiar la marca o quitarla pulsando otra vez.
-- Se ven en una cuadrícula. Los pases se abren en una ventana.
+- Se ven en una cuadrícula. Al pulsar el cartel o el título se abre una ventana con el cartel, el argumento, el año, los géneros, la dirección, el estreno en España y los pases. Si el cine usa otro título, también lo indica.
 - Cada una muestra su cartel de TMDB o, si no tiene, una portada de color. Sobre la parte inferior van el título, el país, la duración y las versiones.
 - El título es el de TMDB, también en los planes. Si no hay ficha o TMDB no lo tiene en español, es el del cine. En la cuadrícula ocupa dos líneas como máximo y se corta con «…».
 - La lista se conserva al cerrar y volver a abrir.
